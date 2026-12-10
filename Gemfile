@@ -62,7 +62,7 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "reactionview", "~> 0.6.1"
+gem "reactionview", "~> 0.6.2"
 
 # Passkeys (WebAuthn) for passwordless sign-in
 gem "webauthn", "~> 3.4"
