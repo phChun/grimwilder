@@ -63,6 +63,9 @@ group :test do
 end
 
 gem "reactionview", "~> 0.6.2"
+# Herb 0.11.3 serializes ASTs that Prism 2.2 can't load ("Invalid serialization");
+# lift this once a Herb release supports Prism 2.2.
+gem "prism", "< 2.2"
 
 # Passkeys (WebAuthn) for passwordless sign-in
 gem "webauthn", "~> 3.4"
