@@ -2,6 +2,10 @@
 
 What changed in Grimwilder, one entry per merged pull request, grouped by the day it merged (UTC), newest first.
 
+## 2026-12-15
+
+- **Rename a pool**: on the GM table, a pool's ⋯ menu has a Rename box, so a typo or a change of plan no longer means deleting the pool and starting over. Every pool now has the ⋯ menu, even one at 0d. ([#132](https://github.com/phChun/grimwilder/pull/132))
+
 ## 2026-11-23
 
 - **A ⋯ menu on the campaign page**: the GM finds settings, history, scene prep, journals, archive and delete there; a player finds history, their journal and Leave campaign. ([#122](https://github.com/phChun/grimwilder/pull/122))

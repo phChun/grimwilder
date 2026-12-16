@@ -79,6 +79,34 @@ class PoolsTest < ActionDispatch::IntegrationTest
     assert_select ".flash", 0, "a toast, not a banner"
   end
 
+  test "the GM renames a pool" do
+    sign_in_as identities(:gwen)
+
+    patch campaign_pool_path(@campaign, pools(:lookouts)), params: { pool: { name: "  Sentries on the wall " } }
+    assert_redirected_to campaign_table_path(@campaign, anchor: dom_id(pools(:lookouts)))
+    assert_equal "Sentries on the wall", pools(:lookouts).reload.name
+
+    follow_redirect!
+    assert_select "##{dom_id(pools(:lookouts))} .pool-card__name", "Sentries on the wall"
+    assert_select "##{dom_id(pools(:lookouts), :name)}[value=?]", "Sentries on the wall"
+  end
+
+  test "a blank name doesn't save" do
+    sign_in_as identities(:gwen)
+
+    patch campaign_pool_path(@campaign, pools(:lookouts)), params: { pool: { name: " " } }, headers: { "HTTP_REFERER" => campaign_table_url(@campaign) }
+    assert_equal "Lookouts spot you", pools(:lookouts).reload.name
+    assert_equal "That didn't save. Name can't be blank", flash[:alert]
+  end
+
+  test "players can't rename a pool" do
+    sign_in_as identities(:pip)
+
+    patch campaign_pool_path(@campaign, pools(:lookouts)), params: { pool: { name: "Nothing to see" } }
+    assert_response :forbidden
+    assert_equal "Lookouts spot you", pools(:lookouts).reload.name
+  end
+
   test "outsiders get a 404" do
     sign_in_as identities(:stranger)
 

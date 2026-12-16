@@ -47,43 +47,49 @@
     <% end %>
     <span class="pool-card__spacer"></span>
 
-    <% if pool.rollable? || pool.pushable? || pool.resettable? %>
-      <details id="<%= dom_id(pool, :more) %>" class="pool-card__more" data-controller="menu" data-action="toggle->menu#place turbo:submit-end->menu#closeOnSuccess">
-        <summary class="button pool-card__toggle" aria-label="More for <%= pool.name %>"><%= icon(:more, size: 18) %></summary>
-        <div class="pool-card__menu" data-menu-target="panel">
-          <%= render "shared/popover_head", title: pool.name %>
-          <% if pool.rollable? && pool.drops_first_for?(gm: true) %>
-            <%= button_to "Drop 1d, then roll", campaign_pool_roll_path(pool.campaign, pool), params: { drop_first: "1" }, class: "button button--small" %>
-          <% end %>
-          <% if pool.pushable? %>
-            <%= button_to "Push (take a mark)", campaign_pool_push_path(pool.campaign, pool), class: "button button--small button--push" %>
-          <% end %>
-          <% if pool.resettable? && !restock %>
-            <%= button_to pool_reset_label(pool), campaign_pool_reset_path(pool.campaign, pool), class: "button button--ghost button--small" %>
-          <% end %>
-          <% unless pool.hidden? %>
-            <%= button_to "Hide from players", campaign_pool_path(pool.campaign, pool), method: :patch, params: { pool: { hidden: true } }, class: "button button--ghost button--small", "aria-label": "Hide #{pool.name} from players" %>
-          <% end %>
-          <%= button_to "Delete", campaign_pool_path(pool.campaign, pool), method: :delete, class: "button button--ghost button--small button--danger-text", "aria-label": "Delete #{pool.name}", form: { data: { turbo_confirm: "Delete #{pool.name}?" } } %>
+    <details id="<%= dom_id(pool, :more) %>" class="pool-card__more" data-controller="menu" data-action="toggle->menu#place turbo:submit-end->menu#closeOnSuccess">
+      <summary class="button pool-card__toggle" aria-label="More for <%= pool.name %>"><%= icon(:more, size: 18) %></summary>
+      <div class="pool-card__menu" data-menu-target="panel">
+        <%= render "shared/popover_head", title: pool.name %>
+        <% if pool.rollable? && pool.drops_first_for?(gm: true) %>
+          <%= button_to "Drop 1d, then roll", campaign_pool_roll_path(pool.campaign, pool), params: { drop_first: "1" }, class: "button button--small" %>
+        <% end %>
+        <% if pool.pushable? %>
+          <%= button_to "Push (take a mark)", campaign_pool_push_path(pool.campaign, pool), class: "button button--small button--push" %>
+        <% end %>
+        <% if pool.resettable? && !restock %>
+          <%= button_to pool_reset_label(pool), campaign_pool_reset_path(pool.campaign, pool), class: "button button--ghost button--small" %>
+        <% end %>
+        <% unless pool.hidden? %>
+          <%= button_to "Hide from players", campaign_pool_path(pool.campaign, pool), method: :patch, params: { pool: { hidden: true } }, class: "button button--ghost button--small", "aria-label": "Hide #{pool.name} from players" %>
+        <% end %>
+        <%= button_to "Delete", campaign_pool_path(pool.campaign, pool), method: :delete, class: "button button--ghost button--small button--danger-text", "aria-label": "Delete #{pool.name}", form: { data: { turbo_confirm: "Delete #{pool.name}?" } } %>
 
-          <% if pool.rolls_as_action? && pool.rollable? %>
-            <%= form_with url: campaign_pool_roll_path(pool.campaign, pool), class: "pool-card__action-roll" do %>
-              <input type="hidden" name="as_action" value="1">
-              <p class="field__hint">Risky use? Roll it as an action, in place of a stat: its highest die is the result, then 1–3s drop.</p>
-              <%= render "shared/stepper", text: "Thorns", name: "thorns", id: dom_id(pool, :thorns), max: Character::Rolling::MAX_EXTRA %>
-              <% if my_characters.any? %>
-                <div class="field">
-                  <label class="field__label" for="<%= dom_id(pool, :character) %>">For</label>
-                  <%= select_tag :character_id, options_for_select(my_characters.map { [ "#{_1.name} (#{pluralize(_1.spark, "spark")})", _1.id ] }), include_blank: "No one in particular", id: dom_id(pool, :character), class: "field__input" %>
-                </div>
-                <%= render "shared/stepper", text: "Spark", name: "spark", id: dom_id(pool, :spark), max: Grimwild::MAX_SPARK %>
-              <% end %>
-              <button type="submit" class="button button--small">Roll as an action</button>
+        <%= form_with url: campaign_pool_path(pool.campaign, pool), method: :patch, class: "pool-card__rename" do %>
+          <div class="field">
+            <label class="field__label" for="<%= dom_id(pool, :name) %>">Rename</label>
+            <input type="text" name="pool[name]" id="<%= dom_id(pool, :name) %>" value="<%= pool.name %>" class="field__input" required maxlength="80" autocomplete="off">
+          </div>
+          <button type="submit" class="button button--small">Save name</button>
+        <% end %>
+
+        <% if pool.rolls_as_action? && pool.rollable? %>
+          <%= form_with url: campaign_pool_roll_path(pool.campaign, pool), class: "pool-card__action-roll" do %>
+            <input type="hidden" name="as_action" value="1">
+            <p class="field__hint">Risky use? Roll it as an action, in place of a stat: its highest die is the result, then 1–3s drop.</p>
+            <%= render "shared/stepper", text: "Thorns", name: "thorns", id: dom_id(pool, :thorns), max: Character::Rolling::MAX_EXTRA %>
+            <% if my_characters.any? %>
+              <div class="field">
+                <label class="field__label" for="<%= dom_id(pool, :character) %>">For</label>
+                <%= select_tag :character_id, options_for_select(my_characters.map { [ "#{_1.name} (#{pluralize(_1.spark, "spark")})", _1.id ] }), include_blank: "No one in particular", id: dom_id(pool, :character), class: "field__input" %>
+              </div>
+              <%= render "shared/stepper", text: "Spark", name: "spark", id: dom_id(pool, :spark), max: Grimwild::MAX_SPARK %>
             <% end %>
+            <button type="submit" class="button button--small">Roll as an action</button>
           <% end %>
-        </div>
-      </details>
-    <% end %>
+        <% end %>
+      </div>
+    </details>
 
     <% if pool.rollable? %>
       <%= button_to (pool.tick? ? "Tick −1d" : "Roll #{pool.size}d"), campaign_pool_roll_path(pool.campaign, pool), class: class_names("button", "button--primary": !pool.hidden?, "button--suspense": pool.hidden?), "aria-label": pool.tick? ? "Tick 1d off #{pool.name}" : "Roll #{pool.name}, #{pool.size}d" %>
