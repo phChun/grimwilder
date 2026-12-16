@@ -4,8 +4,8 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-16
 
-- **Call your path something else**: under the path picker, tick "Call your path something else" and a Ranger can be one of the Woodmen. The sheet, party cards and character lists show your name for it, with the book's path on hover; talents and rules still follow the path. ([#PR](https://github.com/phChun/grimwilder/pull/PR))
-- **Full names on the Campaigns page**: a card says "Playing Duke Aldric", not just "Duke", and long names wrap. ([#PR](https://github.com/phChun/grimwilder/pull/PR))
+- **Call your path something else**: under the path picker, tick "Call your path something else" and a Ranger can be one of the Woodmen. The sheet, party cards and character lists show your name for it, with the book's path on hover; talents and rules still follow the path. ([#133](https://github.com/phChun/grimwilder/pull/133))
+- **Full names on the Campaigns page**: a card says "Playing Duke Aldric", not just "Duke", and long names wrap. ([#133](https://github.com/phChun/grimwilder/pull/133))
 
 ## 2026-12-15
 
