@@ -267,7 +267,7 @@
 .campaign-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; }
 .campaign-list > li { align-self: stretch; }
 .campaign-card__link { gap: var(--space-2); padding: var(--space-4) var(--space-5); }
-.campaign-card__role { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ember); }
+.campaign-card__role { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.4; text-transform: uppercase; color: var(--ember); overflow-wrap: break-word; }
 .campaign-card__pitch { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; line-height: 1.4; color: var(--text-soft); }
 .campaign-card__standing { margin-top: var(--space-1); font-size: 0.87rem; line-height: 1.6; color: var(--muted); }
 /* Each fact keeps together, its dot after it, so a wrapped line never starts with one. */
@@ -1662,6 +1662,12 @@ button.use-word:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .path-picker__name { margin: 0; font-family: var(--font-display); font-size: 1.3rem; }
 .path-picker__core { margin: 2px 0 0; color: var(--text-soft); }
 .path-picker__label { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+/* "Call your path something else": the name box shows only while the box is ticked. */
+.path-rename { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.path-rename__field { display: none; }
+.path-rename:has(> .check input:checked) .path-rename__field { display: grid; }
+/* A renamed path (CharactersHelper#path_label): dotted, since hovering names the book's path. */
+.path-title { text-decoration: underline dotted var(--dim); text-underline-offset: 3px; cursor: help; }
 .path-dialog { width: calc(100% - 24px); height: calc(100dvh - 24px); max-height: none; padding: 14px 16px 16px; overflow: hidden; }
 @media (max-width: 40rem) { .path-dialog { width: calc(100% - 8px); height: calc(100dvh - 8px); padding: 12px 12px 12px; } }
 /* Only the list scrolls; the title, its ✕ and the hint stay put. The padding keeps a picked card's focus ring inside the scroll box. */

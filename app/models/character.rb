@@ -5,19 +5,23 @@ class Character < ApplicationRecord
   include Character::Damage, Character::Rolling, Character::Advancement, Character::Talents, Character::TalentSkins, Character::TalentChoices, Character::TalentUses, Character::TalentBonuses, Character::TalentState, Character::StatProgression, Character::BondSpark, Character::Arcana, Character::Items, Character::Sessions, Character::Claiming, Character::Seating, Character::EldritchTalents, Character::TalentActions, Character::Farewell, Character::Oath, Character::RulePools, Character::TableSettings, Character::Goals, Character::Archive
 
   STARTING_STAT_TOTAL = 8 # 1 in each stat + 4 points (pg. 47)
+  PATH_TITLE_LIMIT = 40
 
   belongs_to :identity
   belongs_to :campaign, optional: true
 
   normalizes :name, with: ->(value) { value.squish }
+  normalizes :path_title, with: ->(value) { value.squish.presence }
 
   validates :name, presence: true, length: { maximum: 80 }
   validates :path, inclusion: { in: ->(_) { Grimwild.paths.keys }, message: "has to be picked" }
+  validates :path_title, length: { maximum: PATH_TITLE_LIMIT }
   validates(*Grimwild::STATS, numericality: { only_integer: true, in: 1..3 })
   validates :spark, numericality: { only_integer: true, in: 0..Grimwild::MAX_SPARK }
   validates :thread, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: :session_thread }
   validate :starting_stats_add_up, on: :create
   validate :seated_in_own_campaign
+  before_validation { self.path_title = nil unless rename_path }
 
   # Fallen and retired characters stay on the campaign page, under the party.
   enum :status, %w[ active fallen retired ].index_by(&:itself), default: "active", validate: true
@@ -92,6 +96,24 @@ class Character < ApplicationRecord
 
   def core_talent
     core_talent_entry&.name
+  end
+
+  # The path as the player calls it ("Woodmen" for a Ranger), or the book's.
+  def path_name
+    path_title || path
+  end
+
+  def path_renamed?
+    path_title.present?
+  end
+
+  # The form's "Call your path something else" box: unticked, the name goes.
+  def rename_path=(value)
+    @rename_path = ActiveModel::Type::Boolean.new.cast(value)
+  end
+
+  def rename_path
+    @rename_path.nil? ? path_renamed? : @rename_path
   end
 
   # What the table calls them: a quoted nickname (Gibbletibble "Tibbs"), or the first name.

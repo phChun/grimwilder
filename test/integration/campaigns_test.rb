@@ -25,7 +25,7 @@ class CampaignsTest < ActionDispatch::IntegrationTest
     sign_in_as identities(:pip)
     get campaigns_path
     assert_select ".campaign-list .campaign-card", /#{campaign.name}/ do
-      assert_select ".campaign-card__role", "Playing Tibbs"
+      assert_select ".campaign-card__role", "Playing Gibbletibble \"Tibbs\""
       assert_select ".campaign-card__pitch", "Toll-roads and a quietly failing accord."
       assert_equal [ "Last played #{campaign.play_sessions.first.started_at.strftime("%a, %b %-d")}", "1 session" ], css_select(".campaign-card__fact").first(2).map(&:text)
       assert_select ".campaign-card__fact", /\d+ characters? · \d+ players?/

@@ -1,4 +1,12 @@
 module CharactersHelper
+  # The path as the player calls it; a renamed one ("Woodmen") names the
+  # book's path (Ranger) on hover. No Current: broadcast partials use it.
+  def path_label(character)
+    return character.path unless character.path_renamed?
+
+    tag.span(character.path_title, class: "path-title", title: character.path, "aria-label": "#{character.path_title} (#{character.path})")
+  end
+
   # Archiving (Character::Archive) takes a character still playing out of their table.
   def archive_character_confirmation(character)
     leaves = " #{character.short_name} leaves #{character.campaign.name}, so the party loses them." if character.active? && character.campaign

@@ -21,6 +21,22 @@ class CharacterTest < ActiveSupport::TestCase
     assert_not @tibbs.valid?
   end
 
+  test "a player may call their path something else; rules still follow the path" do
+    @tibbs.update!(rename_path: true, path_title: "  Night   Hands ")
+    assert_equal "Night Hands", @tibbs.path_name
+    assert_equal "Expertise", @tibbs.core_talent
+
+    assert_raises(ActiveRecord::RecordInvalid) { @tibbs.update!(path_title: "x" * (Character::PATH_TITLE_LIMIT + 1)) }
+    assert_equal "Night Hands", @tibbs.reload.path_title
+
+    @tibbs.update!(rename_path: "0", path_title: "Night Hands")
+    assert_nil @tibbs.path_title
+    assert_equal "Rogue", @tibbs.path_name
+
+    @tibbs.update!(rename_path: "1", path_title: " ")
+    assert_nil @tibbs.path_title
+  end
+
   test "damage adds thorns to the right stats" do
     assert_equal 0, @tibbs.damage_thorns(:agility)
 

@@ -3,6 +3,18 @@ require "test_helper"
 class CharactersTest < ActionDispatch::IntegrationTest
   setup { @tibbs = characters(:tibbs) }
 
+  test "rename the path from the edit form, and untick the box to drop the name" do
+    sign_in_as identities(:pip)
+
+    patch character_path(@tibbs), params: { character: { rename_path: "1", path_title: "Night Hands" } }
+    assert_equal "Night Hands", @tibbs.reload.path_title
+    follow_redirect!
+    assert_select ".identity__line .path-title[title=?]", "Rogue", text: "Night Hands"
+
+    patch character_path(@tibbs), params: { character: { rename_path: "0", path_title: "Night Hands" } }
+    assert_nil @tibbs.reload.path_title
+  end
+
   test "make a character from the form" do
     sign_in_as identities(:gwen)
 

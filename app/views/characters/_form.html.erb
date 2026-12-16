@@ -18,6 +18,18 @@
       <% table = character.campaign %>
       <% paths = Grimwild.paths.keys.select { |path| table.nil? || table.path_allowed?(path) || path == character.path_was } %>
       <%= render "characters/path_picker", form: form, character: character, paths: paths %>
+      <%# Their own name for the path (Character#path_name): shown on the sheet and party cards, the book's path on hover. The box shows only while ticked (CSS :has); unticked, the name goes. %>
+      <div class="path-rename">
+        <label class="check">
+          <%= form.check_box :rename_path %>
+          Call your path something else
+        </label>
+        <div class="field path-rename__field">
+          <%= form.label :path_title, "Your name for it", class: "field__label" %>
+          <%= form.text_field :path_title, maxlength: Character::PATH_TITLE_LIMIT, autocomplete: "off", placeholder: "Woodmen", class: "field__input" %>
+          <p class="field__hint">Shown on the sheet and party cards in place of the path; hover it to see the book's path. Talents and rules still follow the path.</p>
+        </div>
+      </div>
       <% if table && table.allowed_paths.any? %><p class="field__hint"><%= table.name %> has <%= pluralize(table.allowed_paths.size, "path") %> open.</p><% end %>
       <% legacy = Talent.all.select(&:legacy_core_of) %>
       <% unless character.persisted? %>

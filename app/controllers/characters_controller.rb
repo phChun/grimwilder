@@ -82,7 +82,7 @@ class CharactersController < ApplicationController
 
     def character_params(*also)
       params.require(:character).permit(
-        :name, :path, :legacy_core, :level_zero, :campaign_id, :status, :farewell, :up_for_grabs, :level, :xp,
+        :name, :path, :path_title, :rename_path, :legacy_core, :level_zero, :campaign_id, :status, :farewell, :up_for_grabs, :level, :xp,
         :brawn, :agility, :wits, :presence, :spark, :thread,
         :marked_brawn, :marked_agility, :marked_wits, :marked_presence, :bloodied, :rattled, :desperate,
         :talents, *also

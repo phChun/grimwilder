@@ -50,7 +50,7 @@ class Campaign::Brief
     def character_section(character, party, claimed: true)
       core = character.core_talent_entry
       lines = [ "### #{character.name}" ]
-      lines << "#{character.path}, level #{character.level} · #{claimed ? "played by #{character.identity.display_name}" : "not yet picked by a player"}"
+      lines << "#{character.path_renamed? ? "#{character.path_title} (#{character.path})" : character.path}, level #{character.level} · #{claimed ? "played by #{character.identity.display_name}" : "not yet picked by a player"}"
       facts = {
         "Backgrounds" => character.backgrounds.map { |background| [ title(background["name"]), ("(wises: #{background["wises"].map { title(_1) }.join(", ")})" if background["wises"].any?) ].compact.join(" ") }.join("; "),
         "Traits" => with_not(character.traits, character.not_trait),
