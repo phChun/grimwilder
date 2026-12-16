@@ -76,7 +76,7 @@
                 <li>
                   <%= link_to character_path(character), class: "go-menu__item" do %>
                     <span class="go-menu__name"><%= character.name %></span>
-                    <span class="go-menu__meta"><%= character.path %> · level <%= character.level %></span>
+                    <span class="go-menu__meta"><%= path_label(character) %> · level <%= character.level %></span>
                   <% end %>
                 </li>
               <% end %>
@@ -121,7 +121,7 @@
                   <span class="monogram monogram--44" aria-hidden="true"><%= initial(character.short_name) %></span>
                   <div class="hero-card__titles">
                     <%= link_to character.short_name, character_path(character), class: "hero-card__name", title: character.name %>
-                    <p class="hero-card__meta"><%= character.path %> <%= character.level %> · played by <%= membership.identity.display_name %></p>
+                    <p class="hero-card__meta"><%= path_label(character) %> <%= character.level %> · played by <%= membership.identity.display_name %></p>
                   </div>
                   <%= render "shared/pips", kind: "spark", value: character.spark, max: Grimwild::MAX_SPARK %>
                 </div>
@@ -159,7 +159,7 @@
                   <span class="monogram monogram--44 monogram--empty" aria-hidden="true"><%= initial(character.short_name) %></span>
                   <div class="grabs__who">
                     <%= link_to character.name, character_path(character), class: "grabs__name" %>
-                    <span class="grabs__meta"><%= character.path %> <%= character.level %></span>
+                    <span class="grabs__meta"><%= path_label(character) %> <%= character.level %></span>
                   </div>
                   <% unless gm %>
                     <%= button_to "Play #{character.short_name}", character_claim_path(character), class: "button button--small button--primary" %>

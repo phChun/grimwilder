@@ -77,6 +77,10 @@ class CampaignPageTest < ActionDispatch::IntegrationTest
     assert_select "#{tibbs} .hero-card__harm", "Bloodied · Agility marked · 4d poisoned"
 
     assert_select "#party .hero-card--empty .hero-card__name", "Stranger joined"
+
+    characters(:tibbs).update!(path_title: "Night Hands")
+    get campaign_path(@campaign)
+    assert_select "#{tibbs} .hero-card__meta .path-title[title=?]", "Rogue", text: "Night Hands"
     assert_select "#party .hero-card", 2, "Tibbs and Stranger; Bram has fallen"
     assert_select "#fallen-and-retired .farewell-card--fallen" do
       assert_select ".farewell-card__status", /\AFallen · /

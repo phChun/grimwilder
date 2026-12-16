@@ -103,7 +103,7 @@
             <article class="party-card">
               <div class="party-card__head">
                 <%= link_to character.name, character_path(character), class: "party-card__name" %>
-                <span class="party-card__meta"><%= character.path %> <%= character.level %> · <%= membership.identity.display_name %></span>
+                <span class="party-card__meta"><%= path_label(character) %> <%= character.level %> · <%= membership.identity.display_name %></span>
               </div>
               <p class="<%= class_names("party-card__harm", "party-card__harm--none": harm_line(character).nil?) %>"><%= harm_line(character) || "No harm" %></p>
               <p class="party-card__currency">Spark <%= character.spark %> · Thread <%= character.thread %></p>

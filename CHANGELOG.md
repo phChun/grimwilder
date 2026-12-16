@@ -2,6 +2,11 @@
 
 What changed in Grimwilder, one entry per merged pull request, grouped by the day it merged (UTC), newest first.
 
+## 2026-12-16
+
+- **Call your path something else**: under the path picker, tick "Call your path something else" and a Ranger can be one of the Woodmen. The sheet, party cards and character lists show your name for it, with the book's path on hover; talents and rules still follow the path. ([#PR](https://github.com/phChun/grimwilder/pull/PR))
+- **Full names on the Campaigns page**: a card says "Playing Duke Aldric", not just "Duke", and long names wrap. ([#PR](https://github.com/phChun/grimwilder/pull/PR))
+
 ## 2026-12-15
 
 - **Rename a pool**: on the GM table, a pool's ⋯ menu has a Rename box, so a typo or a change of plan no longer means deleting the pool and starting over. Every pool now has the ⋯ menu, even one at 0d. ([#132](https://github.com/phChun/grimwilder/pull/132))
