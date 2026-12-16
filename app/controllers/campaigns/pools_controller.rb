@@ -1,6 +1,6 @@
 # A campaign's pools. They're run from the campaign page (the GM table), so
 # the old pools page sends people there. Every member sees and rolls the
-# visible ones; the GM creates, hides and deletes them.
+# visible ones; the GM creates, renames, hides and deletes them.
 class Campaigns::PoolsController < ApplicationController
   include CampaignScoped, CampaignTable
   before_action :refuse_when_on_hold
@@ -24,7 +24,7 @@ class Campaigns::PoolsController < ApplicationController
   end
 
   def update
-    @pool.update!(params.expect(pool: [ :hidden ]))
+    @pool.update!(params.expect(pool: [ :name, :hidden ]))
     back_to_table(anchor: helpers.dom_id(@pool))
   end
 
