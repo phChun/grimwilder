@@ -46,7 +46,7 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select ".tally--suspense button[aria-label=?]", "Gain 1 suspense", text: "+"
     assert_select "aside.gm-view__side > .table-rail + section#kept_crucibles.side-card[data-turbo-permanent][hidden]", 1, "under the chat, as on the campaign page"
     assert_select ".scene-bar__actions > *:nth-child(2)", "Cut to new scene"
-    assert_select ".scene-bar__actions > *:nth-child(3)", "Plan"
+    assert_select ".scene-bar__actions > *:nth-child(3)", "Edit Adventure"
     assert_select ".scene-bar__actions > *:nth-child(4)", "End session"
 
     assert_select ".party-card a[href=?]", character_path(characters(:tibbs)), characters(:tibbs).name

@@ -15,7 +15,7 @@
       <% if @choices.any? %>
         <p class="scene-grid__back"><%= link_to "← All scenes", new_campaign_scene_path(Current.campaign) %></p>
       <% else %>
-        <p class="field__hint">Nothing prepared to play. <%= link_to "Plan some", campaign_plan_path(Current.campaign), data: { turbo_frame: "_top" } %>, or start one here.</p>
+        <p class="field__hint">Nothing prepared to play. <%= link_to "Edit the adventure", campaign_plan_path(Current.campaign), data: { turbo_frame: "_top" } %> to plan some, or start one here.</p>
       <% end %>
       <%= form_with url: campaign_scenes_path(Current.campaign), class: "stack session-form", data: { turbo_frame: "_top" } do %>
         <% if flash[:alert] %><p class="form-error" role="alert"><%= flash[:alert] %></p><% end %>
@@ -74,7 +74,7 @@
   <% else %>
     <div class="panel stack">
       <p>No session is going. A scene happens within a session.</p>
-      <p><%= link_to "Start a session first", new_campaign_play_session_path(Current.campaign), class: "button button--primary", data: { turbo_frame: "_top" } %> <%= link_to "Plan", campaign_plan_path(Current.campaign), class: "button", data: { turbo_frame: "_top" } %></p>
+      <p><%= link_to "Start a session first", new_campaign_play_session_path(Current.campaign), class: "button button--primary", data: { turbo_frame: "_top" } %> <%= link_to "Edit Adventure", campaign_plan_path(Current.campaign), class: "button", data: { turbo_frame: "_top" } %></p>
     </div>
   <% end %>
 <% end %>

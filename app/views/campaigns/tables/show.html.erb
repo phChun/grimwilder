@@ -79,7 +79,7 @@
           <% elsif @session %>
             <%= link_to "Start scene", new_campaign_scene_path(campaign), class: "button button--ghost", data: { turbo_frame: "modal" } %>
           <% end %>
-          <%= link_to campaign_plan_path(campaign), class: "button button--ghost" do %>Plan<% if (prepared = campaign.scene_plans.unplayed.count).positive? %> <small>(<%= prepared %>)</small><% end %><% end %>
+          <%= link_to "Edit Adventure", campaign_plan_path(campaign), class: "button button--ghost" %>
           <% if @session %>
             <%= link_to "End session", new_campaign_play_session_ending_path(campaign, @session), class: "button button--ghost" %>
           <% else %>
