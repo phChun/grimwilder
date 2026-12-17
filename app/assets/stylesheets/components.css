@@ -1970,7 +1970,9 @@ body:has(.roll-call__pill:not(.table-question__pill):not([hidden])) .table-quest
 /* Confirmations (shared/_confirm, confirm_controller.js): in place of the
    browser's confirm() for data-turbo-confirm, in the roll call's dialog look.
    The confirm button says what you clicked, red for deleting or removing. */
-.confirm { width: min(26rem, calc(100% - 32px)); }
+.confirm { width: min(34rem, calc(100% - 32px)); padding: 22px 24px 20px; }
+.confirm[open] { gap: 22px; }
+.confirm__body { display: grid; gap: var(--space-2); margin-right: var(--tap); }
 .confirm__close { position: absolute; top: 10px; right: 10px; }
 
 /* A page in a modal (shared/_frame_modal): its header and form, without the
@@ -1981,7 +1983,8 @@ body:has(.roll-call__pill:not(.table-question__pill):not([hidden])) .table-quest
 .frame-modal .page-header .eyebrow { display: none; }
 .frame-modal .page-header h1 { margin: 0 0 var(--space-2); font-size: 1.6rem; }
 .frame-modal .panel { padding: 0; border: 0; background: none; box-shadow: none; }
-.confirm__message { margin: 0 var(--tap) 0 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.confirm__message { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+.confirm__detail { margin: 0; color: var(--text-soft); }
 .confirm__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 
 /* Toasts (shared/_toasts) at the top center, stacking: the roll you just made,
