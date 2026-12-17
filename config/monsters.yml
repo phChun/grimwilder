@@ -1,0 +1,2418 @@
+# Monsters from Grimwild: Community Edition, Chapter 5 (pg. 146–172).
+# Text CC0; based on Grimwild by J. D. Maxwell, Oddity Press, CC BY 4.0.
+#
+# Extracted from the book's text layer by script (docs/design/monsters/), so
+# check a block against the page before relying on it. Each block: role,
+# palette, details, traits (✱), moves (◉), goals (wants / doesn't want),
+# sensories, and the name of its d6 or word table, with the crucible key in
+# config/crucibles.yml where that table is already one. The book gives no tier
+# or pool size: those come from the GM toolkit's tiers (pg. 110).
+#
+# Not here yet: the expanded entries' linked challenges and battlegrounds
+# (see docs/design/monsters/EXTRACTION.md).
+- key: basilisk
+  name: Basilisk
+  page: 147
+  role: lurker
+  palette:
+  - scaly green
+  - mossy brown
+  - rocky gray
+  details: Spiny, eight-legged reptiles that lurk in forgotten, shadowy places. They patiently lay in
+    wait to ambush prey, then feast on the petrified remains.
+  traits:
+  - Sluggish stealth
+  - Spiny hide
+  - Keen sense of smell
+  moves:
+  - Petrifying gaze
+  - Bite & thrash
+  - Slink away
+  goals:
+  - Wants to munch on a delicious statue, later.
+  - Doesn’t want light revealing its hiding place.
+  sensories:
+    sights: gleam of scales, slithering trails through dust
+    sounds: silence, rasping hiss, crunching of chewed stone
+    smells: chalky scent of ground stone, desiccated air
+  table: Hiding spots
+  crucible: monster_hiding_spots
+- key: behir
+  name: Behir
+  page: 147
+  role: predator
+  palette:
+  - scaly gray
+  - stormy gray
+  - azure blue
+  details: Massive, solitary serpentine creatures with a dozen legs and brilliant azure scales. They live
+    in dark, decaying places and rarely tolerate intruders.
+  traits:
+  - Cling to walls
+  - Serpentine flexibility
+  - Speech
+  moves:
+  - Electric breath
+  - Bite & constrict
+  - Swallow whole
+  goals:
+  - Wants to expand its hunting grounds, to savor meals.
+  - Doesn’t want rival predators challenging its territory.
+  sensories:
+    sights: deep claw marks, static sparks, lightning strike marks
+    sounds: sizzling electric snaps, sudden boom, shuffling legs
+    smells: metallic tang, faint acrid smell, scorched hide
+  table: Unearthed by…
+- key: carcass_crawler
+  name: Carcass Crawler
+  page: 147
+  role: brute
+  palette:
+  - rotten brown
+  - dull olive
+  - vile green
+  details: Massive, slimy worms with dozens of grasping tentacles, lurking underground to feast on dead
+    or paralyzed prey. They're drawn to the scent of death.
+  traits:
+  - Paralytic touch
+  - Cling to walls
+  moves:
+  - Tentacle slaps
+  - Spew bile
+  - Brief scuttle
+  goals:
+  - Wants more flesh, always more flesh.
+  - Doesn’t want to suffer the sheer panic of hunger.
+  sensories:
+    sights: pristine bones, writhing tentacles, clouds of flies
+    sounds: wet slithering, grotesque squelching, bone snaps
+    smells: rancid stench, sickly-sweet venom, mold and rot
+  table: Feeding grounds
+  crucible: monster_feeding_grounds
+- key: chimera
+  name: Chimera
+  page: 147
+  role: brute
+  palette:
+  - dark brown
+  - burnt umber
+  - fiery red
+  details: Violent, chaotic monstrous hybrids of a lion, goat, and dragon. They rarely stay in one place
+    long, suffering relentless wanderlust.
+  traits:
+  - Multi-headed
+  - Unpredictable
+  - Understands language
+  moves:
+  - Fire breath
+  - Flying pounce
+  - Claw, bite, horns
+  goals:
+  - Wants to keep wandering.
+  - Doesn’t want to face choices that its heads disagree on.
+  sensories:
+    sights: streaks of scorched earth, smoke from its nostrils
+    sounds: growls, roars, and hisses, sudden whoosh and crackle
+    smells: acrid scent of sulfur and ash, musky wet fur
+  table: Hybrid heads
+- key: chuul
+  name: Chuul
+  page: 148
+  role: predator
+  palette:
+  - crustacean brown
+  - deep yellow
+  - swamp green
+  details: "Enormous, lobster-like aberrations with a mouth\x02ful of tentacles. They are drawn to magic\
+    \ and hoard the relics they find in their cluttered lairs."
+  traits:
+  - Hardened shell
+  - Sense nearby magic
+  - Speech
+  moves:
+  - Stunning tentacle
+  - Claw lock
+  - Drag under
+  goals:
+  - Wants to hoard sources of magic, instinctually.
+  - Doesn’t want to venture from the moistness of the swamp.
+  sensories:
+    sights: roiling water, slick tendrils
+    sounds: bubbling groan of water, wet slap of tentacles
+    smells: cloying tang of magic, pungent crustacean odor
+  table: Eldritch mutations crucible
+  crucible: eldritch_mutations
+- key: cockatrice
+  name: Cockatrice
+  page: 148
+  role: swarmer
+  palette:
+  - rust orange
+  - feathered brown
+  - dusky gold
+  details: Small, chicken-like creatures with reptilian features. They roam in flocks and their peck turns
+    flesh to stone, which they use to mark their territory.
+  traits:
+  - Flocking instinct
+  - Ferocious swarming
+  moves:
+  - Petrifying pecks
+  - Winged retreat
+  - Flappy distraction
+  goals:
+  - Wants to mark its territory with petrified victims.
+  - Doesn’t want to have its flock's authority challenged.
+  sensories:
+    sights: small petrified animals, mass of scattered feathers
+    sounds: flurry of wings, chorus of shrill squawks, beak snaps
+    smells: mismatched smell of feathers and scales
+  table: Migrations
+- key: couatl
+  name: Couatl
+  page: 148
+  role: protector
+  palette:
+  - bronze gold
+  - iridescent blue
+  - emerald green
+  details: Celestial serpents with rainbow feathers that act as wise protectors and guardians of sacred
+    places. They seek to preserve balance and impart wisdom.
+  traits:
+  - Truthbound
+  - Shapechanger
+  - Telepathy
+  moves:
+  - Read minds
+  - Constrict
+  - Radiant magic
+  goals:
+  - Wants to ensure sacred sites stay hidden.
+  - Doesn’t want its wisdom being ignored.
+  sensories:
+    sights: iridescent scales, vivid feathers, trail of light
+    sounds: otherworldly hum, gentle rustling, whispering winds
+    smells: clean fresh breeze, soothing incense, hopeful magic
+  table: Sacred task
+  crucible: monster_sacred_task
+- key: cyclops
+  name: Cyclops
+  page: 148
+  role: brute
+  palette:
+  - weathered beige
+  - eyeball white
+  - stone brown
+  details: Solitary, towering figures that value their personal territory above all else. They gather
+    boulders and stones, treating them as symbols of power.
+  traits:
+  - Singular, intense focus
+  - Immensely strong
+  - Understands language
+  moves:
+  - Boulder toss
+  - Ground slam
+  - Fearsome bellow
+  goals:
+  - Wants boulder caches, a symbol of territory and power.
+  - Doesn’t want to get distracted or feel like it's being tricked.
+  sensories:
+    sights: piles of boulders, massive cave entrance
+    sounds: guttural rumbling, whoosh of a boulder flying
+    smells: unwashed skin, earthy cave, sharp stone dust
+  table: Cyclopean curses
+  crucible: monster_cyclopean_curses
+- key: balor
+  name: Balor
+  category: Demon
+  page: 149
+  role: tactician
+  palette:
+  - inferno red
+  - smoky black
+  - ember orange
+  details: Towering embodiments of pure evil, with massive bat-like wings. They rule with chaos and destruction,
+    and have an insatiable hunger for more power.
+  traits:
+  - Pierces deceptions
+  - Fiery aura
+  - Speech, telepathy
+  moves:
+  - Burning whip
+  - Crackling sword
+  - Booming teleport
+  - Hell to pay
+  goals:
+  - Wants to bask in its own greatness.
+  - Doesn’t want its absolute control to waver, even for a second.
+  sensories:
+    sights: chaotic dancing flames, large smoking footprints
+    sounds: whip cracks, crackling lightning, guttural chanting
+    smells: overwhelming brimstone, smothering ash
+  table: Death throes
+  scene: The balor emerges from the shattered summoning circle as the cathedral erupts in flames around
+    it. Those who disturbed it lie dead and now the capital will feel its fury.
+- key: vrock
+  name: Vrock
+  category: Demon
+  page: 149
+  role: brute
+  palette:
+  - feathered gray
+  - sickly green
+  - bone white
+  details: A vulture-like fiend that is drawn to the mayhem of battlefields. They spread poisonous spores
+    with each wingbeat, reveling in the chaos it brings below.
+  traits:
+  - Terrifying flight
+  - Disgusting plumage
+  - Understands language
+  moves:
+  - Deafening screech
+  - Spore cloud
+  - Summon flock
+  goals:
+  - Wants to keep the battle going as long as possible.
+  - Doesn’t want to be drawn directly into the conflict itself.
+  sensories:
+    sights: cloud of spores, dark shadow, ichor-covered feathers
+    sounds: wet slapping of wings, rustle of diseased feathers
+    smells: rancid decay, spores clogging nostrils
+  table: Spore effects
+- key: glabrezu
+  name: Glabrezu
+  category: Demon
+  page: 149
+  role: trickster
+  palette:
+  - blood red
+  - demonic purple
+  - deep gray
+  details: Hulking fiends with four arms, two of which are claws. They tempt ambitious mortals, granting
+    wishes and delighting as it all backfires.
+  traits:
+  - Devious schemer
+  - Magic resistance
+  - Speech, telepathy
+  moves:
+  - Create darkness
+  - Know desires
+  - Grant wish
+  goals:
+  - Wants to know what would make you happy.
+  - Doesn’t want for its offers to be turned down.
+  sensories:
+    sights: stone gouged away, hulking silhouette, eerie glow
+    sounds: faint whispers of magic, clicking claws, alluring voice
+    smells: bitter burnt incense, unknown sickly-sweet aromas
+  table: Wishes granted
+- key: barbed_devil
+  name: Barbed Devil
+  category: Devil
+  page: 150
+  role: lurker
+  palette:
+  - soot black
+  - ember red
+  - dark green
+  details: Horrific fiends covered in jagged barbs. They savor fear and torment, often stretching out
+    the suffering as long as possible before delivering the final blow.
+  traits:
+  - Hooked barbs
+  - Horrifying presence
+  - Speech, telepathy
+  moves:
+  - Barbed embrace
+  - Throw hellfire
+  - Slow taunting
+  goals:
+  - Wants to slowly savor the agony and pleas of mercy.
+  - Doesn’t want for the pain it inflicts to be endured.
+  sensories:
+    sights: shadows writhing unnaturally, barbs twitching
+    sounds: scratching of barbs along walls, tearing sound of flesh
+    smells: coppery fresh blood and agony
+  table: Summoned into…
+- key: chain_devil
+  name: Chain Devil
+  category: Devil
+  page: 150
+  role: tactician
+  palette:
+  - iron gray
+  - steel blue
+  - crimson
+  details: Sadistic fiends that manipulate chains like serpents to ensnare and flay their victims. They
+    relish in the terror and struggle of their confined captives.
+  traits:
+  - Animated chains aura
+  - Serrated links
+  - Speech, telepathy
+  moves:
+  - Summon chains
+  - Chain lash
+  - Reel in
+  goals:
+  - Wants its victims to resist before breaking.
+  - Doesn’t want to find itself confined by others.
+  sensories:
+    sights: glinting metal, slow chain shadows, slow laughter
+    sounds: clinking and rattling, tightening snaps, clangs
+    smells: rusty, reeking metal, pungent sweat and fear
+  table: Imprisoned within…
+- key: imp
+  name: Imp
+  category: Devil
+  page: 150
+  role: trickster
+  palette:
+  - wicked red
+  - tarnished gold
+  - smoky gray
+  details: Tiny, winged fiends driven by trickery and chaos. They delight in sowing mischief and confusion,
+    stinging with mind-warping venoms before vanishing.
+  traits:
+  - Compulsive mischief
+  - Invisibility at-will
+  - Speech, telepathy
+  moves:
+  - Venomous sting
+  - Vermin form
+  - Enchant item
+  goals:
+  - Wants to sew subtle seeds of chaos.
+  - Doesn’t want to be confronted directly, ruining the surprise.
+  sensories:
+    sights: quick flash of movement, clawed footprints
+    sounds: buzz of wings, eerie silence, lingering snickering
+    smells: faint whiffs of venom and sulfur
+  table: Impish snares
+  crucible: monster_impish_snares
+- key: horned_devil
+  name: Horned Devil
+  category: Devil
+  page: 150
+  role: brute
+  palette:
+  - fiery red
+  - burnt orange
+  - deep black
+  details: Fearsome, powerful fiends with towering horns, a spiked tail, and massive wings. They wield
+    a flaming fork and rule with terror and cruelty.
+  traits:
+  - Impenetrable hide
+  - Speech, telepathy
+  moves:
+  - Flaming fork
+  - Hellfire bolt
+  - Festering wound
+  goals:
+  - Wants to be both revered and feared.
+  - Doesn’t want to be forced into any compromise.
+  sensories:
+    sights: stretching horn shadows, gleaming fork, stab wounds
+    sounds: resonant telepathic voice, malevolent chuckles
+    smells: acrid sulfur, suffocating smoke, brimstone
+  table: Broken summoning circles
+  crucible: monster_broken_summoning_circles
+- key: dire_bear
+  name: Dire Bear
+  category: Dire animal
+  page: 151
+  role: brute
+  palette:
+  - deep brown
+  - furry black
+  - grizzly brown
+  details: Fiercely territorial, colossal animals with thick fur and enormous claws. It responds viciously
+    to any intrusion into its territory.
+  traits:
+  - Dense fur
+  - Surprising speed
+  moves:
+  - Testing charge
+  - Bellowing roar
+  - Mauling grapple
+  goals:
+  - Wants to foster the next generation of rulers.
+  - Doesn’t want for its boundaries to be broken.
+  sensories:
+    sights: snapped trees, breath steaming in the cold air
+    sounds: deafening roar echoing, pounding footsteps
+    smells: crisp pine, overturned earth, wet fur
+  table: Territory woes
+  crucible: monster_territory_woes
+- key: dire_centipede
+  name: Dire Centipede
+  category: Dire animal
+  page: 151
+  role: skirmisher
+  palette:
+  - burnt sienna
+  - earthly brown
+  - chitin black
+  details: Gigantic, armored insects with venomous pincers and countless legs. They skitter through dark
+    tunnels, creating a labyrinthine network of hunting grounds.
+  traits:
+  - Cling to walls
+  - Terrifying speed
+  moves:
+  - Warning hiss
+  - Drop down
+  - Snip off limbs
+  goals:
+  - Wants to expand its labyrinth of tunnels.
+  - Doesn’t want bright light or loud noises.
+  sensories:
+    sights: endlessly writhing legs, shining chitin, twitching pincers
+    sounds: rhythmic clicking, sharp hiss, unsettling rustling
+    smells: nutty insect aroma, sour rotting wood
+  table: Home tunnels
+  crucible: monster_home_tunnels
+- key: dire_crocodile
+  name: Dire Crocodile
+  category: Dire animal
+  page: 151
+  role: lurker
+  palette:
+  - swamp green
+  - muddy brown
+  - scaly black
+  details: Enormous reptiles with iron-like scales and jagged maws. They lurk in wait in murky waters,
+    virtually imperceptible until they move.
+  traits:
+  - Swampy camouflage
+  moves:
+  - Snapping lunge
+  - Death roll
+  - Drown prey
+  goals:
+  - Wants to eat anything that comes close.
+  - Doesn’t want to move when unnecessary.
+  sensories:
+    sights: massive eyes above the waterline, still waters
+    sounds: scraping of belly on ground, thrashing water
+    smells: mud and algae, stagnant swamp water
+  table: Worshipers
+- key: dire_crab
+  name: Dire Crab
+  category: Dire animal
+  page: 151
+  role: brute
+  palette:
+  - shell red
+  - coral pink
+  - fleshy orange
+  details: Towering crustaceans with enormous crushing claws, only vulnerable when they molt. They scuttle
+    along coastal shallows, devouring anything in their path.
+  traits:
+  - Impenetrable shell
+  - Voracious appetites
+  moves:
+  - Click, clack
+  - Snip, snap
+  - Rip in half
+  goals:
+  - Wants its offspring to overrun the beaches.
+  - Doesn’t want for anything to get under it.
+  sensories:
+    sights: boulders clipped in half, odd holes in the sand
+    sounds: creak of its shell grinding, clicking of legs
+    smells: wet sand, seaweed, and decaying marine life
+  table: Dire hermit crab shells
+  crucible: monster_dire_hermit_crab_shells
+- key: dire_eagle
+  name: Dire Eagle
+  category: Dire animal
+  page: 152
+  role: predator
+  palette:
+  - feathery white
+  - earthy brown
+  - stormy gray
+  details: "Vast raptors with massive wingspans and razor\x02sharp talons. They soar from high cliffs\
+    \ and dive with deadly precision and perfect timing to bring down prey."
+  traits:
+  - Keen eyesight
+  - Extremely swift
+  moves:
+  - Plunging strike
+  - Swooping snatch
+  - Piercing cry
+  goals:
+  - Wants other predators to see and fear it.
+  - Doesn’t want anything coming near its nest.
+  sensories:
+    sights: huge falling feather, talon gouges in the earth
+    sounds: whoosh of massive wings, rustling of feathers
+    smells: crisp high-altitude air, faint carrion scent
+  table: Unique eyries
+  crucible: monster_unique_eyries
+- key: dire_shark
+  name: Dire Shark
+  category: Dire animal
+  page: 152
+  role: predator
+  palette:
+  - ocean gray
+  - bone white
+  - deep blue
+  details: Massive beasts of the ocean's depth, with rows of serrated teeth and a sleek, powerful body.
+    They prowl the seas, always in search of sizable prey.
+  traits:
+  - Blends into the depths
+  - Knows no fear
+  moves:
+  - From the depths
+  - Frenzied thrash
+  - Bite off a chunk
+  goals:
+  - Wants to instill deep fear long before it strikes.
+  - Doesn’t want for ships to operate in its waters.
+  sensories:
+    sights: patch of red-stained ocean, ominous dorsal fin
+    sounds: heavy thud hitting the ship, eerie silence
+    smells: briny saltwater, upturned seawater
+  table: Destroyed ships
+  crucible: monster_destroyed_ships
+- key: dire_wolf
+  name: Dire Wolf
+  category: Dire animal
+  page: 152
+  role: tactician
+  palette:
+  - ashen gray
+  - light brown
+  - frosty gray
+  details: Hulking wolf with bristling fur and dagger-like fangs. They hunt with a pack of lesser wolves,
+    using fearsome coordination to trap and bring down prey.
+  traits:
+  - Relentless pursuer
+  - Pack coordination
+  moves:
+  - Call pack
+  - Tackle prey
+  - Pack attack
+  goals:
+  - Wants to protect its pack.
+  - Doesn’t want anything that prevents it from roaming free.
+  sensories:
+    sights: silhouette at edge of clearing, tracks in the mud
+    sounds: haunting howl, guttural growl, heavy breathing
+    smells: fur mixed with fresh earth, sweat, mountain air
+  table: Lunar behaviors
+  crucible: monster_lunar_behaviors
+- key: dire_spider
+  name: Dire Spider
+  category: Dire animal
+  page: 152
+  role: tactician
+  palette:
+  - venom green
+  - midnight black
+  - dark crimson
+  details: Monstrously huge arachnids with legs like tree trunks and venomous fangs. They spin vast webs
+    coating entire areas or drop from enormous heights on prey.
+  traits:
+  - Vibration sense
+  - Complex webbing
+  moves:
+  - Surprise drop
+  - Venomous bite
+  - Wrap prey
+  goals:
+  - Wants to always have enough food for later.
+  - Doesn’t want to be anywhere near fire.
+  sensories:
+    sights: thick silk strands, barely visible in shadow, thick hairs
+    sounds: unsettling skitter, eerie silence, soft thud, slurping
+    smells: sickly-sweet venom, putrid wrapped bodies
+  table: Dire spider varieties
+  crucible: monster_dire_spider_varieties
+- key: dislocation_beast
+  name: Dislocation Beast
+  page: 153
+  role: trickster
+  palette:
+  - shadow black
+  - midnight blue
+  - mystic purple
+  details: Elusive, panther-like creatures with six legs and barbed tentacles. They warp reality to disorient
+    and confuse, blending into their surroundings.
+  traits:
+  - Phantom forms
+  - Ethereal agility
+  moves:
+  - Tentacle swipes
+  - Disorienting blurs
+  - Sudden pounce
+  goals:
+  - Wants to swiftly harness the chaos it creates.
+  - Doesn’t want to ever put itself in danger.
+  sensories:
+    sights: shifting blurs, disrupted reality, phantom images
+    sounds: distorted growl, strange echoes, swish of movement
+    smells: spicy musk, sharply cut aromas, caustic undertone
+  table: Bizarre phenomena
+  crucible: monster_bizarre_phenomena
+- key: doppelganger
+  name: Doppelganger
+  page: 153
+  role: trickster
+  palette:
+  - neutral gray
+  details: "Shapeshifting figures with gray, featureless skin. They can perfectly mimic any humanoid,\
+    \ infil\x02trating societies to achieve their own mysterious goals."
+  traits:
+  - Shapechanger
+  - Mindreader
+  - Speech, telepathy
+  moves:
+  - Shift appearance
+  - Mental probe
+  - Psychic scream
+  goals:
+  - Wants to experience new lives.
+  - Doesn’t want its true form to be seen.
+  sensories:
+    sights: shifting facial features, subtle posture changes
+    sounds: disconcerting silence, soft self-reprimanding
+    smells: a smell fully unexpected of that person
+  table: Identities you know
+- key: dragon
+  name: Dragon
+  page: 153
+  role: blaster
+  palette:
+  - scale emerald
+  - crimson flame
+  - gold accent
+  details: Massive, scaled beasts with wings and elemental breath attacks. They hoard treasures and instill
+    deep, instinctual fears as a top apex predator.
+  traits:
+  - Frightful presence
+  - Ancient memories
+  - Speech
+  moves:
+  - Elemental breath
+  - Wing buffet
+  - Chomp down
+  goals:
+  - Wants to assert its supremacy over all.
+  - Doesn’t want to be humbled in any way.
+  sensories:
+    sights: massive features, self-important posture
+    sounds: thunderous roar, wings beating, intake of breath
+    smells: faint scent of gold and ancient relics
+  table: Hoarding instincts
+- key: air_elemental
+  name: Air Elemental
+  category: Elemental
+  page: 154
+  role: trickster
+  palette:
+  - cloud white
+  - sky blue
+  - whisper gray
+  details: Swirling masses of wind and cloud that can change shape. They represent the raw power of storms
+    and wind, mercurial and unpredictable.
+  traits:
+  - Cyclonic form
+  - Untouchable
+  - Speech
+  moves:
+  - Gale force
+  - Whirlwind
+  - Suffocate
+  goals:
+  - Wants to flow ever free.
+  - Doesn’t want to be ignored.
+  sensories:
+    sights: leaves and debris swirling, dust and sand kicked up
+    sounds: howling wind, rush of air, whistling gusts
+    smells: high-altitude winds, rain and freshly turned earth
+  table: Form & personality
+- key: earth_elemental
+  name: Earth Elemental
+  category: Elemental
+  page: 154
+  role: brute
+  palette:
+  - mossy green
+  - rocky brown
+  - stone gray
+  details: Massive, rock-like creatures embodying the raw strength of the earth. They're slow but nearly
+    unstoppable, lumbering through anything in their way.
+  traits:
+  - Rock-solid
+  - Tremor sense
+  - Speech
+  moves:
+  - Earthquake
+  - Stone spires
+  - Boulder toss
+  goals:
+  - Wants to endure beyond time.
+  - Doesn’t want for its form to be chipped away.
+  sensories:
+    sights: ground trembling, boulders rolling, spikes of stone
+    sounds: rumbling groans, deafening crack of rocks, thumps
+    smells: loamy disturbed soil, moss, wet stone, mineral tang
+  table: Biome & personality
+- key: water_elemental
+  name: Water Elemental
+  category: Elemental
+  page: 154
+  role: blaster
+  palette:
+  - ocean blue
+  - wavecrest white
+  - seafoam green
+  details: "Fluid, amorphous entities resembling a wave or torrent. They represent the relentless and\
+    \ ever\x02changing nature of water, adaptable and hard to contain."
+  traits:
+  - Turbulent shape
+  - Rushing flow
+  - Speech
+  moves:
+  - Undertow
+  - Surge
+  - Whirpool
+  goals:
+  - Wants to flow along channels towards growth.
+  - Doesn’t want to lose touch with the ground.
+  sensories:
+    sights: crashing waters, churning currents, glistening tendrils
+    sounds: roar of waves, splashing, sloshing, bubbling, gurgling
+    smells: briny ocean, soaked soil, sharp freshwater
+  table: Water source & personality
+- key: fire_elemental
+  name: Fire Elemental
+  category: Elemental
+  page: 154
+  role: brute
+  palette:
+  - blazing red
+  - burnt gold
+  - molten orange
+  details: Constantly shifting infernos that consume everything in their path. They blaze with insatiable
+    hunger, leaving behind smoldering ash and molten ruin.
+  traits:
+  - Blazing aura
+  - Insatiable hunger
+  - Speech
+  moves:
+  - Flame lash
+  - Melt metals
+  - Summon firelings
+  goals:
+  - Wants to consume and move on.
+  - Doesn’t want to let embers die out.
+  sensories:
+    sights: roiling mass, flickering edges, glowing embers
+    sounds: crackle and pop, roaring, hum of molten metals
+    smells: sulfur, brimstone, smoke, char, tang of metals
+  table: Ignition & personality
+- key: ettin
+  name: Ettin
+  page: 155
+  role: brute
+  palette:
+  - fleshy gray
+  - dark leather
+  - ashen white
+  details: Towering, two-headed figure with mismatched weapons. They lumber through the wilderness, both
+    heads bickering endlessly about trivial matters.
+  traits:
+  - Constantly bickering
+  - Clumsy stride
+  - Speech
+  moves:
+  - Swing weapons
+  - Headbutts
+  - Dual shouting
+  goals:
+  - Wants simple pleasures both heads can agree on.
+  - Doesn’t want to do anything that requires precision.
+  sensories:
+    sights: chaotic movements, dragging feet, frustrated glaring
+    sounds: constant bickering, clumsy thuds, mismatched words
+    smells: sweaty musk, animal hides, unkempt hair
+  table: Unlikely protector of…
+- key: ettercap
+  name: Ettercap
+  page: 155
+  role: tactician
+  palette:
+  - spider gray
+  - venom purple
+  - forest green
+  details: Hunched, two-legged spider-like creature with web-spinning claws. They lurk within a maze of
+    webbed traps and often control huge spider colonies.
+  traits:
+  - Clever silk traps
+  - Clings to walls
+  - Speech (rarely)
+  moves:
+  - Sling webbing
+  - Venomous bite
+  - Web skitter
+  goals:
+  - Wants to never face danger directly.
+  - Doesn’t want for its hard work webbing to be destroyed.
+  sensories:
+    sights: webs between trees, struggling victims, shiny fangs
+    sounds: faint skitter of legs, whirr of web-spinning
+    smells: rotting wood, wet earth, decaying bodies
+  table: Webbed domains
+  crucible: monster_webbed_domains
+- key: dryad
+  name: Dryad
+  category: Fey
+  page: 156
+  role: protector
+  palette:
+  - mossy green
+  - bark brown
+  - forest green
+  details: Mystical tree spirits that embody the essence of a specific tree, guarding it and the surrounding
+    grove. They are fiercely protective of their home.
+  traits:
+  - Melds with trees
+  - One with nature
+  - Speech
+  moves:
+  - Entangling roots
+  - Charm person
+  - Blossoming burst
+  goals:
+  - Wants to welcome those with good intentions.
+  - Doesn’t want any form of unnatural change.
+  sensories:
+    sights: twisting vines, blooming flowers, swirling leaves
+    sounds: soft rustling, melodic birdsong, crackle of twigs
+    smells: earthy scent, woody aroma, crisp fresh leaves
+  table: Arboreal lineage
+  crucible: monster_arboreal_lineage
+- key: faery
+  name: Faery
+  category: Fey
+  page: 156
+  role: trickster
+  palette:
+  - petal pink
+  - soft lavender
+  - pale blue
+  details: Tiny, winged creatures with a mischievous nature. They flit through meadows, casting illusions
+    and playing tricks on wanderers for their own amusement.
+  traits:
+  - Swarm together
+  - Invisibility at-will
+  - Speech
+  moves:
+  - Fairy dust
+  - Dazzling lights
+  - Minor illusions
+  goals:
+  - Wants to play mostly harmless tricks on mortals.
+  - Doesn’t want to be anywhere near iron.
+  sensories:
+    sights: glittering trails, darting figures, fleeting glimpses
+    sounds: airy giggling, fluttering of tiny wings, melodic chimes
+    smells: delicate nectar, lavender and jasmine, sugary aroma
+  table: Fairy circles
+  crucible: monster_fairy_circles
+- key: satyr
+  name: Satyr
+  category: Fey
+  page: 156
+  role: brute
+  palette:
+  - earthly brown
+  - autumn tawny
+  - grassy green
+  details: "Merry, goat-legged tricksters with a love for wine, music, and revelry. They invite wanderers\
+    \ into their revelry, at times with a sense of malicious\x02ness."
+  traits:
+  - Revelrous spirit
+  - Enchanting tunes
+  - Speech
+  moves:
+  - Pan pipes
+  - Headbutt
+  - Jeering calls
+  goals:
+  - Wants to loosen mortal ties.
+  - Doesn’t want mortals to try to resist its invitations.
+  sensories:
+    sights: travelers into the woods, playfully malicious grin
+    sounds: hypnotic melody of panpipes, dancing and revelry
+    smells: rich scent of wine, wild berries, lingering sweetness
+  table: Contests & rewards
+- key: redcap
+  name: Redcap
+  category: Fey
+  page: 156
+  role: skirmisher
+  palette:
+  - blood red
+  - aged leather
+  - thicket green
+  details: Malicious, bloodthirsty creatures with a blood-red cap, driven by violence and a love for carnage.
+    They often manifest near murder sites.
+  traits:
+  - Bloodlust
+  - Grim cackling
+  - Speech
+  moves:
+  - Scythe slash
+  - Blood frenzy
+  - Make skin crawl
+  goals:
+  - Wants its hat to never fully dry.
+  - Doesn’t want to be shown its own weaknesses.
+  sensories:
+    sights: bloodshot eyes, malevolent grin, shiny scythe
+    sounds: sharp shing of a scythe, cackling laughter
+    smells: thick coppery scent of fresh blood like a fog
+  table: Warband bosses
+  crucible: monster_warband_bosses
+- key: gargoyle
+  name: Gargoyle
+  page: 157
+  role: protector
+  palette:
+  - stone gray
+  - ash black
+  - mossy green
+  details: Winged stone-like creatures that masquerade as part of buildings, serving as guardians. They
+    can remain motionless for years until intruders approach.
+  traits:
+  - Stone camouflage
+  - Eternal vigilance
+  - Speech
+  moves:
+  - Jump scare
+  - Snatch and fly
+  - Stone talons
+  goals:
+  - Wants to let intruders go past the point of no return.
+  - Doesn’t want to outlive its duty.
+  sensories:
+    sights: nothing of interest, wings unfurling, eyes opening
+    sounds: slow scrape of stone, soft whoosh of wings, heavy thud
+    smells: dusty earth, ancient stone, tang of rainwater
+  table: Odd wards
+  crucible: monster_odd_wards
+- key: gelatinous_cube
+  name: Gelatinous Cube
+  page: 157
+  role: brute
+  palette:
+  - acidic green
+  - translucent blue
+  - pale lime
+  details: "Transparent, jelly-like masses big enough to fill the dungeon halls they slide through. They\
+    \ engulf any\x02thing they touch and dissolve it with acidic digestion."
+  traits:
+  - Nearly invisible
+  - Very slow
+  moves:
+  - Absorb prey
+  - Corrosive splash
+  - Quick dissolve
+  goals:
+  - Wants to keep moving forward.
+  - Doesn’t want tenacious objects lingering inside it.
+  sensories:
+    sights: faint shimmer, half-dissolved items suspended in air
+    sounds: wet sloshing, soft acidic hiss, unsettling gurgling
+    smells: sour odor of acid, stinging scent of corroded metal
+  table: Aberrations
+- key: gibbering_mouther
+  name: Gibbering Mouther
+  page: 157
+  role: brute
+  palette:
+  - pale flesh
+  - meaty red
+  - fleshy pink
+  details: Writhing masses of eyes and mouths, constantly babbling incoherently. They confuse and madden
+    foes with the chaotic sounds and frenzied mayhem.
+  traits:
+  - Maddening babble
+  - Chaotic form
+  moves:
+  - Blinding spittle
+  - Mind haze
+  - Swallow whole
+  goals:
+  - Wants to add more eyes and mouths to itself.
+  - Doesn’t want for its gibberish to be understood.
+  sensories:
+    sights: droplets of saliva, bits of meat, bubbling flesh
+    sounds: slurping, high-pitched screeches, moans, laughter
+    smells: sour odor of bile and rot, viscera, rancid meat
+  table: Voices in the chaos
+  crucible: monster_voices_in_the_chaos
+- key: genie
+  name: Genie
+  page: 157
+  role: blaster
+  palette:
+  - burnished gold
+  - sapphire blue
+  - mystic purple
+  details: Powerful elemental spirits that command the forces of nature. They grant wishes, but often
+    twist them to serve mysterious and unpredictable ends.
+  traits:
+  - Elemental mastery
+  - Regal confidence
+  - Speech
+  moves:
+  - Twisted wish
+  - Command element
+  - Whirlwind
+  goals:
+  - Wants its wishes to teach mortals a lesson.
+  - Doesn’t want to be bound or controlled.
+  sensories:
+    sights: flowing robes, runes and symbols etched in the air
+    sounds: ethereal hum, whoosh of wind, crackle of magic
+    smells: crisp air, lingering jasmine and lotus, alluring spice
+  table: Genie twists
+  crucible: monster_genie_twists
+- key: golem
+  name: Golem
+  page: 158
+  role: brute
+  palette:
+  - clay brown
+  - iron rust
+  - stone gray
+  details: Magically animated constructs forged from various materials. They fulfill their creator's commands
+    with unwavering obedience.
+  traits:
+  - Unyielding
+  - Immune to magic
+  moves:
+  - Smashing fists
+  - Booming stomps
+  - Mindless charge
+  goals:
+  - Wants to obey its creator's commands to the exact letter.
+  - Doesn’t want to be uncertain of what to do.
+  sensories:
+    sights: lumbering form, carved runes, glowing cracks
+    sounds: grinding joints, hollow thuds, faint buzz of magic
+    smells: overwhelming scent of the material it was made of
+  table: Golem construction
+  crucible: monster_golem_construction
+- key: gorgon
+  name: Gorgon
+  page: 158
+  role: brute
+  palette:
+  - metallic gray
+  - bronze highlights
+  - gaseous green
+  details: Metal-plated bulls that snort out a cloud of petrifying gas. They charge through it and shatter
+    the stone victim into a thousand pieces.
+  traits:
+  - Thick metallic hide
+  moves:
+  - Petrifying breath
+  - Bull rush
+  - Horn toss
+  goals:
+  - Wants to charge anything that dares confront it.
+  - Doesn’t want flashy distractions.
+  sensories:
+    sights: serpentine eyes, gas tendrils seeping from nostrils
+    sounds: sliding metal plates, mechanical snorts, hiss of steam
+    smells: heavy metallic odor, slight staleness in the air
+  table: Metallic variation
+  crucible: monster_metallic_variation
+- key: griffon
+  name: Griffon
+  page: 158
+  role: predator
+  palette:
+  - lion gold
+  - feathery white
+  - stormy blue
+  details: Majestic creatures with the body of a lion and the wings of an eagle. They're fierce predators
+    and highly territorial, often nesting on high mountain peaks.
+  traits:
+  - Keen watch
+  - Wild majesty
+  moves:
+  - Warning whoosh
+  - Beak snap
+  - Resonant screech
+  goals:
+  - Wants for its screeches to warn intruders away.
+  - Doesn’t want any threat at all to its kin.
+  sensories:
+    sights: majestic soaring, flash of golden fur, knowing eyes
+    sounds: beak snap, flutter of feathers, scratching the ground
+    smells: crisp mountain air, faint scent of wild prey
+  table: People it terrorizes
+  crucible: monster_people_it_terrorizes
+- key: grick
+  name: Grick
+  page: 158
+  role: lurker
+  palette:
+  - slate gray
+  - mauve gray
+  - dark olive
+  details: Slithering, worm-like creatures with hooked tentacles and a beak. They hide in dark caverns,
+    taking great care to ambush prey with precise strikes.
+  traits:
+  - Rocky camouflage
+  - Extended reach
+  moves:
+  - Tentacle swipe
+  - Beak snap
+  - Hasty retreat
+  goals:
+  - Wants to leave no trace of its hunt.
+  - Doesn’t want to miss a chance at a meal.
+  sensories:
+    sights: squirming tentacles, intense gaze, faint movement
+    sounds: soft slithering, faint clicking, sudden snapping
+    smells: musty earth, damp rock, faintly fishy scent
+  table: Side effects of magical experimentation
+  crucible: monster_side_effects_of_magical_experimentation
+- key: fire_giant
+  name: Fire Giant
+  category: Giant
+  page: 159
+  role: brute
+  palette:
+  - burnt ember
+  - fiery red
+  - coal black
+  details: Ironclad tyrants of flame and forge, valuing order and dominance above all. They shape kingdoms
+    through fire, steel, and unyielding will.
+  traits:
+  - Magma-blooded
+  - Blazing aura
+  moves:
+  - Flaming hammer
+  - Hurl magma
+  - Blaze wave
+  goals:
+  - Wants to haul plunder back to its volcanic fortress.
+  - Doesn’t want to cross bodies of water.
+  sensories:
+    sights: huge swathes of scorched earth, trails of magma
+    sounds: roaring crackle, whoosh of fire, rumble of lava
+    smells: stifling smoky odor, charred earth, scorched stone
+  table: Seat of power
+  crucible: monster_seat_of_power
+- key: frost_giant
+  name: Frost Giant
+  category: Giant
+  page: 159
+  role: tactician
+  palette:
+  - icy blue
+  - frosty gray
+  - stone gray
+  details: Brutal lords of ice and stone, honoring strength and tradition above all. They seek to prove
+    themselves worthy of the harsh, unforgiving frozen wastes.
+  traits:
+  - Icy footsteps
+  - Slowness aura
+  - Speech
+  moves:
+  - Frost breath
+  - Summon blizzard
+  - Frozen hammer
+  goals:
+  - Wants to rule the sweeping vistas of the tundra.
+  - Doesn’t want to feel the cold seep from its bones.
+  sensories:
+    sights: massive hanging icicles, clouds of snowflakes
+    sounds: crack of freezing, howling icy winds, crunch of frost
+    smells: biting cold, frigid air, pine trees, fresh snow
+  table: Unexpected locations
+  crucible: monster_unexpected_locations
+- key: hill_giant
+  name: Hill Giant
+  category: Giant
+  page: 160
+  role: brute
+  palette:
+  - dusty tan
+  - earthy brown
+  - muddy green
+  details: Massive, dim-witted gluttons with big bellies and bulging muscles. They crush and consume all
+    in their path, living only for the next feast.
+  traits:
+  - Bottomless appetite
+  - Too dumb to trick
+  - Speech (limited)
+  moves:
+  - Smash it
+  - Throw it
+  - Eat it
+  goals:
+  - Wants to force weaker creatures to bring it food.
+  - Doesn’t want to be confronted with logic and reason.
+  sensories:
+    sights: bulging muscles, bloated belly, ragged clothes
+    sounds: guttural burps, dumb chuckles, heavy breathing
+    smells: overpowering stench of sweat, sour rotting food
+  table: Quirks
+  crucible: monster_quirks
+- key: storm_giant
+  name: Storm Giant
+  category: Giant
+  page: 160
+  role: blaster
+  palette:
+  - electric blue
+  - cloudy sky
+  - stormy gray
+  details: Regal rulers of sea and sky, embodying wisdom and natural order. They summon storms to enforce
+    balance, driven to maintain the world's harmony.
+  traits:
+  - Crackling aura
+  - Commanding presence
+  - Speech
+  moves:
+  - Thunderbolt
+  - Thunderclap
+  - Summon storm
+  goals:
+  - Wants to enforce what it sees as the natural order.
+  - Doesn’t want to see established order devolve into chaos.
+  sensories:
+    sights: crackling arcs of lightning, regal figure on the horizon
+    sounds: deafening boom, wind rushing, building static hum
+    smells: electrified air, rain-soaked earth, wet stone
+  table: Arrives alongside…
+- key: night_hag
+  name: Night Hag
+  category: Hag
+  page: 161
+  role: trickster
+  palette:
+  - midnight blue
+  - shadow black
+  - deep purple
+  details: "Sinister figures that embody nightmares, manipu\x02lating dreams to terrorize mortals. They're\
+    \ devious and deal in dark bargains."
+  traits:
+  - Was in your dreams
+  - Shadowy teleport
+  - Speech
+  moves:
+  - Nightmares
+  - Phantasmal form
+  - Eerie whisper
+  goals:
+  - Wants to explore the true depths of your fears.
+  - Doesn’t want to have its own fears exposed.
+  sensories:
+    sights: shrouded in shadows, trail of purple mist
+    sounds: eerie whispers, fluttering cloak, creak of unseen steps
+    smells: cool night air, hint of aged leather
+  table: Night spell crucible
+- key: sea_hag
+  name: Sea Hag
+  category: Hag
+  page: 161
+  role: tactician
+  palette:
+  - seaweed green
+  - dark driftwood
+  - sea blue
+  details: Grotesque sea-dwellers whose gaze inspires terror. They lurk in coastal caves, cursing sailors
+    and reveling in the fearful cries of the drowning.
+  traits:
+  - Knows your sins
+  - Watery teleport
+  - Speech
+  moves:
+  - Hideous gaze
+  - Drowning curse
+  - Call creatures
+  goals:
+  - Wants to collect souls lost to the depths of the seas.
+  - Doesn’t want someone to make their fortune on the seas.
+  sensories:
+    sights: slimy skin, kelp entangled hair, glassy eyes
+    sounds: waves crashing, soft gurgles, echoing calls
+    smells: saltwater, fish rot, briny scent of seaweed
+  table: Sea spell crucible
+- key: swamp_hag
+  name: Swamp Hag
+  category: Hag
+  page: 161
+  role: trickster
+  palette:
+  - bog green
+  - dank moss
+  - peat brown
+  details: Wicked figures lurking in fetid bogs, weaving illusions to torment travelers. They spread decay
+    and poison with sadistic glee.
+  traits:
+  - Swampy camouflage
+  - Decaying touch
+  - Speech
+  moves:
+  - Illusions
+  - Toxic cloud
+  - Ensnaring vines
+  goals:
+  - Wants to let the creatures of the swamp do all the work.
+  - Doesn’t want its swamp becoming someone's shortcut.
+  sensories:
+    sights: gnarled branches, hanging moss, buzzing flies
+    sounds: creaking of trees, croak of swamp creatures, cackling
+    smells: decaying leaves, putrid water, mud
+  table: Swamp spell crucible
+- key: storm_hag
+  name: Storm Hag
+  category: Hag
+  page: 161
+  role: blaster
+  palette:
+  - electric blue
+  - rainy teal
+  - stormy gray
+  details: Fierce figures that roam coastal cliffs, summoning winds and lightning. They unleash their
+    wrath on settlements, making sure none grow too comfortable.
+  traits:
+  - Always stormy
+  - Windrider
+  - Speech
+  moves:
+  - Conjure tempests
+  - Lightning strike
+  - Thunder boom
+  goals:
+  - Wants to wreak havoc where stability prevails.
+  - Doesn’t want the calm center of its own fury revealed.
+  sensories:
+    sights: dark clouds swirling, crackling electricity
+    sounds: howling winds, crackle of lightning, roaring thunder
+    smells: rain-soaked air, faint scent of wet earth
+  table: Storm spell crucible
+- key: hell_hound
+  name: Hell Hound
+  page: 162
+  role: predator
+  palette:
+  - ember red
+  - coal black
+  - charcoal gray
+  details: Fiery, vicious hounds with glowing eyes and smelling of brimstone. They hunt in packs and track
+    down souls marked for damnation.
+  traits:
+  - Pack hunter
+  - Fiery tracks
+  - Understands language
+  moves:
+  - Flame breath
+  - Howling call
+  - Warning growl
+  goals:
+  - Wants to make the guilty pay.
+  - Doesn’t want to be forced out into the stinging rains.
+  sensories:
+    sights: smoking nostrils, singed grass, bed of ashes
+    sounds: deep growls, crackling flames, claws scraping stone
+    smells: sulfur and brimstone, charred flesh
+  table: Call to hunt
+  crucible: monster_call_to_hunt
+- key: hippogriff
+  name: Hippogriff
+  page: 162
+  role: protector
+  palette:
+  - chestnut brown
+  - soft ivory
+  - golden tawny
+  details: Noble creatures with the body of a horse and wings of an eagle. They soar over plains and mountains,
+    loyal and protective to those who earn their trust.
+  traits:
+  - Noble presence
+  - Elegant speed
+  moves:
+  - Talon strike
+  - Beak snap
+  - Take flight
+  goals:
+  - Wants for its young to grow strong and wild.
+  - Doesn’t want those who confront others with aggression.
+  sensories:
+    sights: majestic wings, sharp beak, talons gripping the earth
+    sounds: rush of wind, shrill cries, gallop of hooves
+    smells: earthy scent of open fields, fresh mountain air
+  table: Chosen riders
+- key: hydra
+  name: Hydra
+  page: 162
+  role: brute
+  palette:
+  - marsh green
+  - dusky blue
+  - rusty red
+  details: Massive, reptilian beasts with multiple heads that can regrow when severed, making them almost
+    impossible to kill. They lurk in swamps and dark waters.
+  traits:
+  - Incredibly vigilant
+  - Regenerating heads
+  moves:
+  - Pull arms & legs
+  - Frenzied biting
+  - Regrow head now
+  goals:
+  - Wants to keep threats in front of it.
+  - Doesn’t want anything ever touching its body.
+  sensories:
+    sights: wide-open jaws, glistening scales
+    sounds: hissing, splash of water, snapping of giant jaws
+    smells: rotting vegetation, stagnant muck water
+  table: Unique head regrowths
+  crucible: monster_unique_head_regrowths
+- key: lamia
+  name: Lamia
+  page: 163
+  role: trickster
+  palette:
+  - dark jade
+  - desert brown
+  - sandy gold
+  details: Decadent, lion-bodied enchantresses that lure victims with charm and illusion, seeking to corrupt
+    and control them. They're driven by hedonistic desires.
+  traits:
+  - Graceful agility
+  - Illusory person form
+  - Speech
+  moves:
+  - Cursed touch
+  - Illusions
+  - Enchantment
+  goals:
+  - Wants to gather secrets and amusement from its victims.
+  - Doesn’t want to think about the nature of its existence.
+  sensories:
+    sights: golden adornments, graceful silhouette, soft ripples
+    sounds: seductive laughter, sand rustling, chants on the wind
+    smells: desert breeze, faint jasmine, spicy myrrh
+  table: False renown
+  crucible: monster_false_renown
+- key: land_shark
+  name: Land Shark
+  page: 163
+  role: lurker
+  palette:
+  - slate gray
+  - dusty ochre
+  - old bone
+  details: A hulking beast of plated muscle and burrowing claws. It bursts from the earth to hunt anything
+    foolish enough to walk above its domain.
+  traits:
+  - impenetrable hide
+  - vibration sense
+  - swift ambushes
+  moves:
+  - Burrow in earth
+  - Crushing bite
+  - Drag down hole
+  goals:
+  - Wants to claim a territory of its own.
+  - Doesn’t want to be stuck on hard surfaces.
+  sensories:
+    sights: layered plates on hide, hump gliding through soil
+    sounds: rumbling earth, sudden silence, deep growl
+    smells: damp stone, churned dirt, dust in the air
+  table: Where the tunnel ends
+  crucible: monster_where_the_tunnel_ends
+- key: kraken
+  name: Kraken
+  page: 163
+  role: tactician
+  palette:
+  - abyssal indigo
+  - bioluminescent cyan
+  - mottled ink black
+  details: "It’s a being older than language, stirring in deep slumber. Immense, alien, and beyond compre\x02\
+    hension, it uses its vast intelligence to bend the world to its will."
+  traits:
+  - Ancient intelligence
+  - Endless tentacles
+  - Telepathic speech
+  moves:
+  - Drag under
+  - Tentacle slap
+  - Psychic scream
+  goals:
+  - Wants to observe, then steer the course of fate.
+  - Doesn’t want the chaos of small folk in its domain.
+  sensories:
+    sights: bioluminescent shapes, trembling water
+    sounds: silence where there should be sound, deep pressure
+    smells: old brine, ancient ink and salt
+  table: How it wants to shape the future
+  crucible: monster_how_it_wants_to_shape_the_future
+- key: manticore
+  name: Manticore
+  page: 164
+  role: marksman
+  palette:
+  - burnt brown
+  - desert ochre
+  - dusty dawn
+  details: Fierce beasts with a feline body and spiked tail. They prowl deserts and plains, driving prey
+    into flight then pelting them with volleys of deadly tail spikes.
+  traits:
+  - Barbed hide
+  - Cautious
+  - Speech (crude)
+  moves:
+  - Cruel words
+  - Spike volley
+  - Terrifying roar
+  goals:
+  - Wants to scare its prey into fleeing for an easy kill.
+  - Doesn’t want to let fleeing prey get away.
+  sensories:
+    sights: spikes in trees, dust clouds, long blood trails
+    sounds: guttural roars, sharp cracking of spikes landing
+    smells: dry fur, acrid dust, musky feline scent
+  table: Symbiotic pairings
+  crucible: monster_symbiotic_pairings
+- key: medusa
+  name: Medusa
+  page: 164
+  role: trickster
+  palette:
+  - viper green
+  - bronze gold
+  - ancient stone
+  details: Cursed figures with serpentine hair and a gaze that turns onlookers into stone. They hide in
+    ancient ruins, haunted by past sorrow and bitterness.
+  traits:
+  - Vigilant serpent hair
+  - Unnatural beauty
+  - Speech
+  moves:
+  - Petrifying gaze
+  - Snake hair strike
+  - Hypnotic charm
+  goals:
+  - Wants for you to just go away.
+  - Doesn’t want to be reminded of its past.
+  sensories:
+    sights: writhing serpent hair, statues of victims, angry eyes
+    sounds: soft hissing, vengeful muttering, sudden snap of scales
+    smells: ancient rot, moss-covered stone, stagnant air
+  table: Curse origins
+  crucible: monster_curse_origins
+- key: mimic
+  name: Mimic
+  page: 164
+  role: lurker
+  palette:
+  - corrupted purple
+  - iron black
+  - aged oak
+  details: Shapeshifting creature that disguises itself as objects to lure prey. They stretch to devour
+    victims in one gulp, springing to life when a meal is assured.
+  traits:
+  - Shapeshifter
+  - Adhesive touch
+  - Understands language
+  moves:
+  - Raise curiosity
+  - Deflect suspicion
+  - Swallow whole
+  goals:
+  - Wants to be carried to places with tastier meals.
+  - Doesn’t want to turn into the same thing twice.
+  sensories:
+    sights: shifting surfaces like melting wax, texture rippling
+    sounds: sticky slurps, sudden snaps, creaking of pressure
+    smells: sour decay of old adhesive, whiffs of trapped air
+  table: Object forms
+  crucible: monster_object_forms
+- key: mephit
+  name: Mephit
+  page: 164
+  role: blaster
+  palette:
+  - the color of their element
+  details: Impish elementals born of chaos and frayed planes. They wildly spread their element, and are
+    often summoned by careless mages.
+  traits:
+  - elemental origin
+  - mischievous & petty
+  - explodes when it dies
+  moves:
+  - Energy belch
+  - Distracting flitter
+  - Summon mephit
+  goals:
+  - Wants to spread its native elemental type, quickly.
+  - Doesn’t want to suffer the smallest of inconveniences.
+  sensories:
+    sights: nasty wings, trailing smoke or sludge
+    sounds: snickering, bubbling laughter, hissing steam
+    smells: acrid smoke, damp rot, scorched greenery
+  table: Types of mephit
+  crucible: monster_types_of_mephit
+- key: minotaur
+  name: Minotaur
+  page: 165
+  role: brute
+  palette:
+  - dark leather
+  - bull brown
+  - bestial red
+  details: Towering, bull-headed figures that guard labyrinths. They relentlessly stalk its passages,
+    charging with savage force at the first sign of intruders.
+  traits:
+  - Thick hide
+  - Labyrinth sense
+  - Speech
+  moves:
+  - Maze ambush
+  - Bull snorts
+  - Horn toss
+  goals:
+  - Wants victims to enter its maze, to satisfy its bloodlust.
+  - Doesn’t want to feel the sting of solitude yet again.
+  sensories:
+    sights: bulging muscles, hooves kicking up dust
+    sounds: angry snorts, thud of cloven hooves on stone
+    smells: earthy musk, old blood and sweat
+  table: Labyrinth layouts
+  crucible: monster_labyrinth_layouts
+- key: naga
+  name: Naga
+  page: 165
+  role: blaster
+  palette:
+  - scaled green
+  - reptilian blue
+  - aged gold
+  details: Malevolent serpentine figures, guarding ancient wisdom. They defend sacred groves and lost
+    ruins with potent magic against any who dare trespass.
+  traits:
+  - Serpentine grace
+  - Ancient wisdom
+  - Speech
+  moves:
+  - Venomous fangs
+  - Constrict
+  - Hex magic
+  goals:
+  - Wants to keep its secrets for itself, no matter the cost.
+  - Doesn’t want to be insulted with offers, as if it can be bought.
+  sensories:
+    sights: iridescent scales, gleaming eyes
+    sounds: hiss of scales sliding across stone, whispering
+    smells: exotic incense, floral notes mixed with musk
+  table: Forbidden knowledge
+  crucible: monster_forbidden_knowledge
+- key: ochre_jelly
+  name: Ochre Jelly
+  page: 165
+  role: brute
+  palette:
+  - ochre
+  - sickly yellow
+  - murky brown
+  details: Pulsing, acidic oozes that dissolve anything they touch as they silently slither through dungeons.
+    They split into smaller versions when struck.
+  traits:
+  - Extremely sticky
+  - Divides when struck
+  moves:
+  - Slurp forward
+  - Absorb
+  - Slink away
+  goals:
+  - Wants to grow into the greatest of all jellies.
+  - Doesn’t want to split into new rivals.
+  sensories:
+    sights: unsettling motion, remnants of absorbed creatures
+    sounds: wet sloshing, faint bubbling, the quiet pull of suction
+    smells: sour decay, moldy dampness
+  table: Newly split jellies
+- key: nightmare
+  name: Nightmare
+  page: 165
+  role: brute
+  palette:
+  - hellfire red
+  - shadow black
+  - ember gray
+  details: Flame-wreathed steeds that emerge from the underworld, galloping through the night. Their hooves
+    leave scorched trails across the land.
+  traits:
+  - Flame-wreathed
+  - Slips between planes
+  - Understands language
+  moves:
+  - Hellfire breath
+  - Shadowy teleport
+  - Rear up & neigh
+  goals:
+  - Wants to carry those who seek vengeance.
+  - Doesn’t want to witness acts of mercy or kindness.
+  sensories:
+    sights: charred hoofprints, trail of smoke, glowing red eyes
+    sounds: crackle of flames, pounding of hooves, eerie neighs
+    smells: burnt sulfur, smoldering ashes
+  table: Wrathful riders
+  crucible: monster_wrathful_riders
+- key: ogre
+  name: Ogre
+  page: 166
+  role: brute
+  palette:
+  - rustic tan
+  - dirty brown
+  - forest green
+  details: Towering, brutish creatures with thick skin and crude weapons. They roam forests and caves,
+    smashing anything in its path to keep itself amused.
+  traits:
+  - Overwhelming power
+  - Slow & stubborn
+  - Speech
+  moves:
+  - Grab & crush
+  - Raging roar
+  - Body slam
+  goals:
+  - Wants to wander and destroy—a good life.
+  - Doesn’t want to be outwitted by smaller creatures.
+  sensories:
+    sights: towering silhouette in the trees, gnarled club
+    sounds: heavy footfalls, low growls
+    smells: stale sweat, dirt, lingering scent of raw meat
+  table: Chosen leader of the…
+- key: otyugh
+  name: Otyugh
+  page: 166
+  role: brute
+  palette:
+  - putrid brown
+  - sewer green
+  - rotten flesh
+  details: Grotesque, tentacled scavengers lurking in sewers and refuse heaps. They devour rotting carcasses
+    and overwhelm any disturbance with diseased filth.
+  traits:
+  - Diseased touch
+  - Reeking stench
+  - Understands, telepathy
+  moves:
+  - Spray filth
+  - Putrid gulp
+  - Sludge tentacle
+  goals:
+  - Wants to strike simple truces for territory.
+  - Doesn’t want for its accumulated filth to be washed clean.
+  sensories:
+    sights: slimy tentacles, rotting filth, scattered bones
+    sounds: squishy movements, wet gurgles, buzzing flies
+    smells: putrid rot, decay, stagnant swamp water
+  table: Filthy accomplices
+  crucible: monster_filthy_accomplices
+- key: pegasus
+  name: Pegasus
+  page: 166
+  role: protector
+  palette:
+  - silvery gray
+  - sky blue
+  - cloud white
+  details: Majestic, winged horses with a noble spirit. They soar through the skies, drawn to those with
+    courage and kindness, appearing in moments of dire need.
+  traits:
+  - Graceful flier
+  - Pure-hearted
+  - Understands language
+  moves:
+  - Winged charge
+  - Wing buffet
+  - Celestial whinny
+  goals:
+  - Wants to come to aid in dire moments.
+  - Doesn’t want to be ridden.
+  sensories:
+    sights: shimmering feathers, graceful gait
+    sounds: powerful wing beats, soft neighing, wind rushing
+    smells: fresh air, faint scent of wildflowers
+  table: Carried messages
+  crucible: monster_carried_messages
+- key: owlbear
+  name: Owlbear
+  page: 166
+  role: brute
+  palette:
+  - tawny feather
+  - furry brown
+  - talon slate
+  details: Fiercely territorial, hulking beasts with the body of a bear and head of an owl. They hunt
+    in forests, using their keen senses and raw power.
+  traits:
+  - Nocturnal hunter
+  - Lumbering speed
+  moves:
+  - Territorial roar
+  - Crushing beak
+  - Piercing screech
+  goals:
+  - Wants to protect its territory.
+  - Doesn’t want any threat to its nesting cave.
+  sensories:
+    sights: clawed tree bark, deep gouges in the ground
+    sounds: rasping hoots, heavy thuds, trees shaking
+    smells: rank musk, trampled leaves, tang of blood
+  table: Victims, still fresh
+- key: phoenix
+  name: Phoenix
+  page: 167
+  role: blaster
+  palette:
+  - inferno gold
+  - flaming orange
+  - ash gray
+  details: Mythical birds of fire, emerging to bring both destruction and new beginnings. As they blaze
+    across the sky, their embers spread cleansing infernos.
+  traits:
+  - Radiates intense heat
+  - Reborn upon death
+  - Speech
+  moves:
+  - Flame burst
+  - Ember trail
+  - Call firestorm
+  goals:
+  - Wants to only come when they're needed most.
+  - Doesn’t want to face the pain and horror of its rebirth.
+  sensories:
+    sights: fiery wings, glowing ember trails, vibrant plumage
+    sounds: crackling flames, occasional soft cooing
+    smells: warm ash, hints of sulfur, sweet smokiness
+  table: Alchemical powers
+- key: rakshasa
+  name: Rakshasa
+  page: 167
+  role: trickster
+  palette:
+  - silken gold
+  - regal purple
+  - tiger orange
+  details: Cunning, tiger-headed fiends with reversed hands that revel in wealth and opulence. They manipulate
+    mortals with illusions and lies, gaining great power.
+  traits:
+  - Illusion magic
+  - Elegant manipulator
+  - Speech
+  moves:
+  - Enchant person
+  - Illusions
+  - Perfect lies
+  goals:
+  - Wants to surround itself in luxury.
+  - Doesn’t want for crude company to sully its refined tastes.
+  sensories:
+    sights: ornate clothing, well-groomed fur
+    sounds: smooth voice, rustle of silk, faintly echoing footsteps
+    smells: incense, hints of expensive perfumes
+  table: Influence networks
+- key: remorhaz
+  name: Remorhaz
+  page: 167
+  role: predator
+  palette:
+  - serpentine blue
+  - molten red
+  - chitin gray
+  details: Massive, heat-radiating worms with red-hot spines along their back. They burrow through frozen
+    tundra, devouring all in their path with searing jaws.
+  traits:
+  - Radiates intense heat
+  - Swift burrower
+  - Powerful mandibles
+  moves:
+  - Emerging strike
+  - Heat wave
+  - Devour
+  goals:
+  - Wants to find hot springs or lava flows to lay its eggs.
+  - Doesn’t want to feel the cold seep under its carapace.
+  sensories:
+    sights: glowing red-hot spines, icy blue eyes, sharp ridges
+    sounds: hissing steam, grinding mandibles, cracking ice
+    smells: burnt metal, scorched earth, sulfur
+  table: Worms of dark prophecy
+- key: roc
+  name: Roc
+  page: 168
+  role: brute
+  palette:
+  - feathered sand
+  - dusty brown
+  - stormy blue
+  details: Colossal birds with wings that block out the sun. They appear in times of stagnation to bring
+    change by carrying away that which no longer belongs.
+  traits:
+  - Blocks out the sun
+  - Impervious to damage
+  moves:
+  - Gale force winds
+  - Talon grasp
+  - Swallow whole
+  goals:
+  - Wants to return to its nest.
+  - Doesn’t want to be distracted from what it must do.
+  sensories:
+    sights: as big as the clouds, vast silhouette on the horizon
+    sounds: resonating wingbeats, massive gusts of wind
+    smells: overwhelming earthy musk, dry feathers
+  table: Potential egg buyers
+  crucible: monster_potential_egg_buyers
+- key: roper
+  name: Roper
+  page: 168
+  role: lurker
+  palette:
+  - cave earth
+  - rocky gray
+  - slate brown
+  details: Lurking predators in caverns, blending with stalagmites to ambush prey. Their tendrils drag
+    victims in for a deadly bite, leaving escape nearly impossible.
+  traits:
+  - Cave camouflage
+  - Extended tendrils
+  - Speech
+  moves:
+  - Survive scrutiny
+  - Reel in
+  - Cause paranoia
+  goals:
+  - Wants to strike lone targets.
+  - Doesn’t want to be scrutinized and revealed.
+  sensories:
+    sights: tendril shadows, unremarkable stalagmites
+    sounds: low rumbling growl, rocky slithering
+    smells: earthy stone, dank moss, faint rotting flesh
+  table: How it survives scrutiny
+  crucible: monster_how_it_survives_scrutiny
+- key: shambling_mound
+  name: Shambling Mound
+  page: 168
+  role: brute
+  palette:
+  - vine green
+  - muck brown
+  - rotting green
+  details: Hulking masses of vines and swamp muck lumbering through marshes. They engulf prey and grow
+    larger with each and every victim.
+  traits:
+  - Absorbs and grows
+  - Swampy camouflage
+  moves:
+  - Regrowth
+  - Vine lash
+  - Engulf
+  goals:
+  - Wants to find and consume prosperity.
+  - Doesn’t want to consume desiccated creatures.
+  sensories:
+    sights: mass of tangled vines, streaks in the muck
+    sounds: wet sloshing, cracking branches, earthy groan
+    smells: rotting vegetation, swamp muck, wet earth
+  table: Buried within
+  crucible: monster_buried_within
+- key: rustmaw
+  name: Rustmaw
+  page: 168
+  role: skirmisher
+  palette:
+  - metal decay
+  - corroded umber
+  - oxide red
+  details: Chitinous creatures that feed on metal, rusting weapons and armor with a touch. Their twitching
+    antennae guide them straight to their next metallic meal.
+  traits:
+  - Rusts metal it touches
+  - Hard carapace
+  moves:
+  - Skitter and hide
+  - Eat weapon
+  - Twitch antennae
+  goals:
+  - Wants to consume every last trace of metal.
+  - Doesn’t want to accidentally munch on wood or glass.
+  sensories:
+    sights: twitching antennae, scattered rust crumbs
+    sounds: scraping mandibles, rustling movement
+    smells: sharp metallic tang, faint odor of decay
+  table: Residual effects of eating arcana
+  crucible: monster_residual_effects_of_eating_arcana
+- key: sphinx
+  name: Sphinx
+  page: 169
+  role: tactician
+  palette:
+  - ancient gold
+  - dusky blue
+  - desert sand
+  details: Majestic creatures with the body of a lion and head of a human. They guard secrets and grant
+    wishes, testing people with riddles to prove their worth.
+  traits:
+  - Master of riddles
+  - Unfooled by deception
+  - Speech
+  moves:
+  - Wing buffet
+  - Divination spell
+  - Teleport
+  goals:
+  - Wants to allow the truly worthy to pass by.
+  - Doesn’t want to face trickery or deception of any kind.
+  sensories:
+    sights: golden fur, regal posture, watchful eyes
+    sounds: resonant voice, wind sweeping by, distant roars
+    smells: warm sand, ancient incense, faint floral scents
+  table: Wish choices
+  crucible: monster_wish_choices
+- key: underscourge
+  name: Underscourge
+  page: 169
+  role: tactician
+  palette:
+  - chitin bronze
+  - earthen ochre
+  - stone ochre
+  details: Burrowing creatures with chitin armor and hypnotic eyes. They strike from below, collapsing
+    the ground to trap victims.
+  traits:
+  - Burrows effortlessly
+  - Tough chitin
+  - Speech
+  moves:
+  - Hypnotic gaze
+  - Rapid burrowing
+  - Collapse ground
+  goals:
+  - Wants to feast on surface creatures.
+  - Doesn’t want to venture into the sunlight.
+  sensories:
+    sights: large burrow holes, cracked earth, glistening chitin
+    sounds: distant rumbling, shifting soil, clicking mandibles
+    smells: fresh-turned earth, mineral-rich tang, earthy musk
+  table: Collapses…
+- key: troll
+  name: Troll
+  page: 169
+  role: brute
+  palette:
+  - earthy brown
+  - granite gray
+  - muddy green
+  details: Regenerating creatures that lair in overlooked places, hoarding strange trophies. They make
+    simple demands and usually negotiate before cracking skulls.
+  traits:
+  - Regenerates
+  - Weak vs. fire, acid
+  - Speech (grunts, gestures)
+  moves:
+  - Convincing offer
+  - Hurl enemy
+  - Topple trees
+  goals:
+  - Wants its lair to be filled with bones and trophies.
+  - Doesn’t want to let on that it's more cunning than it looks.
+  sensories:
+    sights: an oddly shaped mound, glint of sharp claws
+    sounds: low grumbling, crunch of bones, wet chewing
+    smells: stale swamp water, wet fur, strong musk of mold
+  table: Overlooked lairs
+  crucible: monster_overlooked_lairs
+- key: ghast
+  name: Ghast
+  category: Undead
+  page: 170
+  role: brute
+  palette:
+  - weathered flesh
+  - decayed green
+  - bloodstain red
+  details: Rotting corpses driven by an ancient plague that wishes to spread once more. They're full of
+    hunger and rage, and leave victims messily scattered about.
+  traits:
+  - Rotting Stench
+  - Plague carrier
+  - Speech (archaic)
+  moves:
+  - Putrid exhale
+  - Festering claws
+  - Numbing grasp
+  goals:
+  - Wants to feed, inadvertently spreading the plague.
+  - Doesn’t want to give up on a fleshy meal.
+  sensories:
+    sights: pallid skin, jagged teeth, bloated and yellowed
+    sounds: guttural snarls, heavy breathing, slap of bare feet
+    smells: decayed flesh, sour stench, mold
+  table: Bygone plagues
+  crucible: monster_bygone_plagues
+- key: ghost
+  name: Ghost
+  category: Undead
+  page: 170
+  role: blaster
+  palette:
+  - spirit silver
+  - pale mist
+  - misty blue
+  details: Spectral entities bound to the mortal realm, haunting familiar places and reliving past moments.
+    Their presence terrifies all who witness their sorrow.
+  traits:
+  - Ethereal form
+  - Anchored spirit
+  - Speech
+  moves:
+  - Shared memories
+  - Wail of sorrow
+  - Spirit siphon
+  goals:
+  - Wants to do something, if only it could remember what.
+  - Doesn’t want for its presence to go unnoticed.
+  sensories:
+    sights: fading in and out, subtly shifting, drifting figure
+    sounds: faint sobs, echoing footsteps, an occasional scream
+    smells: old books, lavender, childhood memories
+  table: Unfinished business
+  crucible: monster_unfinished_business
+- key: lich
+  name: Lich
+  category: Undead
+  page: 170
+  role: tactician
+  palette:
+  - ancient purple
+  - rotten green
+  - bone white
+  details: Immortal magicians driven by a singular, dark purpose. They control hordes of undead from a
+    well-defended lair, executing schemes with cold calculation.
+  traits:
+  - 8 Wizard spells (pg. 87)
+  - Two steps ahead
+  - Speech
+  moves:
+  - Cast spell
+  - Raise undead
+  - Soul leech
+  goals:
+  - Wants to obtain the power it needs for its grand scheme.
+  - Doesn’t want anything near its phylactery.
+  sensories:
+    sights: tattered robes, skeletal hands, piercing eyes
+    sounds: hoarse incantations, eerie silence between words
+    smells: ancient dust, burnt incense, sharp cloying decay
+  table: Overly grandiose dark rituals
+  crucible: monster_overly_grandiose_dark_rituals
+- key: vampire
+  name: Vampire
+  category: Undead
+  page: 171
+  role: skirmisher
+  palette:
+  - deep crimson
+  - midnight black
+  - moonlit ivory
+  details: Elegant, nocturnal hunters driven by a thirst for blood. They seamlessly integrate into society,
+    all while avoiding daylight at all costs.
+  traits:
+  - Unnatural allure
+  - Supernatural strength
+  - Speech
+  moves:
+  - Blood drain
+  - Regeneration
+  - Reveal teeth
+  goals:
+  - Wants to pursue its desires, with no end-goal in mind.
+  - Doesn’t want to be reminded of when it was mortal.
+  sensories:
+    sights: flickering candlelight, blood-stained velvet
+    sounds: soft whispers, the rustle of fabric
+    smells: old blood, faint rose perfume
+  table: Siring intentions
+  crucible: monster_siring_intentions
+- key: wraith
+  name: Wraith
+  category: Undead
+  page: 171
+  role: brute
+  palette:
+  - shadowy purple
+  - foggy gray
+  - ghastly blue
+  details: Shadowy, spectral figures formed of pure volatile lament. They glide silently through the darkness,
+    draining warmth from everything they touch.
+  traits:
+  - Incorporeal form
+  - Deathly cold aura
+  - Speech
+  moves:
+  - Draining touch
+  - Shadow meld
+  - Wail of despair
+  goals:
+  - Wants for others to feel the emotions that formed it.
+  - Doesn’t want for true joy to cut through its malice.
+  sensories:
+    sights: swirling mist, flickering blue light
+    sounds: eerie wails, distant rustle of air, faint whispers
+    smells: frigid air, damp stone, metallic tang of fear
+  table: Horrific origins
+  crucible: monster_horrific_origins
+- key: wight
+  name: Wight
+  category: Undead
+  page: 171
+  role: brute
+  palette:
+  - void black
+  - ghostly white
+  - deathly gray
+  details: Risen corpses consumed by hatred, wielding cursed weapons to drain life from their foes. They
+    defend their domains with unrelenting malice.
+  traits:
+  - Regenerative strikes
+  - Victims become wights
+  - Speech (wheezes, gasps)
+  moves:
+  - Destroy bonds
+  - Raise undead
+  - Sense life
+  goals:
+  - Wants to forever defend its final resting place.
+  - Doesn’t want to face that which caused its undying hatred.
+  sensories:
+    sights: glowing red eyes, corroded armor
+    sounds: groaning breaths, rusty clinking of ancient weapons
+    smells: damp earth, rot, stale air
+  table: Cursed armaments
+  crucible: monster_cursed_armaments
+- key: unicorn
+  name: Unicorn
+  page: 172
+  role: protector
+  palette:
+  - dusky lavender
+  - pale rose
+  - verdant mint
+  details: Graceful, magical horses with a single spiraling horn. They roam ancient forests, bestowing
+    healing, light, and blessings to those with pure hearts.
+  traits:
+  - Pure spirit
+  - Protected by nature
+  - Understands, telepathy
+  moves:
+  - Healing touch
+  - Blessing
+  - Luminous horn
+  goals:
+  - Wants to keep the few true purities in the world unspoiled.
+  - Doesn’t want to sense malevolence in a creature's heart.
+  sensories:
+    sights: calming glow, pristine fur, faint sparkles
+    sounds: soft clip-clop, soft whinny, soothing hum of magic
+    smells: whiff of lavender, morning dew, ancient woods
+  table: Blessings
+  crucible: monster_blessings
+- key: will_o_wisp
+  name: Will-o’-Wisp
+  page: 172
+  role: trickster
+  palette:
+  - haunted green
+  - phantom violent
+  - spectral blue
+  details: Glowing, flickering orbs that haunt swamps and bogs, luring travelers with eerie lights. They
+    guide them to reveal secrets that only they understand.
+  traits:
+  - Ethereal form
+  - Swift & elusive
+  - Understands language
+  moves:
+  - Luring light
+  - Flicker vanish
+  - Bewilder
+  goals:
+  - Wants to find out how far your curiosity will take you.
+  - Doesn’t want for followers to reach their destination.
+  sensories:
+    sights: faint flickering, eerie shadows, shifting colors
+    sounds: faint whispers, low hum, far off footstep echoes
+    smells: fleeting yet familiar and nostalgic smells
+  table: Secrets to reveal
+  crucible: monster_secrets_to_reveal
+- key: yeti
+  name: Yeti
+  page: 172
+  role: brute
+  palette:
+  - frostbite gray
+  - glacial white
+  - icy blue
+  details: Massive, furry beasts roaming between icy peaks, fiercely guarding the remote passes as if
+    bound to the land by some unseen force.
+  traits:
+  - Frigid aura
+  - Snowy camouflage
+  - Speech (roars, gestures)
+  moves:
+  - Frost breath
+  - Howling roar
+  - Icicle throw
+  goals:
+  - Wants to maintain its lonesome vigil, instinctually.
+  - Doesn’t want for the terrible secrets below to see light.
+  sensories:
+    sights: the snow moving, steaming breath, pale blue eyes
+    sounds: crunch of snow under massive feet, deep roars
+    smells: fresh snow cut by a wild tang
+  table: Under the ice
+  crucible: monster_under_the_ice
+- key: wyvern
+  name: Wyvern
+  page: 172
+  role: predator
+  palette:
+  - dark slate
+  - bronzed ember
+  - savage green
+  details: Fierce, winged reptiles with a venomous, barbed tail. They swoop from unseen heights, securing
+    their prey with swift, brutal strikes.
+  traits:
+  - Relentless pursuer
+  - Hardened scales
+  moves:
+  - Venomous sting
+  - Diving strike
+  - Snatch and fly
+  goals:
+  - Wants to teach its young the thrill of the hunt.
+  - Doesn’t want to feel a bond with a creature outside its kin.
+  sensories:
+    sights: darting between clouds, animals scurrying for cover
+    sounds: screech from impossibly high, whoosh of its dive
+    smells: smell of their far off nesting location
+  table: Wyvern masters
+  crucible: monster_wyvern_masters

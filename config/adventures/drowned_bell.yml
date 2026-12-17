@@ -2,15 +2,19 @@
 # library:import brings it into an admin's adventures as an official shared
 # one (Adventure::Official); later versions are written in the editor, not
 # here. This file stays as test data (the drowned_bell fixture).
-# Original fiction; only the rules' names come from the book. Each scene puts
-# one rule in the spotlight (config/grimwild.yml spotlights:), so a new table
-# learns Grimwild a mechanic at a time.
+#
+# A tutorial for a new GM and new players: the first session teaches the
+# essentials, the second goes deeper. Each scene puts one rule in the
+# spotlight (config/grimwild.yml spotlights:), and its notes are steps for the
+# GM, with a "Say:" line to explain the rule out loud and the app's buttons
+# named. Original fiction; only the rules' names come from the book.
 title: The Drowned Bell
 summary: >-
   In the fen village of Saltmere a church bell sank with its tower a generation ago.
   Now it rings under the water at every low tide, and each time it does, something walks out of the sea.
-  The party arrive escorting a cart of salt, and stay. A two-session starter that teaches Grimwild
-  one rule per scene, with ready-made characters at level 0.
+  The party arrive escorting a cart of salt, and stay. A starter for a new GM and new players:
+  the first session teaches the essentials one scene at a time, the second goes deeper.
+  Five ready-made level 1 characters, every choice already made.
 pitch: A sunken bell tolls at low tide, and the drowned answer it.
 setting: Saltmere, a fen village on a grey sea
 party_is: [hired escorts, strangers in town]
@@ -18,18 +22,31 @@ party_never: welcome in the chapel
 group_arc: still the bell
 players_min: 3
 players_max: 5
-starting_level: 0
-optional_rules: [level_zero]
+starting_level: 1
 pregens_only: true
 
 flow: linear
 groups:
   - title: Salt and Fog
     notes: |-
-      The party bring a cart of salt to Saltmere, and find out why no one else would.
-      Teach one rule per scene; say its name out loud the first time it comes up.
-      At the end, 1 XP each takes every character to level 1: their core talent and their last stat point.
+      Your first session: the essentials. Plan on about three hours.
+      Each scene teaches one rule. The table's scene notes show it under How this works while the scene is on; explain it in your own words with the Say: line, then play.
+      Don't worry about getting a rule wrong. Make a call, keep going, and look it up after.
+      By the end everyone will have made action, defense and story rolls and rolled a pool.
     scenes:
+      - title: Before the Bridge
+        opening: >-
+          A cart of salt, a tired mule, and a road into the fen. You were hired to get the salt to Saltmere.
+          Nobody said why no one else would take the job.
+        notes: |-
+          Before you play (about 20 minutes).
+          1. Send the players your campaign's invite link (Settings). Each picks one of the five characters on the campaign page: Play Garrick, Play Wisp, and so on. Three to five is fine; leave the rest.
+          2. Start the session on the GM table, then start this scene.
+          3. Ask each player to open their sheet and introduce their character: name, path, one feature, and what they want. Their secret is in their journal; tell them to keep it to themselves for now.
+          Say: "Your four stats are Brawn and Agility for the body, Wits and Presence for the mind. To do something risky, you roll as many six-sided dice as the stat. The highest die is all that counts."
+          Say: "Spark is a spare die: spend one before any roll for +1d. You hold up to 2. Thread is for adding details to the story; you get 2 each session. We'll use it next time."
+          Say: "Bonds are how your character feels about each of the others. They're on your sheet; play them up."
+          4. Read the opening aloud, and cut straight to the bridge.
       - title: The Rotten Bridge
         spotlight: action_roll
         gm_moves:
@@ -38,10 +55,11 @@ groups:
           The cart's back wheel is through the planks of the old bridge, the salt is shifting,
           and the river underneath is rising fast.
         notes: |-
-          Give each character one action roll to save the cart, the salt, the mule or each other.
-          Before each roll, say what's at stake. After it, read the result out: perfect, messy, grim.
-          A messy or grim is your cue for an impact move: a plank gives, a sack goes in, the mule panics.
-          If anyone rolls two 6s, stop and show them the critical choices.
+          1. Say: "When you try something risky, tell me what you want and how you do it. I'll pick the stat, and you roll from your sheet: Roll on that stat. A 6 is perfect: it works. A 4 or 5 is messy: it works, but there's trouble. 1 to 3 is grim: it fails, and there's trouble."
+          2. Go round the table: each character gets one go at saving the cart, the salt, the mule or each other. Say what's at stake before each roll.
+          3. Read each result out loud as it lands in the log. Messy or grim: make trouble happen right away (that's an impact move): a plank gives, a sack goes in, the mule panics.
+          4. Two or more 6s is a critical. Say: "Nothing can spoil that. Pick a bonus: a bigger effect, a second effect, or a free setup for someone else."
+          5. When the cart's across, or in the river, move on.
       - title: Fog on the Causeway
         spotlight: vantage_thorns
         gm_moves:
@@ -49,47 +67,53 @@ groups:
         opening: >-
           The causeway to Saltmere vanishes into fog an arm's length ahead. Somewhere close, an oar knocks against wood.
         notes: |-
-          Smugglers are running a boat alongside the causeway, and they don't want witnesses.
-          Spotting them is a Wits roll with a thorn for the fog; a fitting wise (the fen, smugglers) takes it away.
-          Ask each player what makes their idea certain, reasonable or doubtful; that's vantage, and it sets the thorns.
-          There are no difficulty numbers: only thorns.
-          Impact move idea: a hooked pole comes out of the fog for whoever's nearest the edge.
+          Smugglers are rowing alongside the causeway, and they don't want witnesses.
+          1. Say: "There are no difficulty numbers. When something makes a roll harder, I add thorns: eight-sided dice rolled with yours. Each 7 or 8 knocks your result down a step: perfect to messy, messy to grim."
+          2. Say: "Before you roll, think about how plausible it is for your character. Certain, I won't ask for a roll. Reasonable, maybe a thorn. Doubtful, two or more. That's vantage."
+          3. Spotting the boat is a Wits roll with 1 thorn for the fog: the player adds it with the Thorns stepper when they roll. A fitting wise takes it away (Wisp knows the fen): ask whose wises help.
+          4. If they ignore the oar, a hooked pole comes out of the fog for whoever's nearest the edge.
+          5. Let them deal with the smugglers however they like: talk, threaten, hide or fight.
         crucible_keys: [dangers]
-      - title: Saltmere
-        spotlight: story_details
-        opening: >-
-          Saltmere is twenty houses on stilts around a tower stump in the shallows. Every shutter is closed before dusk.
-        story_question: Is anyone at the inn willing to talk?
-        notes: |-
-          Ask each player to spend thread on something true about the village: who runs it, what it fears, what it's proud of.
-          Invite a tangle from each: a complication of their own making, for spark.
-          The opening story roll is the first story roll of the game: 2d, or 3d if they've earned good odds.
-          The innkeeper, Marit Dunne, knows the bell started ringing the night her son drowned.
-        crucible_keys: [settlements, buildings]
       - title: Low Tide
         spotlight: defense_roll
         gm_moves:
           - { move: foreshadow, note: "Under the water, the bell rings once." }
           - { move: hit_hard, note: "A drowned hand closes on an ankle: a mark, or harm." }
         opening: >-
-          Under the water, a bell rings once. The tide pulls back from the seawall, and something climbs out of the mud.
+          Saltmere at last: twenty houses on stilts around a tower stump in the shallows. Then, under the water, a bell rings once.
+          The tide pulls back from the seawall, and something climbs out of the mud.
         notes: |-
           The drowned come over the seawall: grey, slow, and much stronger than they look.
-          This is the GM's turn to teach suspense: spend it on impact moves aimed at the characters, and they make defense rolls.
-          You pick the stat to fit the danger. Perfect avoids it, messy softens it, grim takes it: a mark, or harm.
-          Give someone the chance to protect an ally, and take the hit for them.
-          Impact move idea: a drowned thing drags the cart toward the water, salt and all.
+          1. Say: "Until now you've rolled to do things. When danger comes at you that you didn't cause, you roll to get out of the way: a defense roll. I pick the stat that fits."
+          2. Say: "Perfect, you avoid it. Messy, it's softened. Grim, you take it. A light hit is a mark on a stat: a thorn on your next roll with it, then it clears. A second mark on the same stat becomes harm."
+          3. When a drowned thing grabs someone, make GM move › Hit Hard. The player opens Roll on the stat you pick and presses Defense.
+          4. Let someone step in front of an ally and take the hit instead.
+          5. Marks and harm go on the sheet: the player taps them, or you can from their sheet.
+          6. When the drowned are beaten, or the tide comes back in, they slide back into the sea.
+      - title: The Inn on Stilts
+        spotlight: story_roll
+        story_question: Is anyone at the inn willing to talk?
+        opening: >-
+          The inn is the only building with a light in it. Inside, every face turns toward the door, and nobody says a word.
+        notes: |-
+          1. Starting this scene opens the story roll for its question. Say: "Not everything is about skill. When it's luck, or what's true out in the world, we make a story roll: 2 dice, 1 if the odds are bad, 3 if they're good. The highest die answers: a 6 is a yes, and the lower it goes the worse it gets."
+          2. Pick the odds (2d unless they've earned better) and roll it from the modal.
+          3. Whatever the dice say, the innkeeper Marit Dunne knows the bell started ringing the night her son drowned. A good roll, she tells them; a bad one, they have to win her over first.
+          4. Let them ask about the bell, the drowned and the chapel out on the marsh. Answer generously.
+        crucible_keys: [settlements, buildings]
       - title: Shore the Seawall
         spotlight: pools
         gm_moves:
-          - { move: build_up, note: "Before the first stone: what does each of them carry to the wall?" }
+          - { move: complicate_things, note: "A wave slaps through the breach and takes a villager's feet out from under them." }
         opening: >-
           The seawall has a breach the width of a door, and the tide has turned. The whole village is carrying stones.
         notes: |-
-          Put both pools on the table. Rolls that help the wall roll Shore the Wall; trouble rolls The Tide Turns.
-          Assists are the point here: everyone helps someone, rolls 1d, and shares any trouble.
-          When a task roll drops nothing, offer push (take a mark, drop 1d anyway) or pivot (a different, related win).
-          Whichever pool empties first decides the night. Either way, end the session here.
+          1. Put both pools on the table: press Place on each in this scene's notes. Say: "Some things take more than one roll. A pool is a stack of dice: roll them all and drop every 1, 2 and 3. When the pool's empty, it's done."
+          2. Each time a character works on the wall, they make an action roll; on a perfect or messy, they roll Shore the Wall too.
+          3. Each messy or grim, you roll The Tide Turns. Say it out loud: "The tide's coming in."
+          4. Whichever pool empties first decides the night: a saved wall, or a flooded village.
+          5. If a roll on Shore the Wall drops nothing, say: "You can push: take a mark and drop a die anyway."
+          6. End the session here (End session on the GM table): everyone takes 1 XP. Ask each player for one moment they enjoyed.
         challenges:
           - name: Shore the Wall
             kind: task
@@ -103,29 +127,51 @@ groups:
 
   - title: The Bell Below
     notes: |-
-      The characters are level 1 now: check they have their core talent and added their last stat point.
-      The village wants the bell silenced. The question is how, and who gets a say.
+      Your second session goes deeper: thread and tangles, quarrels, montages, assists and suspense, and a big challenge.
+      Starting the session gives each character spark and fresh thread, and you 1 suspense; the app does it for you.
+      Recap the first session in a few lines before the first scene, or ask a player to.
     scenes:
+      - title: The Rope in the Rafters
+        spotlight: story_details
+        opening: >-
+          Morning. Sister Abeline has found the old chapel's bell-rope in the inn's rafters, still knotted to a rotten beam.
+        notes: |-
+          1. Say: "You can add to the story, not just your character. Spend a thread to say something that's true, like 'Marit's husband was the bell-ringer', and I'll build on it."
+          2. Ask each player to spend one thread on something about the chapel, the bell or the village. They tick it off on their sheet.
+          3. Say: "You can also make trouble for yourself on purpose, a tangle, and take spark for it." Invite one tangle: Wisp's old smuggling debts are an easy one.
+          4. Take what they give you, and use it later in the session.
       - title: Ring It or Sink It
         spotlight: quarrel
         gm_moves:
           - { move: clue_in, note: "Cut to the chapel: something under the bell turns over in its sleep." }
         opening: >-
-          Morning. Sister Abeline has found the old chapel's bell-rope in the inn's rafters, still knotted to a rotten beam.
+          Marit lays the rope on the table. "Ring it properly and the saint sleeps, the old priest said. Or sink it so deep it never rings again."
         notes: |-
-          Open with the session start: spark for each player, thread back to 2, you take suspense, and recap last session.
-          The Cleric wants the bell rung, to wake the drowned saint who lies under it. The Fighter wants it sunk for good.
-          If neither will give way, it's a quarrel: agree the stakes, 2d each, the higher die wins.
-          The winner narrates; the loser has the last word; everyone involved takes spark. Ask whether a bond changed.
+          1. Abeline wants the bell rung, to let the drowned saint under it rest. Garrick wants it sunk for good. Orrin wants to study it first. Let them argue in character; their secrets give them reasons.
+          2. If two characters won't give way, say: "That's a quarrel. Agree what each of you wins, then roll 2 dice each; the higher die wins. The winner says how it goes, the loser has the last word, and you both take spark."
+          3. Call it from the GM table's Rolls fold: Quarrel.
+          4. After, ask: "Did that change how you feel about each other?" If so, they update the bond on their sheet.
+          5. If Abeline or Garrick isn't being played, give their side to Marit: a story roll decides who the village listens to.
       - title: Across the Saltmarsh
         spotlight: montage
         opening: >-
           The drowned chapel is a mile out across the saltmarsh, and you can only reach it at night, when the water's lowest.
         notes: |-
-          A montage: each player says how their character helps the crossing and rolls 2d.
-          Take the best result for how it goes for the group, then zoom in on the most interesting die.
-          Good beats to cut to: sucking mud, will-o'-wisps, a drowned thing sleeping in the reeds.
+          1. Say: "Rather than play every step, we'll skim it. Each of you says how you help the crossing and rolls 2 dice. The best result is how it goes for all of us."
+          2. Call it from the Rolls fold: Montage.
+          3. Then zoom in on the most interesting die, good or bad, and play that moment out.
+          4. Good beats to cut to: sucking mud, will-o'-wisps, a light in the chapel that shouldn't be there.
         crucible_keys: [sites]
+      - title: Drowned in the Reeds
+        spotlight: assists
+        gm_moves:
+          - { move: hit_hard, note: "The mud closes over someone's waist, and something pulls from below." }
+        opening: >-
+          The reeds part around a ring of still water. Something grey is sleeping in it, and the mud under the nearest of you starts to give.
+        notes: |-
+          1. Someone sinks into the mud, and a drowned thing wakes. Say: "When you help someone, say how, then roll a die alongside their roll. It counts toward the result, but you share any trouble."
+          2. One character rolls to haul the sinking one out; the others help. Whoever rolls ticks the helpers' names on the roll form, and their dice are rolled with it.
+          3. This is a good place to keep suspense: on a messy, skip the trouble and take 1 suspense instead (+ beside suspense on the GM table). Say: "You got off lightly. For now." Everyone sees the count go up. You'll spend it at the chapel.
       - title: The Bell-Warden
         spotlight: challenge
         gm_moves:
@@ -134,10 +180,12 @@ groups:
         opening: >-
           The bell hangs in the chapel's flooded nave, and wrapped around it, crusted in barnacles, is the thing that rings it.
         notes: |-
-          The Bell-Warden is a linked pool: break the Barnacled Shell, then stop The Tolling.
-          Read the traits out as you use them: they're what makes it hard.
-          The fail state is the bell ringing three times before dawn; foreshadow each toll so the players can see it coming.
-          Whatever they decided about the bell, this is where it happens.
+          1. Place The Bell-Warden from this scene's notes. Say: "This is too big for one roll: break the shell first, then stop the tolling. Each success rolls its pool."
+          2. Before the first blow, make GM move › Build Up: everyone takes spark, and you take suspense.
+          3. Read the traits out as you use them: they're what makes it hard.
+          4. Spend suspense (− beside it) to make it hit back: drag someone under, ring once more. Say: "That's the suspense coming due."
+          5. The fail state is the bell ringing three times before dawn; foreshadow each toll.
+          6. Whatever they decided about the bell, this is where it happens.
         crucible_keys: [dangers]
         challenges:
           - name: The Bell-Warden
@@ -151,9 +199,10 @@ groups:
         opening: >-
           The tide comes in quietly. For the first time in a generation, nothing rings.
         notes: |-
-          Rest clears marks and harm. Then downtime: a full heal, and roll The Tide-Saint Stirs.
-          End the session for XP. If it's the last session, ask each player what their character does next.
-          If The Tide-Saint Stirs ever reaches 0d, that's the next adventure.
+          1. Say: "A rest clears marks and harm. Downtime is a longer break: you fully heal, and the world moves on without you."
+          2. Use Respite › Downtime on the GM table. It rolls The Tide-Saint Stirs, which you've kept hidden.
+          3. End the session for XP. Ask each player what their character does next.
+          4. If The Tide-Saint Stirs ever reaches 0d, that's your next adventure.
 
 # For the whole adventure: running it puts this on the table at once, hidden.
 challenges:
@@ -163,15 +212,17 @@ challenges:
     hidden: true
     fail_state: The drowned saint wakes
 
-# Ready-made characters, level 0: no core talent yet, 3 stat points, one talent.
+# Ready-made characters at level 1, every choice made: stats, the core
+# talent's picks and one talent. A secret goes to whoever picks each one.
 pregens:
   - name: Garrick Thole
     path: Fighter
     brawn: 3
     agility: 2
-    wits: 1
+    wits: 2
     presence: 1
     talent_keys: [bulwark]
+    talent_choices: { weapon-mastery: { style: [one-handed] } }
     backgrounds:
       - { name: Warrior, wises: [battle plans, improvised weapons, seawalls] }
       - { name: Commoner, wises: [local customs, salt trade] }
@@ -187,14 +238,16 @@ pregens:
       - { to: Sister Abeline, bond: complex respect }
       - { to: Orrin Vale, bond: lowkey camaraderie }
       - { to: Pell Fiddlewick, bond: playful camaraderie }
-    notes: Wants the bell sunk where no one can ever ring it again. Protective, not patient.
+    notes: The salt is his cart and his debt. Protective, not patient.
+    secret: Your brother rang the bell the night the tower fell, and never came back. You want it sunk where no one can ever ring it again.
   - name: Wisp Callow
     path: Rogue
     brawn: 1
     agility: 3
     wits: 2
-    presence: 1
+    presence: 2
     talent_keys: [lurker]
+    talent_choices: { expertise: { skills: [stealth, sleight of hand, negotiate], guild: [just business, outsiders], guild-isnt: [follows code] } }
     backgrounds:
       - { name: Scoundrel, wises: [escape routes, shady connections, the fen] }
       - { name: Mariner, wises: [weather patterns, smugglers' coves] }
@@ -210,11 +263,12 @@ pregens:
       - { to: Sister Abeline, bond: growing curiosity }
       - { to: Orrin Vale, bond: lowkey trust }
       - { to: Pell Fiddlewick, bond: deep kinship }
-    notes: Used to run salt with the smugglers on the causeway, and still owes them. Knows there's silver in the drowned chapel.
+    notes: Knows the fen better than anyone here admits to.
+    secret: You used to run salt with the smugglers on the causeway, and you still owe them. You also know there's silver in the drowned chapel.
   - name: Sister Abeline
     path: Cleric
     brawn: 1
-    agility: 1
+    agility: 2
     wits: 2
     presence: 3
     talent_keys: [blessed]
@@ -233,14 +287,16 @@ pregens:
       - { to: Wisp Callow, bond: tense doubts }
       - { to: Orrin Vale, bond: growing respect }
       - { to: Pell Fiddlewick, bond: lowkey affection }
-    notes: Believes Saint Ysolde lies under the bell, and that ringing it properly will let her rest. Devoted, and sure of it.
+    notes: Came to Saltmere looking for a saint.
+    secret: Saint Ysolde lies under the bell. Rung properly, it will let her rest; your order sent you to do it, and they'll know if you fail.
   - name: Orrin Vale
     path: Wizard
     brawn: 1
-    agility: 1
+    agility: 2
     wits: 3
     presence: 2
     talent_keys: [colleagues]
+    talent_choices: { spellcraft: { theorems: ["tide ward (abjuration)", "salt light (evocation)", "read the deep (divination)", "voice of the drowned (necromancy)"] } }
     backgrounds:
       - { name: Sage, wises: [ancient histories, philosophy, bells and their founders] }
       - { name: Eccentric, wises: [random facts, strange snacks] }
@@ -256,14 +312,16 @@ pregens:
       - { to: Wisp Callow, bond: growing fascination }
       - { to: Sister Abeline, bond: tense ambivalence }
       - { to: Pell Fiddlewick, bond: playful annoyance }
-    notes: Wants to study the bell before anyone rings it or sinks it. Not a spellcaster yet; that comes at level 1.
+    notes: Casts with Wits from the four theorems in his spellbook. Wants to study the bell before anyone rings it or sinks it.
+    secret: The bell's maker signed it with a name you've seen once before, in a book that told you never to say it aloud.
   - name: Pell Fiddlewick
     path: Bard
     brawn: 1
     agility: 2
-    wits: 1
+    wits: 2
     presence: 3
     talent_keys: [jack-of-all-trades]
+    talent_choices: { inspiration: { method: [violin, singing], method-learning: [limericks], song: [haunting, ballad, hope] } }
     backgrounds:
       - { name: Entertainer, wises: [legends & tales, crowd behaviors, sea shanties] }
       - { name: Drifter, wises: [chance meetings, lay of the land] }
@@ -279,4 +337,5 @@ pregens:
       - { to: Wisp Callow, bond: deep kinship }
       - { to: Sister Abeline, bond: growing affection }
       - { to: Orrin Vale, bond: playful camaraderie }
-    notes: The fifth, for a table of five. Friends with everyone, and the one who'll find a song about the bell.
+    notes: The fifth, for a table of five. Friends with everyone.
+    secret: You know a song about the bell that no one in Saltmere will let you finish. The last verse says who rings it.
