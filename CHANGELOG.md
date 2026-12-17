@@ -6,7 +6,7 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 ## 2026-12-17
 
 - **GM moves at the table**: a GM move button on the GM table picks one of the book's eight moves and puts it in the table's log, with a note. Build Up gives everyone here spark and the GM suspense; Clue In and Resolve give the GM suspense. A scene's suggested moves open it with the move picked. Players see moves unless the GM hides one. ([#146](https://github.com/phChun/grimwilder/pull/146))
-- **Modals keep the page's look**: after saving a review, a take-down or a GM move, the page that opens is styled again. ([#146](https://github.com/phChun/grimwilder/pull/146))
+- **Modals close cleanly**: after saving a review, a take-down or a GM move, the modal closes and the page behind it updates, styled as it should be. ([#146](https://github.com/phChun/grimwilder/pull/146))
 - **Copy for an AI is gone**: the GM table's Copy for an AI button, and the Markdown export behind it, are removed. ([#146](https://github.com/phChun/grimwilder/pull/146))
 - **Edit Adventure**: the GM table's Plan button, and the campaign's ⋯ menu entry, now say Edit Adventure. ([#145](https://github.com/phChun/grimwilder/pull/145))
 - **Start a scene in one click**: Start scene shows your planned scenes as a grid of cards by chapter, the chapter in progress first; click one to start it. Type a title under them to start one you didn't plan. ([#145](https://github.com/phChun/grimwilder/pull/145))
