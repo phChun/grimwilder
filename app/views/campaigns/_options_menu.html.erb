@@ -8,7 +8,7 @@
       <%= link_to "Campaign settings", edit_campaign_path(campaign), class: "button button--small" %>
       <%= link_to "History", campaign_play_sessions_path(campaign), class: "button button--small" %>
       <% unless campaign.archived? %>
-        <%= link_to "Plan", campaign_plan_path(campaign), class: "button button--small" %>
+        <%= link_to "Edit Adventure", campaign_plan_path(campaign), class: "button button--small" %>
         <%= link_to "Journals", campaign_journals_path(campaign), class: "button button--small" %>
       <% end %>
       <% if campaign.archived? %>

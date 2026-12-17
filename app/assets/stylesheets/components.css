@@ -3266,10 +3266,6 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .crucible__credit, .talent-card__crucible { margin: 0; font-size: 0.85rem; color: var(--muted); }
 
 /* Scene prep (ScenePlan): the list to play, and the picks above a new scene's form. */
-.scene-plans { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.scene-plans__item { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface-2); }
-.scene-plans__main { display: flex; flex: 1 1 16rem; flex-direction: column; gap: 2px; min-width: 0; }
-.scene-plans__title { font-family: var(--font-display); font-size: 1.1rem; }
 .scene-plans__notes { margin: var(--space-1) 0 0; color: var(--text-soft); white-space: pre-line; }
 .scene-plans__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .scene-plans__actions .button_to { margin: 0; }
@@ -3360,13 +3356,7 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .scene-collection__actions { padding-top: var(--space-3); border-top: 1px solid var(--line-soft); }
 .scene-plan-form__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* Starting a scene (campaigns/scenes/new): the prepared scenes in folds, by collection, then a new one. */
-.scene-picker { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
-.scene-picker__group { display: grid; gap: var(--space-2); }
-.scene-picker__group > .scene-plans { margin-top: var(--space-2); }
-.scene-picker__new { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line-soft); }
-.scene-picker__new > .session-form { margin-top: var(--space-3); }
 .fold__meta { font-size: 0.87rem; color: var(--dim); }
-.scene-plans__item--picked { border-color: var(--ember); }
 .scene-plans__notes--short { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 /* The scene's notes in the GM table's scene bar, while it's on. */
 .scene-bar__notes { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface-2); }
@@ -3543,3 +3533,26 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 }
 .chat-jump[hidden] { display: none; }
 .chat-jump:hover { border-color: var(--ember); }
+
+/* Start a scene (campaigns/scenes/new): the prepared scenes as a grid, a
+   section per chapter. A card is the Start button, ember on hover; Adjust
+   first sits under it. The modal widens to fit (:has, so only this page). */
+.frame-modal:has(.scene-grid) { width: min(64rem, calc(100% - 32px)); }
+.scene-grid { display: grid; gap: var(--space-5); }
+.scene-grid__group { display: grid; gap: var(--space-2); }
+.scene-grid__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-family: var(--font-ui); font-size: 0.87rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+.scene-grid__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.scene-grid__card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.scene-grid__form { display: flex; flex: 1; margin: 0; }
+.scene-grid__start { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); width: 100%; min-height: 7rem; padding: var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.scene-grid__start:hover,
+.scene-grid__start:focus-visible { border-color: var(--ember); }
+.scene-grid__name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+.scene-grid__question { color: var(--text-soft); font-size: 0.93rem; }
+.scene-grid__notes { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: 0.93rem; white-space: pre-line; }
+.scene-grid__start .chip { margin-top: auto; }
+.scene-grid__adjust { align-self: flex-start; min-height: var(--tap); display: inline-flex; align-items: center; color: var(--muted); font-size: 0.87rem; }
+.scene-grid__quick { display: grid; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--line-soft); }
+.scene-grid__quick-row { display: flex; gap: var(--space-2); }
+.scene-grid__quick-row .field__input { flex: 1; min-width: 0; }
+.scene-grid__back { margin: 0 0 var(--space-2); }
