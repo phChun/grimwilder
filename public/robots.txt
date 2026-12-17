@@ -1,8 +1,11 @@
 # The free tools are for everyone; the rest needs an account, and invite
-# links (/join/…) shouldn't be indexed if someone posts one publicly.
+# links (/join/…) shouldn't be indexed if someone posts one publicly. The
+# adventure library is public; the rest of /adventures is someone's own plans.
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /adventures
+Allow: /adventures/library
 Disallow: /campaigns
 Disallow: /characters
 Disallow: /pools

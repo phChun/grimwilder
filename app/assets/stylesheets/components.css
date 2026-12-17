@@ -1310,6 +1310,20 @@ form.button_to, .button_to { margin: 0; }
 .spotlight-card__summary { margin: 0; }
 .spotlight-card__action { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
+/* The library (adventures/library): an adventure's facts and buttons under its title, then the whole of it. */
+.library-adventure__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; color: var(--muted); }
+.library-adventure__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.library-adventure__actions form { margin: 0; }
+.library-adventure__overview { display: grid; gap: var(--space-2); margin: 0; }
+.library-adventure__overview div { display: grid; grid-template-columns: minmax(7rem, 25%) 1fr; gap: var(--space-3); }
+.library-adventure__overview dt { color: var(--muted); }
+.library-adventure__overview dd { margin: 0; }
+.library-adventure__scenes { display: grid; gap: var(--space-4); margin: 0; padding-left: var(--space-5); }
+.library-adventure__scene { display: grid; gap: var(--space-2); }
+.library-adventure__scene .scene-plans__title { margin: 0; font-size: 1.05rem; }
+.library-adventure__scene .scene-plans__notes, .library-adventure__characters .scene-plans__notes { white-space: pre-line; }
+.library-adventure__characters { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+
 
 /* The GM table's roller: results as tiles, the smash as a band, and the kept
    list as a panel on the right once the card is wide enough. */

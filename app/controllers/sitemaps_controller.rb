@@ -3,6 +3,7 @@
 class SitemapsController < ApplicationController
   def show
     @crucibles = Crucible.all
+    @adventures = Adventure::Official.all
     respond_to { _1.xml }
   end
 end

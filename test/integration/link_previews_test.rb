@@ -31,7 +31,9 @@ class LinkPreviewsTest < ActionDispatch::IntegrationTest
     assert_includes locs, root_url
     assert_includes locs, talents_url
     assert_includes locs, crucible_url("potion")
-    assert_equal Crucible.all.size + 4, locs.size
+    assert_includes locs, library_adventures_url
+    assert_includes locs, library_adventure_url("drowned_bell")
+    assert_equal Crucible.all.size + Adventure::Official.all.size + 5, locs.size
     assert locs.none? { _1.include?("/campaigns") }
   end
 
@@ -39,6 +41,7 @@ class LinkPreviewsTest < ActionDispatch::IntegrationTest
     robots = Rails.root.join("public/robots.txt").read
     assert_includes robots, "Disallow: /join/"
     assert_includes robots, "Disallow: /admin"
+    assert_includes robots, "Disallow: /adventures\nAllow: /adventures/library"
     assert_includes robots, "Sitemap: https://grimwilder.com/sitemap.xml"
   end
 end
