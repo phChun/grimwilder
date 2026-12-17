@@ -225,10 +225,18 @@ class TablesTest < ActionDispatch::IntegrationTest
 
     PlaySession.start!(@campaign, characters: [ characters(:tibbs) ], by: identities(:gwen))
     get new_campaign_scene_path(@campaign)
-    assert_select ".scene-picker .scene-plans__title", "The bridge at Mirefall"
-    assert_select ".scene-picker .field__hint", "Story roll: Is the bridge guarded?"
-    assert_select ".scene-picker a[href=?]", new_campaign_scene_path(@campaign, plan: plan.id, anchor: "scene_title"), "Adjust first"
-    assert_select ".scene-picker a[aria-label=?]", "Adjust The bridge at Mirefall first"
+    assert_select ".scene-grid form[action=?][data-turbo-frame=_top] button.scene-grid__start[aria-label=?]", campaign_scenes_path(@campaign), "Start The bridge at Mirefall" do
+      assert_select ".scene-grid__name", "The bridge at Mirefall"
+      assert_select ".scene-grid__question", "Story roll: Is the bridge guarded?"
+      assert_select ".chip--spotlight", "Spotlight: Montage"
+    end
+    assert_select ".scene-grid input[type=hidden][name=as_written][value='1']"
+    assert_select ".scene-grid a[href=?][aria-label=?]", new_campaign_scene_path(@campaign, plan: plan.id, anchor: "scene_title"), "Adjust The bridge at Mirefall first", "Adjust first"
+    assert_select ".scene-grid form.scene-grid__quick[action=?][data-turbo-frame=_top]", campaign_scenes_path(@campaign) do
+      assert_select "input[name=title][required]"
+      assert_select "button[type=submit]", "Start"
+    end
+    assert_select "input#scene_title", 0, "the whole form waits for Adjust first"
 
     get new_campaign_scene_path(@campaign, plan: plan.id)
     assert_select "input#scene_title[value=?]", "The bridge at Mirefall"
@@ -333,8 +341,7 @@ class TablesTest < ActionDispatch::IntegrationTest
 
     get new_campaign_scene_path(@campaign)
     assert_select "select[name='play_session[scene_collection_id]']", 0
-    assert_equal [ "The castle", "Scenes", "A new scene" ], css_select(".fold__title").map { _1.text.strip }
-    assert_select ".scene-picker__group[open] .fold__title", "Scenes", "parts start closed"
+    assert_equal [ "The castle", "Other scenes" ], css_select(".scene-grid__title").map { _1.text.squish }
 
     # Started as written: its title, notes and story question, which opens the story roll.
     post campaign_scenes_path(@campaign), params: { scene_plan_id: gatehouse.id, as_written: "1" }
@@ -355,8 +362,8 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(gatehouse)} .scene-card__foot", 0, "a played scene only reads"
     scene.end!(by: identities(:gwen))
     get new_campaign_scene_path(@campaign)
-    assert_equal [ "The castle In progress", "The tower", "Scenes", "A new scene" ], css_select(".fold__title").map { _1.text.squish }
-    assert_equal [ "The castle In progress", "Scenes" ], css_select(".scene-picker__group[open] .fold__title").map { _1.text.squish }
+    assert_equal [ "The castle In progress", "The tower", "Other scenes" ], css_select(".scene-grid__title").map { _1.text.squish }
+    assert_equal [ "A storm rolls in", "The keep", "The stair" ], css_select(".scene-grid__name").map(&:text).sort
 
     delete adventure_group_path(adventure, castle)
     assert_nil storm.reload.scene_collection_id

@@ -1,50 +1,24 @@
 <% content_for :title, "Start a scene · #{Current.campaign.name}" %>
 
-<%# Its own page, and from the GM table's "Start scene" a modal (shared/_frame_modal). The prepared scenes come first: each heading's (a chapter of the plan), closed but for the one the last scene came from (first), then those under no heading, open; each starts as written, or fills in the form below to adjust first (plan=). Then a new scene. Starting forms target _top, so the table refreshes. %>
+<%# Its own page, and from the GM table's "Start scene" a wide modal (shared/_frame_modal): the prepared scenes as a grid by chapter, each card starting its scene in one click; and a new one by title; or the whole form, to adjust one first (plan=). Starting forms target _top, so the table refreshes. %>
 <%= turbo_frame_tag "modal" do %>
   <header class="page-header">
     <p class="eyebrow"><%= link_to Current.campaign.name, campaign_path(Current.campaign) %></p>
     <h1>Start a scene</h1>
-    <p class="page-header__lede">Open in the middle of the action (pg. 96). If the setup is unclear, open with a story roll: give the scene a question, and the story roll opens with it.</p>
+    <p class="page-header__lede">Open in the middle of the action (pg. 96). Pick a scene to start it; one with a story roll question opens the story roll.</p>
   </header>
 
   <% if @session %>
-    <% if @choices.any? %>
-      <div class="scene-picker">
-        <% @choices.each do |collection, plans| %>
-          <%= tag.details class: "fold scene-picker__group", open: (@plan ? plans.include?(@plan) : (collection.nil? || collection == @last_collection)) do %>
-            <summary class="fold__summary">
-              <span class="fold__title"><%= collection ? collection.title : "Scenes" %><% if collection && collection == @last_collection %> <span class="scene-collection__tag">In progress</span><% end %></span>
-              <span class="fold__meta"><%= pluralize(plans.size, "scene") %></span>
-            </summary>
-            <% if collection&.notes %><p class="scene-plans__notes"><%= collection.notes %></p><% end %>
-            <ol class="scene-plans">
-              <% plans.each do |plan| %>
-                <li class="<%= class_names("scene-plans__item", "scene-plans__item--picked": plan == @plan) %>">
-                  <div class="scene-plans__main">
-                    <strong class="scene-plans__title"><%= plan.title %></strong>
-                    <% if plan.story_question %><span class="field__hint">Story roll: <%= plan.story_question %></span><% end %>
-                    <% if plan.notes %><p class="scene-plans__notes scene-plans__notes--short"><%= plan.notes %></p><% end %>
-                  </div>
-                  <div class="scene-plans__actions">
-                    <%= button_to "Start", campaign_scenes_path(Current.campaign), params: { scene_plan_id: plan.id, as_written: 1 }, class: "button button--small button--primary", form: { data: { turbo_frame: "_top" } }, "aria-label": "Start #{plan.title}" %>
-                    <%= link_to "Adjust first", new_campaign_scene_path(Current.campaign, plan: plan.id, anchor: "scene_title"), class: "button button--small", "aria-label": "Adjust #{plan.title} first" %>
-                  </div>
-                </li>
-              <% end %>
-            </ol>
-          <% end %>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="field__hint">Nothing prepared to play. <%= link_to "Plan some", campaign_plan_path(Current.campaign), data: { turbo_frame: "_top" } %></p>
-    <% end %>
-
-    <%= tag.details class: "fold scene-picker__new", open: @plan.present? || @choices.empty? || flash[:alert].present? do %>
-      <summary class="fold__summary">
-        <span class="fold__title"><%= @plan ? "Adjust #{@plan.title}" : "A new scene" %></span>
-      </summary>
+    <% writing = @plan.present? || flash[:alert].present? || @choices.empty? %>
+    <% if writing %>
+      <%# Adjusting a prepared scene first (plan=), a refused start, or nothing prepared: the whole form. %>
+      <% if @choices.any? %>
+        <p class="scene-grid__back"><%= link_to "← All scenes", new_campaign_scene_path(Current.campaign) %></p>
+      <% else %>
+        <p class="field__hint">Nothing prepared to play. <%= link_to "Plan some", campaign_plan_path(Current.campaign), data: { turbo_frame: "_top" } %>, or start one here.</p>
+      <% end %>
       <%= form_with url: campaign_scenes_path(Current.campaign), class: "stack session-form", data: { turbo_frame: "_top" } do %>
+        <% if flash[:alert] %><p class="form-error" role="alert"><%= flash[:alert] %></p><% end %>
         <% if @plan %><input type="hidden" name="scene_plan_id" value="<%= @plan.id %>"><% end %>
         <div class="field">
           <label class="field__label" for="scene_title">Title</label>
@@ -55,15 +29,47 @@
           <label class="field__label" for="scene_notes">Notes <small>(optional, for you: they show on the table while the scene is on)</small></label>
           <textarea id="scene_notes" name="notes" rows="3" maxlength="2000" class="field__input"><%= params[:notes] || @plan&.notes %></textarea>
         </div>
-
         <div class="field">
           <label class="field__label" for="scene_story_question">Story roll question <small>(optional)</small></label>
           <input type="text" id="scene_story_question" name="story_question" value="<%= params[:story_question] || @plan&.story_question %>" maxlength="200" autocomplete="off" placeholder="Are the guards awake?" class="field__input" aria-describedby="scene_story_hint">
           <p id="scene_story_hint" class="field__hint">The story roll opens with it as the scene starts, to pick the odds and who rolls.</p>
         </div>
-
         <button type="submit" class="button button--primary">Start the scene</button>
       <% end %>
+    <% else %>
+      <%# The prepared scenes as a grid, a section per chapter (the one in progress first), then those in none. A card starts its scene as written in one click; Adjust first opens the form with it. Under them, a new scene by title. %>
+      <div class="scene-grid">
+        <% @choices.each_with_index do |(collection, plans), index| %>
+          <section class="scene-grid__group" aria-labelledby="scene-grid-<%= index %>">
+            <h2 id="scene-grid-<%= index %>" class="scene-grid__title">
+              <%= collection ? collection.title : (@choices.one? ? "Scenes" : "Other scenes") %>
+              <% if collection && collection == @last_collection %><span class="scene-collection__tag">In progress</span><% end %>
+            </h2>
+            <% if collection&.notes %><p class="scene-plans__notes scene-plans__notes--short"><%= collection.notes %></p><% end %>
+            <ul class="scene-grid__cards">
+              <% plans.each do |plan| %>
+                <li class="scene-grid__card">
+                  <%= button_to campaign_scenes_path(Current.campaign), params: { scene_plan_id: plan.id, as_written: 1 }, class: "scene-grid__start", form: { class: "scene-grid__form", data: { turbo_frame: "_top" } }, "aria-label": "Start #{plan.title}" do %>
+                    <span class="scene-grid__name"><%= plan.title %></span>
+                    <% if plan.story_question %><span class="scene-grid__question">Story roll: <%= plan.story_question %></span><% end %>
+                    <% if plan.notes %><span class="scene-grid__notes"><%= plan.notes %></span><% end %>
+                    <% if (rule = plan.spotlight_rule) %><span class="chip chip--spotlight">Spotlight: <%= rule["name"] %></span><% end %>
+                  <% end %>
+                  <%= link_to "Adjust first", new_campaign_scene_path(Current.campaign, plan: plan.id, anchor: "scene_title"), class: "scene-grid__adjust", "aria-label": "Adjust #{plan.title} first" %>
+                </li>
+              <% end %>
+            </ul>
+          </section>
+        <% end %>
+        <%# Or a scene that wasn't planned: just its title. %>
+        <%= form_with url: campaign_scenes_path(Current.campaign), class: "scene-grid__quick", data: { turbo_frame: "_top" } do %>
+          <label class="field__label" for="scene_quick_title">Or a new scene</label>
+          <div class="scene-grid__quick-row">
+            <input type="text" id="scene_quick_title" name="title" required maxlength="120" autocomplete="off" placeholder="The bridge at Mirefall" class="field__input">
+            <button type="submit" class="button button--primary">Start</button>
+          </div>
+        <% end %>
+      </div>
     <% end %>
   <% else %>
     <div class="panel stack">
