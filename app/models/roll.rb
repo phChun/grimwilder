@@ -1,6 +1,8 @@
 # One roll at the table: an action or defense roll from a character sheet, a
 # story roll, a quarrel, a montage, or a pool roll; a marker for a session or
-# scene boundary; or a short note ("Tibbs enters a frenzy"). A campaign's rolls are its shared log, broadcast to everyone at
+# scene boundary; a short note ("Tibbs enters a frenzy"); or a GM move
+# (Campaign::GmMoves: its name, key in stat, the GM's note in question, and
+# who took spark in sides). A campaign's rolls are its shared log, broadcast to everyone at
 # the table as they land; rolls on hidden pools, and rolls made secret (gm_only),
 # reach only the GM, and whoever made a secret one. Each is
 # stamped with the session and scene that were going when it was made.
@@ -18,11 +20,12 @@ class Roll < ApplicationRecord
   belongs_to :scene, optional: true
   has_one :roll_call, dependent: :nullify
 
-  enum :kind, %w[ action defense story quarrel montage pool marker note ].index_by(&:itself), validate: true
+  enum :kind, %w[ action defense story quarrel montage pool marker note move ].index_by(&:itself), validate: true
 
   validates :name, presence: true
   validate(on: :create) { campaign&.refuse_new_play(self) }
   validates :question, presence: true, length: { maximum: 200 }, if: :note?
+  validates :stat, inclusion: { in: ->(_) { Grimwild.gm_moves.keys } }, if: :move? # a GM move's key (Campaign::GmMoves)
   validates :outcome, inclusion: { in: Grimwild::Dice::RESULTS }, if: -> { action? || defense? || story? || montage? }
   validates :outcome, inclusion: { in: Grimwild::Dice::RESULTS }, allow_nil: true, if: :pool? # power pools rolled as an action
 

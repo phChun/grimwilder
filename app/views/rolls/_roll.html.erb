@@ -3,6 +3,10 @@
   <%= render "rolls/marker", roll: roll %>
 <% elsif roll.note? %>
   <%= render "rolls/note", roll: roll %>
+<% elsif roll.move? %>
+  <li id="<%= dom_id(roll) %>" class="<%= class_names("log-entry", "log-entry--note", "log-entry--move", "log-entry--gm-only": roll.gm_only?) %>">
+    <p class="log-entry__meta"><strong class="log-note__who"><%= roll.identity.display_name %></strong> <%= gm_move_chip(roll) %><% if roll.question %> <span class="log-note__text"><%= roll.question %></span><% end %><% if (effects = gm_move_effects(roll)) %> <span class="field__hint"><%= effects %></span><% end %></p>
+  </li>
 <% else %>
   <li id="<%= dom_id(roll) %>" class="<%= class_names("log-entry", "log-entry--#{roll.outcome}": roll.outcome, "log-entry--quarrel": roll.quarrel?, "log-entry--gm-only": roll.gm_only?) %>">
     <div class="log-entry__head">

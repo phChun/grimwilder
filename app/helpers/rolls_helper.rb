@@ -31,7 +31,7 @@ module RollsHelper
     return @toast_roll if defined?(@toast_roll)
 
     # A roll call's result shows in its own modal instead.
-    roll = Roll.where(identity: Current.identity).where.not(kind: %w[ marker note ]).where.missing(:roll_call).order(updated_at: :desc, id: :desc).first
+    roll = Roll.where(identity: Current.identity).where.not(kind: %w[ marker note move ]).where.missing(:roll_call).order(updated_at: :desc, id: :desc).first
     @toast_roll = roll if roll && (roll_toast_seconds_left(roll).positive? || roll_toast_sticky?(roll))
   end
 
@@ -223,6 +223,20 @@ module RollsHelper
     else
       [ "Highest d6: #{result.highest}", ("#{pluralize(result.cuts, "cut")}#{" (#{result.applied_cuts} applied)" if result.applied_cuts < result.cuts}" if result.cuts.positive?) ].compact.join(" · ")
     end
+  end
+
+  # What a GM move did (Campaign::GmMoves), for the log: "Spark for Tibbs and
+  # Bram. The GM takes suspense." Nil when it changed nothing.
+  def gm_move_effects(roll)
+    spark = ("Spark for #{roll.sides.map { _1["name"] }.to_sentence}." if roll.sides.any?)
+    suspense = ("The GM takes suspense." if Campaign::GmMoves::SUSPENSE_MOVES.include?(roll.stat))
+    [ spark, suspense ].compact.join(" ").presence
+  end
+
+  # A GM move's chip: purple, impact moves outlined (shared/_gm_moves).
+  def gm_move_chip(roll)
+    move = Grimwild.gm_move(roll.stat) || {}
+    tag.span(roll.name, class: class_names("chip chip--small chip--gm-move", "chip--gm-move-impact": move["kind"] == "impact"), title: move["summary"])
   end
 
   def roll_spark_note(roll)

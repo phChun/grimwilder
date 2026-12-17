@@ -7,6 +7,12 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  # The modal's pages get the whole layout, not turbo-rails' bare frame one: a
+  # form that submits within the modal (data-modal-stay) follows its redirect
+  # with the Turbo-Frame header still on, and frame_modal_controller.js#missing
+  # shows that response as the page, which needs its stylesheets and toasts.
+  layout -> { "turbo_rails/frame" if turbo_frame_request? && turbo_frame_request_id != "modal" }
+
   rescue_from ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved, with: :not_saved
   rescue_from ActionController::ParameterMissing, with: :not_saved
 

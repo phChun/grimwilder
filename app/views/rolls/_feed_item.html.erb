@@ -1,5 +1,5 @@
 <%# locals: (roll:) %>
-<%# A log entry in the table's rail. Character rolls are small result cards, pool rolls one line, and markers and notes centered game events (a scene start is a divider). Renders in broadcasts, so no Current. The session pages keep the fuller rolls/_roll. %>
+<%# A log entry in the table's rail. Character rolls are small result cards, pool rolls one line, and markers, notes and GM moves centered game events (a scene start is a divider). Renders in broadcasts, so no Current. The session pages keep the fuller rolls/_roll. %>
 <% time = capture do %><time class="feed-item__time" datetime="<%= roll.created_at.iso8601 %>" data-controller="local-time" data-action="turbo:morph@document->local-time#render"><%= roll.created_at.utc.strftime("%H:%M UTC") %></time><% end %>
 <% if roll.marker? && roll.scene && roll.name.include?("Scene #{roll.scene.number}:") %>
   <li id="<%= dom_id(roll) %>" data-identity="<%= roll.identity_id %>" class="feed-item feed-item--event feed-item--marker feed-divider"><span class="feed-divider__text">Scene <%= roll.scene.number %> · <%= roll.scene.title %></span></li>
@@ -13,6 +13,12 @@
     <% else %>
       <p class="feed-event"><strong class="log-note__who"><%= roll.name %></strong> <%= roll.question %></p>
     <% end %>
+  </li>
+<% elsif roll.move? %>
+  <%# A GM move (Campaign::GmMoves): its chip, the GM's note, and what it changed. %>
+  <li id="<%= dom_id(roll) %>" data-identity="<%= roll.identity_id %>" class="<%= class_names("feed-item", "feed-item--event", "feed-item--move", "feed-item--gm-only": roll.gm_only?) %>">
+    <p class="feed-event"><%= gm_move_chip(roll) %><% if roll.question %> <%= roll.question %><% end %><% if roll.gm_only? %> <span class="tag tag--gm-only">GM only</span><% end %></p>
+    <% if (effects = gm_move_effects(roll)) %><p class="feed-item__meta"><%= effects %></p><% end %>
   </li>
 <% elsif roll.pool? && roll.outcome.nil? %>
   <li id="<%= dom_id(roll) %>" data-identity="<%= roll.identity_id %>" class="<%= class_names("feed-item", "feed-item--dice", "feed-pool", "feed-item--gm-only": roll.gm_only?) %>">

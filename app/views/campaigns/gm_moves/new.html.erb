@@ -1,0 +1,38 @@
+<% content_for :title, "GM move · #{Current.campaign.name}" %>
+
+<%# A GM move (Campaign::GmMoves) in the modal (shared/_frame_modal): the book's eight, suspense then impact, each with what it does here; a note for the log; and Only the GM sees it, which a move giving players spark ignores. move= and note= come from a scene's suggested move. The form submits within the modal, so a refusal shows there. %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= Current.campaign.current_scene&.heading || Current.campaign.name %></p>
+    <h1>GM move</h1>
+    <p class="page-header__lede">Make a move in the open, as the book does (pg. 99–102). It goes in the table's log.</p>
+  </header>
+  <%= form_with url: campaign_gm_moves_path(Current.campaign), class: "stack gm-move-form", data: { modal_stay: true } do |form| %>
+    <% if flash[:alert] %><p class="form-error" role="alert"><%= flash[:alert] %></p><% end %>
+    <% picked = params[:move].to_s %>
+    <% Grimwild.gm_moves.group_by { _2["kind"] }.each do |kind, moves| %>
+      <fieldset class="gm-move-form__group">
+        <legend class="field__label"><%= kind == "suspense" ? "Suspense moves" : "Impact moves" %></legend>
+        <div class="gm-move-form__options">
+          <% moves.each do |key, move| %>
+            <label class="<%= class_names("gm-move-option", "gm-move-option--impact": kind == "impact") %>">
+              <%= radio_button_tag :move, key, key == picked, required: true, id: "gm_move_#{key}", class: "gm-move-option__input" %>
+              <span class="gm-move-option__name"><%= move["name"] %> <small>pg. <%= move["page"] %></small></span>
+              <span class="gm-move-option__summary"><%= move["summary"] %></span>
+              <% if (effect = Campaign.gm_move_effect(key)) %><span class="gm-move-option__effect"><%= effect %></span><% end %>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+    <div class="field">
+      <%= form.label :note, class: "field__label" do %>What happens <small>(optional, for the log)</small><% end %>
+      <%= form.text_field :note, value: params[:note], maxlength: 200, autocomplete: "off", placeholder: "The bell tolls once, far below.", class: "field__input" %>
+    </div>
+    <label class="check">
+      <%= check_box_tag :gm_only, "1", params[:gm_only] == "1" %>
+      <span>Only the GM sees it <small class="field__hint">(not for Build Up: everyone takes spark)</small></span>
+    </label>
+    <%= form.submit "Make the move", class: "button button--primary" %>
+  <% end %>
+<% end %>

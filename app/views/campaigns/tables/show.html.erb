@@ -55,7 +55,7 @@
             <% if rule %><%= render "campaigns/tables/spotlight", campaign: campaign, key: plan.spotlight, rule: rule %><% end %>
             <% if plan&.opening.present? %><p class="scene-plans__opening"><span class="scene-bar__notes-title">Read aloud:</span> <%= plan.opening %></p><% end %>
             <% if scene&.notes.present? %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
-            <%= render "shared/gm_moves", moves: gm_moves %>
+            <%= render "shared/gm_moves", moves: gm_moves, title: "Suggested moves", campaign: campaign %>
             <% if crucibles.any? %>
               <p class="scene-plans__crucibles"><span class="scene-bar__notes-title">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip", target: "_blank", rel: "noopener" %> <% end %></p>
             <% end %>
@@ -74,6 +74,7 @@
         <%# Suspense, then the scene, the session and a break, spaced evenly across the bar, in the order the GM reaches for them. %>
         <div class="scene-bar__actions">
           <%= render "campaigns/tables/suspense_panel", campaign: campaign %>
+          <%= link_to "GM move", new_campaign_gm_move_path(campaign), class: "button button--ghost", data: { turbo_frame: "modal" } %>
           <% if scene %>
             <%= link_to "Cut to new scene", new_campaign_scene_ending_path(campaign, scene, then: "new_scene"), class: "button button--ghost", data: { turbo_frame: "modal" } %>
           <% elsif @session %>
@@ -106,7 +107,6 @@
     <section id="table" class="gm-section" aria-labelledby="party-title">
       <div class="gm-section__head">
         <h2 id="party-title" class="gm-section__title">Party</h2>
-        <%= link_to "Copy for an AI", campaign_brief_path(campaign), class: "button button--small", data: { turbo_frame: "modal" } %>
       </div>
       <div class="party-grid">
         <% seats.each do |membership, seated| %>
