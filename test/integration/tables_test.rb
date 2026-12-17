@@ -45,9 +45,11 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select ".tally--suspense button[aria-label=?][disabled]", "Spend 1 suspense (prompts an impact move)", text: "−"
     assert_select ".tally--suspense button[aria-label=?]", "Gain 1 suspense", text: "+"
     assert_select "aside.gm-view__side > .table-rail + section#kept_crucibles.side-card[data-turbo-permanent][hidden]", 1, "under the chat, as on the campaign page"
-    assert_select ".scene-bar__actions > *:nth-child(2)", "Cut to new scene"
-    assert_select ".scene-bar__actions > *:nth-child(3)", "Edit Adventure"
-    assert_select ".scene-bar__actions > *:nth-child(4)", "End session"
+    assert_select ".scene-bar__actions > *:nth-child(2)[href=?][data-turbo-frame=modal]", new_campaign_gm_move_path(@campaign), "GM move"
+    assert_select ".scene-bar__actions > *:nth-child(3)", "Cut to new scene"
+    assert_select ".scene-bar__actions > *:nth-child(4)", "Edit Adventure"
+    assert_select ".scene-bar__actions > *:nth-child(5)", "End session"
+    assert_select "a", { text: "Copy for an AI", count: 0 }
 
     assert_select ".party-card a[href=?]", character_path(characters(:tibbs)), characters(:tibbs).name
     assert_select ".party-card__harm", "Bloodied · Agility marked · 4d poisoned"
@@ -257,7 +259,7 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select ".scene-bar__notes .scene-plans__opening", /The planks give way/
     assert_select ".scene-bar__notes .scene-plans__crucibles a[href=?]", crucible_path(Crucible.all.first.key)
     assert_select ".scene-bar__notes .gm-moves__item", 2
-    assert_select ".scene-bar__notes .gm-moves__item .chip--gm-move[title^=?]", "Show a danger before it lands", text: /Foreshadow/
+    assert_select ".scene-bar__notes .gm-moves__item a.chip--gm-move[title=?]", "Make this move: #{Grimwild.gm_move("foreshadow")["summary"]} (pg. 100)", text: /Foreshadow/
     assert_select ".scene-bar__notes .gm-moves__note", "The planks creak."
     assert_select ".scene-bar__notes .spotlight-card" do
       assert_select ".spotlight-card__title", /How this works: Montage/

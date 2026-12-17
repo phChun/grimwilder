@@ -8,7 +8,7 @@
     <p class="page-header__lede">It leaves the library, and its open reports close. Copies people made stay theirs. <%= @publication.identity.display_name %> can send it again for review.</p>
   </header>
   <% if @publication.listed? %>
-    <%= form_with url: admin_published_adventure_listing_path(@publication), method: :delete, class: "stack admin-review__form", data: { modal_stay: true } do |form| %>
+    <%= form_with url: admin_published_adventure_listing_path(@publication), method: :delete, class: "stack admin-review__form", data: { modal_submit: true } do |form| %>
       <div class="field">
         <%= form.label :note, class: "field__label" do %>Why, for the author <small>(optional)</small><% end %>
         <%= form.text_area :note, rows: 3, maxlength: PublishedAdventure::NOTE_LIMIT, placeholder: "It copies a published book.", class: "field__input" %>

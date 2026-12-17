@@ -3429,10 +3429,6 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .rule-pools__goal form { grid-column: 1 / -1; justify-self: start; margin: 0; }
 .rule-pools__goal-size { font-family: var(--font-dice); color: var(--muted); }
 
-/* "Copy for an AI" (campaigns/briefs/show): the party as Markdown in an editable box. */
-.brief__text { min-height: 18rem; font-family: var(--font-dice); font-size: 0.85rem; line-height: 1.5; resize: vertical; }
-.brief__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-
 /* Settings › Schedule: the rule's fields show for the cadence picked ("Which week" only monthly; none for only dates I add). */
 .schedule-form__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-3) var(--space-4); }
 .schedule-form__week { display: none; }
@@ -3556,3 +3552,24 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .scene-grid__quick-row { display: flex; gap: var(--space-2); }
 .scene-grid__quick-row .field__input { flex: 1; min-width: 0; }
 .scene-grid__back { margin: 0 0 var(--space-2); }
+
+/* GM move (campaigns/gm_moves/new): the eight moves as cards to pick, two to a
+   row, suspense filled and impact outlined in purple like their chips; the
+   picked one lit. The modal widens to fit. */
+.frame-modal:has(.gm-move-form) { width: min(46rem, calc(100% - 32px)); }
+.gm-move-form__group { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.gm-move-form__group > legend { margin-bottom: var(--space-2); padding: 0; }
+.gm-move-form__options { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--space-2); }
+.gm-move-option { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: var(--tap); padding: var(--space-3); border: 1px solid var(--suspense-line); border-left: 4px solid var(--suspense); border-radius: var(--radius-control); background: var(--suspense-bg); cursor: pointer; }
+.gm-move-option--impact { border-left-color: var(--suspense-line); background: var(--surface-2); }
+.gm-move-option:hover { border-color: var(--suspense); }
+.gm-move-option:has(:checked) { border-color: var(--suspense); box-shadow: 0 0 0 1px var(--suspense); }
+.gm-move-option:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gm-move-option__input { position: absolute; opacity: 0; pointer-events: none; }
+.gm-move-option__name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--suspense-text); }
+.gm-move-option__name small { font-family: var(--font-ui); font-size: 0.8rem; font-weight: 400; color: var(--dim); }
+.gm-move-option__summary { color: var(--text-soft); font-size: 0.93rem; line-height: 1.4; }
+.gm-move-option__effect { color: var(--suspense-text); font-size: 0.87rem; font-weight: 600; }
+.gm-move-form > .button { justify-self: start; }
+.feed-item--move .chip--gm-move { margin-right: var(--space-1); }
+a.chip--gm-move { cursor: pointer; text-decoration: none; }

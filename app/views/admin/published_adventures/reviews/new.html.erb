@@ -9,7 +9,7 @@
   </header>
 
   <% if @publication.waiting? %>
-    <%= form_with url: admin_published_adventure_review_path(@publication), class: "stack admin-review__form", data: { modal_stay: true } do |form| %>
+    <%= form_with url: admin_published_adventure_review_path(@publication), class: "stack admin-review__form", data: { modal_submit: true } do |form| %>
       <% if flash[:alert] %><p class="form-error" role="alert"><%= flash[:alert] %></p><% end %>
       <%= render "shared/segmented", name: "decision", legend: "Your decision", options: [ [ "approve", "Approve" ], [ "decline", "Decline" ] ], checked: params[:decision] || "approve", id_prefix: "review_decision" %>
       <div class="field">

@@ -133,6 +133,7 @@ Rails.application.routes.draw do
       resources :memberships, only: :destroy
       resources :blocks, only: %i[ create destroy ] # the GM keeps someone out (Campaign::Blocking)
       resources :story_rolls, only: %i[ new create ] # new: the modal, with a question to start on (a scene's)
+      resources :gm_moves, only: %i[ new create ] # new: the modal, with a scene's suggested move picked (move=, note=)
       resource :feed, only: :show # older lines for the table rail, as you scroll back
       resources :quarrels, only: %i[ new create ]
       resources :montages, only: %i[ new create ]
@@ -185,7 +186,6 @@ Rails.application.routes.draw do
       resources :game_dates, only: %i[ create update destroy ] # a rule date by its date (2026-11-07), an extra by id
       resource :reset, only: :create # the GM clears sessions and the roll log
       resource :downtime, only: %i[ new create ]
-      resource :brief, only: :show
 
       resources :pools, only: %i[ index create update destroy ] do
         scope module: :pools do

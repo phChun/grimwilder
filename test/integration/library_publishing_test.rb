@@ -48,7 +48,7 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
     assert_select ".library-adventure__scene .scene-card__title", /The bridge/
 
     get new_admin_published_adventure_review_path(publication)
-    assert_select "turbo-frame#modal form[action=?][data-modal-stay]:not([data-turbo-frame])", admin_published_adventure_review_path(publication) do
+    assert_select "turbo-frame#modal form[action=?][data-modal-submit]:not([data-turbo-frame])", admin_published_adventure_review_path(publication) do
       assert_select "input[type=radio][name=decision][value=approve][checked]"
       assert_select "input[type=radio][name=decision][value=decline]"
       assert_select "textarea[name=note]"
@@ -106,7 +106,7 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
     assert_select ".admin-review__reason", "It copies a published book."
 
     get new_admin_published_adventure_listing_path(publication)
-    assert_select "turbo-frame#modal form[action=?][data-modal-stay] textarea[name=note]", admin_published_adventure_listing_path(publication)
+    assert_select "turbo-frame#modal form[action=?][data-modal-submit] textarea[name=note]", admin_published_adventure_listing_path(publication)
     delete admin_published_adventure_listing_path(publication), params: { note: "Copies a published book." }
     assert_redirected_to library_adventure_path(publication.key)
     assert_not publication.reload.listed?
@@ -156,7 +156,7 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
     get library_adventure_path(publication.key)
     assert_select ".library-adventure__actions a[data-turbo-frame=modal][href=?]", new_admin_published_adventure_official_path(publication), "Make official"
     get new_admin_published_adventure_official_path(publication)
-    assert_select "turbo-frame#modal form[data-modal-stay] input[name=slug][value=second_tide]"
+    assert_select "turbo-frame#modal form[data-modal-submit] input[name=slug][value=second_tide]"
     post admin_published_adventure_official_path(publication), params: { slug: "drowned_bell" }
     assert_response :unprocessable_entity, "taken"
     assert_select "turbo-frame#modal .form-error", /Slug has already been taken/
