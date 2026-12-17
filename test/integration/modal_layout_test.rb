@@ -1,6 +1,6 @@
 require "test_helper"
 
-# A form that submits within the modal (data-modal-stay) follows its redirect
+# A form that submits within the modal (data-modal-submit) follows its redirect
 # with Turbo-Frame: modal still sent, and frame_modal_controller.js shows that
 # response as the page: it must come with the whole layout, stylesheets and all.
 class ModalLayoutTest < ActionDispatch::IntegrationTest

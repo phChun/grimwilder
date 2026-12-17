@@ -7,7 +7,7 @@
     <h1>GM move</h1>
     <p class="page-header__lede">Make a move in the open, as the book does (pg. 99–102). It goes in the table's log.</p>
   </header>
-  <%= form_with url: campaign_gm_moves_path(Current.campaign), class: "stack gm-move-form", data: { modal_stay: true } do |form| %>
+  <%= form_with url: campaign_gm_moves_path(Current.campaign), class: "stack gm-move-form", data: { modal_submit: true } do |form| %>
     <% if flash[:alert] %><p class="form-error" role="alert"><%= flash[:alert] %></p><% end %>
     <% picked = params[:move].to_s %>
     <% Grimwild.gm_moves.group_by { _2["kind"] }.each do |kind, moves| %>

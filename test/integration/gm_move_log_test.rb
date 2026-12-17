@@ -16,7 +16,7 @@ class GmMoveLogTest < ActionDispatch::IntegrationTest
     sign_in_as @gwen
 
     get new_campaign_gm_move_path(@campaign, move: "build_up", note: "The bell's shadow")
-    assert_select "turbo-frame#modal form[action=?][data-modal-stay]", campaign_gm_moves_path(@campaign) do
+    assert_select "turbo-frame#modal form[action=?][data-modal-submit]", campaign_gm_moves_path(@campaign) do
       assert_select "input[type=radio][name=move]", Grimwild.gm_moves.size
       assert_select "input[type=radio][name=move][value=build_up][checked]"
       assert_select ".gm-move-option__effect", /Everyone here takes spark/

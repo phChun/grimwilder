@@ -11,7 +11,7 @@
   <% if @publication.official? %>
     <p class="field__hint">It's already official.</p>
   <% else %>
-    <%= form_with url: admin_published_adventure_official_path(@publication), class: "stack admin-review__form", data: { modal_stay: true } do |form| %>
+    <%= form_with url: admin_published_adventure_official_path(@publication), class: "stack admin-review__form", data: { modal_submit: true } do |form| %>
       <div class="field">
         <%= form.label :slug, "Its address", class: "field__label" %>
         <%= form.text_field :slug, value: params[:slug] || @publication.title.to_s.parameterize(separator: "_").delete_prefix("the_"), required: true, pattern: "[a-z][a-z0-9_]*", class: "field__input" %>
