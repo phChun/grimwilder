@@ -42,12 +42,18 @@
             <%= link_to "Roll it", new_campaign_story_roll_path(campaign, question: scene.story_question), class: "button button--small", data: { turbo_frame: "modal" } %>
           </p>
         <% end %>
-        <%# The GM's notes while the scene is on (from its prep, or the new-scene form), and those of the scene collection it was prepared in. details-memory keeps it open or shut. %>
-        <% collection = scene&.scene_plan&.scene_collection %>
-        <% if scene&.notes.present? || collection&.notes.present? %>
+        <%# The GM's notes while the scene is on (from its plan, or the new-scene form): the plan's opening to read aloud, the scene's notes, its crucibles, and the notes of the session it was planned in. details-memory keeps it open or shut. %>
+        <% plan = scene&.scene_plan %>
+        <% collection = plan&.scene_collection %>
+        <% crucibles = plan ? plan.crucibles : [] %>
+        <% if scene&.notes.present? || collection&.notes.present? || plan&.opening.present? || crucibles.any? %>
           <details class="fold scene-bar__notes" id="scene-notes" data-details-memory-target="section" data-section="scene-notes" open>
             <summary class="fold__summary"><span class="scene-bar__notes-title">Your notes<%= " · #{collection.title}" if collection %></span></summary>
+            <% if plan&.opening.present? %><p class="scene-plans__opening"><span class="scene-bar__notes-title">Read aloud:</span> <%= plan.opening %></p><% end %>
             <% if scene&.notes.present? %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
+            <% if crucibles.any? %>
+              <p class="scene-plans__crucibles"><span class="scene-bar__notes-title">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip", target: "_blank", rel: "noopener" %> <% end %></p>
+            <% end %>
             <% if collection&.notes.present? %>
               <p class="scene-plans__notes"><% if scene&.notes.present? %><strong><%= collection.title %>:</strong> <% end %><%= collection.notes %></p>
             <% end %>
@@ -62,7 +68,7 @@
           <% elsif @session %>
             <%= link_to "Start scene", new_campaign_scene_path(campaign), class: "button button--ghost", data: { turbo_frame: "modal" } %>
           <% end %>
-          <%= link_to campaign_scene_plans_path(campaign), class: "button button--ghost" do %>Scene prep<% if (prepared = campaign.scene_plans.unplayed.count).positive? %> <small>(<%= prepared %>)</small><% end %><% end %>
+          <%= link_to campaign_plan_path(campaign), class: "button button--ghost" do %>Plan<% if (prepared = campaign.scene_plans.unplayed.count).positive? %> <small>(<%= prepared %>)</small><% end %><% end %>
           <% if @session %>
             <%= link_to "End session", new_campaign_play_session_ending_path(campaign, @session), class: "button button--ghost" %>
           <% else %>

@@ -1,0 +1,29 @@
+<%# locals: (scene:, adventure:, sessions:) %>
+<%# One scene still to play in the editor: what it is (its opening to read aloud, story roll, notes and crucibles), then Edit, Move (a menu of the other sessions) and Remove. Scenes start from the GM table's Start scene. %>
+<li id="<%= dom_id(scene) %>" class="scene-plans__item">
+  <div class="scene-plans__main">
+    <strong class="scene-plans__title"><%= scene.title %></strong>
+    <% if scene.opening %><p class="scene-plans__opening"><%= scene.opening %></p><% end %>
+    <% if scene.story_question %><span class="field__hint">Story roll: <%= scene.story_question %></span><% end %>
+    <% if scene.notes %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
+    <% if (crucibles = scene.crucibles).any? %>
+      <p class="scene-plans__crucibles"><span class="field__hint">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip" %> <% end %></p>
+    <% end %>
+  </div>
+  <div class="scene-plans__actions">
+    <%= link_to "Edit", edit_adventure_scene_path(adventure, scene), class: "button button--small" %>
+    <% if sessions.any? %>
+      <%# Move: a menu of the other sessions (or the unsorted scenes), each a button that sends only the session. %>
+      <details id="<%= dom_id(scene, :move) %>" class="scene-plans__move" data-controller="menu" data-action="toggle->menu#place turbo:submit-end->menu#closeOnSuccess">
+        <summary class="button button--small scene-plans__move-toggle" aria-label="Move <%= scene.title %>">Move</summary>
+        <div class="scene-plans__move-menu" data-menu-target="panel">
+          <%= render "shared/popover_head", title: "Move to" %>
+          <% [ *sessions, nil ].reject { _1&.id == scene.scene_collection_id }.each do |target| %>
+            <%= button_to (target ? target.title : "Unsorted scenes"), adventure_scene_path(adventure, scene), method: :patch, params: { scene_plan: { scene_collection_id: target&.id.to_s } }, class: "button button--small button--ghost" %>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
+    <%= button_to "Remove", adventure_scene_path(adventure, scene), method: :delete, class: "button button--small button--danger", form: { data: { turbo_confirm: "Remove #{scene.title}?" } } %>
+  </div>
+</li>

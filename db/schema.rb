@@ -39,6 +39,32 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "adventures", force: :cascade do |t|
+    t.integer "identity_id"
+    t.integer "campaign_id"
+    t.integer "source_adventure_id"
+    t.string "source_key"
+    t.string "credit"
+    t.string "title", null: false
+    t.text "summary"
+    t.string "pitch"
+    t.string "setting"
+    t.json "party_is", default: [], null: false
+    t.string "party_never"
+    t.string "group_arc"
+    t.integer "players_min"
+    t.integer "players_max"
+    t.integer "starting_level"
+    t.json "optional_rules", default: [], null: false
+    t.json "allowed_paths", default: [], null: false
+    t.boolean "pregens_only", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id"], name: "index_adventures_on_campaign_id", unique: true
+    t.index ["identity_id"], name: "index_adventures_on_identity_id"
+    t.index ["source_adventure_id"], name: "index_adventures_on_source_adventure_id"
+  end
+
   create_table "arcana", force: :cascade do |t|
     t.integer "character_id", null: false
     t.string "name", null: false
@@ -413,17 +439,16 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
   end
 
   create_table "scene_collections", force: :cascade do |t|
-    t.integer "campaign_id", null: false
     t.string "title", null: false
     t.text "notes"
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["campaign_id"], name: "index_scene_collections_on_campaign_id"
+    t.integer "adventure_id", null: false
+    t.index ["adventure_id"], name: "index_scene_collections_on_adventure_id"
   end
 
   create_table "scene_plans", force: :cascade do |t|
-    t.integer "campaign_id", null: false
     t.string "title", null: false
     t.text "notes"
     t.string "story_question"
@@ -432,7 +457,11 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "scene_collection_id"
-    t.index ["campaign_id"], name: "index_scene_plans_on_campaign_id"
+    t.integer "adventure_id", null: false
+    t.text "opening"
+    t.string "spotlight"
+    t.json "crucible_keys", default: [], null: false
+    t.index ["adventure_id"], name: "index_scene_plans_on_adventure_id"
     t.index ["scene_collection_id"], name: "index_scene_plans_on_scene_collection_id"
     t.index ["scene_id"], name: "index_scene_plans_on_scene_id"
   end
@@ -495,6 +524,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "adventures", "adventures", column: "source_adventure_id", on_delete: :nullify
+  add_foreign_key "adventures", "campaigns"
+  add_foreign_key "adventures", "identities"
   add_foreign_key "arcana", "characters", on_delete: :cascade
   add_foreign_key "campaign_blocks", "campaigns", on_delete: :cascade
   add_foreign_key "campaign_blocks", "identities", column: "blocked_by_id", on_delete: :nullify
@@ -529,8 +561,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
   add_foreign_key "rolls", "play_sessions", on_delete: :nullify
   add_foreign_key "rolls", "pools", on_delete: :nullify
   add_foreign_key "rolls", "scenes", on_delete: :nullify
-  add_foreign_key "scene_collections", "campaigns"
-  add_foreign_key "scene_plans", "campaigns"
+  add_foreign_key "scene_collections", "adventures"
+  add_foreign_key "scene_plans", "adventures"
   add_foreign_key "scene_plans", "scene_collections", on_delete: :nullify
   add_foreign_key "scene_plans", "scenes", on_delete: :nullify
   add_foreign_key "scenes", "campaigns"

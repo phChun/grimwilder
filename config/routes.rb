@@ -55,6 +55,18 @@ Rails.application.routes.draw do
     end
   end
 
+  # Adventures: the plan (sessions of scenes), apart from any table. A
+  # campaign's own copy is edited here too (Adventure).
+  resources :adventures, except: %i[ new edit ] do
+    scope module: :adventures do
+      resources :sessions, only: %i[ new create edit update destroy ] # SceneCollection
+      resources :scenes, only: %i[ new create edit update destroy ] # ScenePlan
+      resource :outline, only: %i[ edit update ] # the plan as lines of text
+      resource :copy, only: :create
+      resource :run, only: :create
+    end
+  end
+
   # Passwordless sign-in: emailed code or passkey
   resource :session, only: %i[ new create destroy ] do
     scope module: :sessions do
@@ -123,8 +135,7 @@ Rails.application.routes.draw do
       end
       resource :suspense, only: :update
 
-      resources :scene_plans, only: %i[ index new create edit update destroy ]
-      resources :scene_collections, only: %i[ new create edit update destroy ]
+      resource :plan, only: :show # the GM table's Plan: the campaign's own adventure, in the editor
       resources :journals, only: %i[ index show update ] do # by membership: a player's journal
         resources :pages, only: %i[ new show create update destroy ], module: :journals do
           resource :favorite, only: %i[ create destroy ], module: :pages # the player stars it

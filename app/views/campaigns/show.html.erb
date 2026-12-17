@@ -15,6 +15,8 @@
     <section class="campaign-hero" aria-labelledby="campaign-name">
       <p class="eyebrow">Campaign<% if campaign.archived? %> · Archived <%= l(campaign.archived_at.to_date, format: :long) %><% end %> · <%= gm ? "You're the GM" : "GM #{gms.to_sentence}" %><% if !gm && @mine %> · Playing <%= @mine_all.map(&:short_name).to_sentence %><% end %></p>
       <h1 id="campaign-name" class="campaign-hero__title"><%= campaign.name %></h1>
+      <%# Run from an adventure (Adventure::Running): who wrote it. %>
+      <% if (credit = campaign.adventure&.credit) %><p class="campaign-hero__credit"><%= credit %></p><% end %>
       <%# Campaign::Hold: the GM's plan runs fewer campaigns; chat and sheets go on. %>
       <% if campaign.on_hold? %>
         <p class="campaign-hero__hold"><span class="campaign-hero__hold-chip">On hold</span>

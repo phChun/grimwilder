@@ -3,7 +3,7 @@
 # takes over first, or its GM deletes it. A campaign the account is alone in
 # goes with it; every other one it leaves as if it left itself
 # (Membership#destroy: its characters leave the party, and ones up for grabs
-# pass to another GM). Its characters, passkeys, sign-ins go;
+# pass to another GM). Its characters, adventures, passkeys and sign-ins go;
 # its rolls, chat, roll calls and polls stay, as a removed account's
 # (OutlivesItsAccount). Whispers to it go too: with no one on that side, a
 # player's whisper would read as one to the GM.
@@ -17,6 +17,9 @@ module Identity::Removal
     has_many :roll_calls, dependent: :nullify
     has_many :table_questions, dependent: :nullify
     has_many :pools_last_rolled, class_name: "Pool", foreign_key: :last_rolled_by_id, dependent: :nullify
+    # Their own adventures go; a campaign's copy stays with the campaign.
+    has_many :adventures, dependent: :nullify
+    before_destroy(prepend: true) { adventures.standalone.destroy_all }
   end
 
   class_methods do

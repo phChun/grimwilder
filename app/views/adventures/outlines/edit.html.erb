@@ -1,0 +1,20 @@
+<% content_for :title, "Quick outline · #{@adventure.title}" %>
+
+<%# The plan as lines of text (Adventure::Outline): sessions as "# " lines, scenes beneath them. Saving adds only what's new, matched by title. %>
+<header class="page-header">
+  <p class="eyebrow"><%= link_to @adventure.title, adventure_path(@adventure) %></p>
+  <h1>Quick outline</h1>
+  <p class="page-header__lede">Prep somewhere else? Paste the shape of it here. A line starting with # is a session; the lines under it are its scenes.</p>
+</header>
+
+<%= form_with model: @adventure, url: adventure_outline_path(@adventure), method: :patch, class: "stack panel outline-form" do |form| %>
+  <div class="field">
+    <%= form.label :outline, "Outline", class: "field__label" %>
+    <%= form.text_area :outline, value: @adventure.outline, rows: 16, autofocus: true, spellcheck: true, placeholder: "# Session 1: Salt and Fog\nThe Rotten Bridge\nFog on the Causeway\n\n# Session 2: The Bell Below\nAcross the Saltmarsh", class: "field__input outline-form__text", "aria-describedby": "outline_hint" %>
+    <p id="outline_hint" class="field__hint">Saving adds the sessions and scenes that aren't in the plan yet, matched by title. It never removes or moves anything: do that in the plan.</p>
+  </div>
+  <div class="scene-plan-form__actions">
+    <%= form.submit "Add to the plan", class: "button button--primary" %>
+    <%= link_to "Cancel", adventure_path(@adventure), class: "button" %>
+  </div>
+<% end %>

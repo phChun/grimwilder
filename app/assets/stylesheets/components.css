@@ -2461,6 +2461,7 @@ li.popover__head { margin: 0; padding-left: var(--space-3); }
 .campaign-hero { display: flex; flex-direction: column; gap: 14px; padding-bottom: 32px; border-bottom: 1px solid var(--line-soft); }
 .campaign-hero .eyebrow { margin: 0; }
 .campaign-hero__title { margin: 0; font-size: clamp(2.4rem, 7vw, 3.75rem); line-height: 1.02; }
+.campaign-hero__credit { margin: 0; font-size: 0.9rem; color: var(--dim); }
 .campaign-hero__pitch { max-width: 36rem; margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.35rem; line-height: 1.4; color: var(--text-soft); }
 .campaign-hero__pitch--empty { font-family: var(--font-ui); font-style: normal; font-size: 0.95rem; color: var(--dim); }
 .campaign-hero__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3) var(--space-5); margin: var(--space-2) 0 0; }
@@ -3232,6 +3233,19 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .scene-bar__question { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border: 1px dashed var(--line-strong); border-radius: var(--radius-control); }
 .scene-bar__notes-title { font-size: 0.87rem; font-weight: 600; color: var(--muted); }
 .scene-bar__notes .scene-plans__notes { margin-top: var(--space-2); }
+.scene-bar__notes .scene-plans__opening,
+.scene-bar__notes .scene-plans__crucibles { margin-top: var(--space-2); }
+
+/* Adventures (the planner): the editor's header, a scene's opening and crucibles, the quick outline. */
+.adventure__credit { margin: 0; font-size: 0.9rem; color: var(--dim); }
+.adventure__summary { white-space: pre-line; }
+.adventure__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.adventure__actions .button_to { margin: 0; }
+.adventure-overview__form { margin-top: var(--space-3); }
+.scene-plans__opening { margin: var(--space-1) 0 0; font-family: var(--font-display); font-style: italic; color: var(--text-soft); white-space: pre-line; }
+.scene-plans__crucibles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: var(--space-1) 0 0; }
+.scene-plan-form__crucibles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-2); }
+.outline-form__text { min-height: 20rem; }
 
 /* Vex on the Harm card (pg. 30): four toggles like harm's, the response's line under the lit one. */
 .vex { display: grid; gap: var(--space-2); margin-top: var(--space-3); }

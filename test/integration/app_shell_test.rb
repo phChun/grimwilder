@@ -31,10 +31,10 @@ class AppShellTest < ActionDispatch::IntegrationTest
     assert_select ".tool-card", 3
   end
 
-  test "signed in, every page has All campaigns, Characters and the Tools menu" do
+  test "signed in, every page has All campaigns, Characters, Adventures and the Tools menu" do
     sign_in_as identities(:stranger)
     get root_path
-    assert_equal [ "All campaigns", "Characters", "Tools" ], css_select("nav.tabs[aria-label=Main] > .tabs__link, nav.tabs[aria-label=Main] > .tab-menu > summary").map { _1.text.strip }
+    assert_equal [ "All campaigns", "Characters", "Adventures", "Tools" ], css_select("nav.tabs[aria-label=Main] > .tabs__link, nav.tabs[aria-label=Main] > .tab-menu > summary").map { _1.text.strip }
     assert_select "nav.tabs > .tabs__link:first-child[href=?]", campaigns_path, "All campaigns"
     assert_select "nav.tabs details.tab-menu" do
       assert_select "summary.tabs__link", "Tools"
@@ -59,7 +59,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
   test "an admin's Admin tab comes before Tools" do
     sign_in_as identities(:ada)
     get root_path
-    assert_equal [ "All campaigns", "Characters", "Admin", "Tools" ], css_select("nav.tabs[aria-label=Main] > .tabs__link, nav.tabs[aria-label=Main] > .tab-menu > summary").map { _1.text.strip }
+    assert_equal [ "All campaigns", "Characters", "Adventures", "Admin", "Tools" ], css_select("nav.tabs[aria-label=Main] > .tabs__link, nav.tabs[aria-label=Main] > .tab-menu > summary").map { _1.text.strip }
   end
 
   test "on a phone the tabs and account fold into the menu, with the same links" do
@@ -101,7 +101,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     get campaign_path(@campaign)
 
     tabs = css_select("nav.tabs[aria-label=Main] > a, nav.tabs[aria-label=Main] > details > summary, nav.tabs[aria-label=Main] > .tabs__divider").map { _1.matches?(".tabs__divider") ? "|" : _1.text.strip }
-    assert_equal [ @campaign.name, "Table", "Journals", "Log", "|", "All campaigns", "Characters", "Tools" ], tabs
+    assert_equal [ @campaign.name, "Table", "Journals", "Log", "|", "All campaigns", "Characters", "Adventures", "Tools" ], tabs
     assert_select ".tabs__link[aria-current=page][href=?] .tabs__name", campaign_path(@campaign), @campaign.name
     assert_select ".tabs__link[href=?]", campaign_table_path(@campaign), "Table"
     assert_select ".tabs__link[href=?]", campaign_journals_path(@campaign), "Journals"
@@ -124,7 +124,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     get character_path(characters(:tibbs))
 
     assert_select ".tabs__link[aria-current=page][href=?]", character_path(characters(:tibbs)), "My character"
-    assert_select "nav.tabs[aria-label=Main] > a.tabs__link", count: 6
+    assert_select "nav.tabs[aria-label=Main] > a.tabs__link", count: 7
     assert_select ".tabs__link[href=?]", campaign_journal_path(@campaign, memberships(:pip_player)), "Journal"
     assert_select ".tabs__link", text: "Party", count: 0
   end
