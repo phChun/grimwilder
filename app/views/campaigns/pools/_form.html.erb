@@ -42,7 +42,7 @@
   <details class="fold pool-form__challenge"<% if pool.challenge? %> open<% end %>>
     <summary class="fold__summary"><span class="fold__title">Challenge details</span></summary>
     <p class="field__hint">Optional, and only GMs see them (pg. 101).</p>
-    <%= render "campaigns/pools/challenge_fields", pool: pool, id: "new_pool" %>
+    <%= render "shared/challenge_fields", record: pool, scope: "pool", id: "new_pool" %>
   </details>
 
   <label class="check">

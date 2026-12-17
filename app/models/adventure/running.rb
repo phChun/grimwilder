@@ -1,6 +1,7 @@
 # Running an adventure (Run it): a new campaign, GMed by whoever runs it, set
 # up from the adventure's overview, with its own copy of the plan as its prep
-# (Adventure::Copying). A new campaign counts against the plan like any other:
+# (Adventure::Copying); its adventure-wide campaign challenges become hidden
+# campaign pools. A new campaign counts against the plan like any other:
 # over the limit, nothing is made.
 module Adventure::Running
   extend ActiveSupport::Concern
@@ -16,7 +17,9 @@ module Adventure::Running
       # Every path open is the campaign's default; setting it empty would close them all.
       settings = attributes.slice(*CAMPAIGN_SETTINGS).reject { |name, value| name == "allowed_paths" && value.empty? }
       campaign.update!(settings.merge(players_make_characters: !pregens_only))
-      copy!(to: gm, campaign: campaign)
+      plan = copy!(to: gm, campaign: campaign)
+      # Long clocks for the whole adventure go on the table at once, hidden (pg. 20).
+      plan.challenges.adventure_wide.where(kind: "campaign").ordered.each { _1.place!(hidden: true) }
       campaign
     end
   end

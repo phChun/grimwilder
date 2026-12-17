@@ -17,5 +17,7 @@ module CampaignTable
       @session = Current.campaign.current_session
       @questions = Current.campaign.table_questions.recent.limit(TableQuestion::RECENT).includes(:identity, answers: { membership: :identity })
       @players = Current.campaign.memberships.player.includes(:identity).order(:created_at)
+      # The plan's challenges for the whole adventure, for the GM to place.
+      @ready_challenges = Current.membership&.gm? && Current.campaign.adventure ? Current.campaign.adventure.challenges.adventure_wide.unplaced.ordered.to_a : []
     end
 end

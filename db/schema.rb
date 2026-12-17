@@ -137,6 +137,27 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.index ["join_code"], name: "index_campaigns_on_join_code", unique: true
   end
 
+  create_table "challenges", force: :cascade do |t|
+    t.integer "adventure_id", null: false
+    t.integer "scene_plan_id"
+    t.integer "pool_id"
+    t.string "name", null: false
+    t.string "kind", default: "task", null: false
+    t.integer "size", default: 4, null: false
+    t.json "phases", default: [], null: false
+    t.boolean "hidden", default: false, null: false
+    t.boolean "tick", default: false, null: false
+    t.json "traits", default: [], null: false
+    t.json "moves", default: [], null: false
+    t.string "fail_state"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["adventure_id"], name: "index_challenges_on_adventure_id"
+    t.index ["pool_id"], name: "index_challenges_on_pool_id"
+    t.index ["scene_plan_id"], name: "index_challenges_on_scene_plan_id"
+  end
+
   create_table "characters", force: :cascade do |t|
     t.integer "identity_id", null: false
     t.integer "campaign_id"
@@ -532,6 +553,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
   add_foreign_key "campaign_blocks", "identities", column: "blocked_by_id", on_delete: :nullify
   add_foreign_key "campaign_blocks", "identities", on_delete: :cascade
   add_foreign_key "campaign_schedules", "campaigns", on_delete: :cascade
+  add_foreign_key "challenges", "adventures"
+  add_foreign_key "challenges", "pools", on_delete: :nullify
+  add_foreign_key "challenges", "scene_plans"
   add_foreign_key "characters", "campaigns"
   add_foreign_key "characters", "identities"
   add_foreign_key "characters", "identities", column: "harm_changed_by_id", on_delete: :nullify

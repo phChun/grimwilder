@@ -2,7 +2,7 @@
 # toward an event. Rolling drops every die showing 1–3; at 0d the event
 # happens. Mirrors rollPool in app/javascript/grimwild/dice.js.
 class Pool < ApplicationRecord
-  include Phases, Challenge
+  include Phases, ChallengeDetails
 
   KINDS = {
     "task" => "Effort toward a goal, or defeating a foe",

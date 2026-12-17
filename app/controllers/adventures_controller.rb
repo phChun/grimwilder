@@ -24,6 +24,7 @@ class AdventuresController < ApplicationController
   def show
     @sessions = @adventure.scene_collections.ordered.includes(:scene_plans).to_a
     @unsorted = @adventure.unsorted_scenes.to_a
+    @challenges = @adventure.challenges.ordered.group_by(&:scene_plan_id)
     if (campaign = @adventure.campaign)
       @last_session = campaign.last_scene_collection
       @sessions = campaign.scene_collections_last_played_first.then { |order| @sessions.sort_by { order.index(_1) || 0 } }
@@ -53,7 +54,7 @@ class AdventuresController < ApplicationController
     end
 
     def load_index
-      @adventures = Current.identity.adventures.standalone.ordered.includes(:scene_collections, :scene_plans)
+      @adventures = Current.identity.adventures.standalone.ordered.includes(:scene_collections, :scene_plans, :challenges)
     end
 
     # A campaign's copy takes its title and summary here; the rest of its

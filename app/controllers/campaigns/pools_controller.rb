@@ -9,7 +9,7 @@ class Campaigns::PoolsController < ApplicationController
   before_action :require_gm, except: :index
   before_action :set_pool, only: %i[ update destroy ]
 
-  # A pool's challenge details (Pool::Challenge).
+  # A pool's challenge details (ChallengeDetails).
   CHALLENGE = [ :fail_state, traits: [], moves: [] ].freeze
 
   def index

@@ -42,11 +42,12 @@
             <%= link_to "Roll it", new_campaign_story_roll_path(campaign, question: scene.story_question), class: "button button--small", data: { turbo_frame: "modal" } %>
           </p>
         <% end %>
-        <%# The GM's notes while the scene is on (from its plan, or the new-scene form): the plan's opening to read aloud, the scene's notes, its crucibles, and the notes of the session it was planned in. details-memory keeps it open or shut. %>
+        <%# The GM's notes while the scene is on (from its plan, or the new-scene form): the plan's opening to read aloud, the scene's notes, its crucibles, the notes of the session it was planned in, and its challenges to place. details-memory keeps it open or shut. %>
         <% plan = scene&.scene_plan %>
         <% collection = plan&.scene_collection %>
         <% crucibles = plan ? plan.crucibles : [] %>
-        <% if scene&.notes.present? || collection&.notes.present? || plan&.opening.present? || crucibles.any? %>
+        <% plan_challenges = plan ? plan.challenges.ordered.includes(:pool).to_a : [] %>
+        <% if scene&.notes.present? || collection&.notes.present? || plan&.opening.present? || crucibles.any? || plan_challenges.any? %>
           <details class="fold scene-bar__notes" id="scene-notes" data-details-memory-target="section" data-section="scene-notes" open>
             <summary class="fold__summary"><span class="scene-bar__notes-title">Your notes<%= " · #{collection.title}" if collection %></span></summary>
             <% if plan&.opening.present? %><p class="scene-plans__opening"><span class="scene-bar__notes-title">Read aloud:</span> <%= plan.opening %></p><% end %>
@@ -56,6 +57,12 @@
             <% end %>
             <% if collection&.notes.present? %>
               <p class="scene-plans__notes"><% if scene&.notes.present? %><strong><%= collection.title %>:</strong> <% end %><%= collection.notes %></p>
+            <% end %>
+            <% if plan_challenges.any? %>
+              <div class="scene-bar__challenges">
+                <span class="scene-bar__notes-title">Challenges:</span>
+                <%= render "campaigns/tables/challenges", campaign: campaign, challenges: plan_challenges %>
+              </div>
             <% end %>
           </details>
         <% end %>
@@ -163,6 +170,13 @@
         </div>
       <% else %>
         <p class="empty">No pools yet. Add one when the story needs a clock.</p>
+      <% end %>
+      <%# The plan's challenges for the whole adventure (Challenge.adventure_wide) not on the table yet. %>
+      <% if @ready_challenges.present? %>
+        <details id="ready-to-place" class="fold ready-to-place" data-details-memory-target="section" data-section="ready-to-place">
+          <summary class="fold__summary"><span class="fold__title">Ready to place <small class="field__hint"><%= pluralize(@ready_challenges.size, "challenge") %> from the plan</small></span></summary>
+          <%= render "campaigns/tables/challenges", campaign: campaign, challenges: @ready_challenges %>
+        </details>
       <% end %>
     </section>
 

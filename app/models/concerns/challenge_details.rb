@@ -1,9 +1,10 @@
-# A pool written up as a challenge (pg. 101–102): up to 2 traits (what makes
-# it hard to deal with), 3 moves (what it does when the GM makes a move) and a
-# fail state (what happens if the pool runs out against the party). All
-# optional, set by the GM, and shown only to GMs for now; the book says
-# players should usually know the fail state, so a "show it" box may follow.
-module Pool::Challenge
+# A challenge's write-up (pg. 101–102): up to 2 traits (what makes it hard to
+# deal with), 3 moves (what it does when the GM makes a move) and a fail state
+# (what happens if the pool runs out against the party). All optional, set by
+# the GM, and shown only to GMs for now; the book says players should usually
+# know the fail state, so a "show it" box may follow. On a Pool at the table,
+# and on a Challenge planned in an adventure, which becomes one.
+module ChallengeDetails
   extend ActiveSupport::Concern
 
   TRAIT_COUNT = 2

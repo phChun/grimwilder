@@ -91,6 +91,51 @@ class AdventuresTest < ActionDispatch::IntegrationTest
     assert_not plan.scene_plans.exists?(title: "Too late")
   end
 
+  test "the owner plans challenges for a scene and for the whole adventure" do
+    bridge = @bell.scene_plans.sole
+    sign_in_as @tess
+
+    get adventure_path(@bell)
+    assert_select "##{dom_id(bridge)} a[href=?]", new_adventure_challenge_path(@bell, scene: bridge.id), "Add a challenge"
+    assert_select "details#challenges a[href=?]", new_adventure_challenge_path(@bell), "Add a challenge"
+
+    get new_adventure_challenge_path(@bell, scene: bridge.id)
+    assert_select "form[action=?]", adventure_challenges_path(@bell) do
+      assert_select "select[name='challenge[scene_plan_id]'] option[selected][value=?]", bridge.id.to_s
+      assert_select "input[name='challenge[traits][]']", ChallengeDetails::TRAIT_COUNT
+      assert_select "input[name='challenge[moves][]']", ChallengeDetails::MOVE_COUNT
+    end
+
+    post adventure_challenges_path(@bell), params: { challenge: { name: "Bell-Warden", kind: "task", size: "4", phases_text: "4d Barnacled Shell + 4d The Tolling",
+      scene_plan_id: bridge.id, traits: [ "Each toll rattles", "" ], moves: [ "Ring once more", "", "" ], fail_state: "Three tolls before dawn" } }
+    warden = @bell.challenges.sole
+    assert_redirected_to adventure_path(@bell, anchor: dom_id(warden))
+    assert_equal [ bridge, "4d Barnacled Shell + 4d The Tolling", [ "Each toll rattles" ] ], [ warden.scene_plan, warden.dice_label, warden.traits ]
+
+    post adventure_challenges_path(@bell), params: { challenge: { name: "The Tide-Saint Stirs", kind: "campaign", size: "6", scene_plan_id: "" } }
+    saint = @bell.challenges.find_by!(name: "The Tide-Saint Stirs")
+    assert_nil saint.scene_plan
+
+    post adventure_challenges_path(@bell), params: { challenge: { name: "Broken", phases_text: "4d Alone" } }
+    assert_response :unprocessable_entity
+    assert_select ".form-error", /Phases/
+
+    get adventure_path(@bell)
+    assert_select "##{dom_id(bridge)} ##{dom_id(warden)} .challenge-item__dice", "4d Barnacled Shell + 4d The Tolling"
+    assert_select "##{dom_id(bridge)} ##{dom_id(warden)} .pool-card__challenge dd", "Three tolls before dawn"
+    assert_select "details#challenges ##{dom_id(saint)} .challenge-item__name", "The Tide-Saint Stirs"
+
+    patch adventure_challenge_path(@bell, warden), params: { challenge: { scene_plan_id: "", size: "6", phases_text: "" } }
+    assert_equal [ nil, 6, false ], warden.reload.then { [ _1.scene_plan, _1.size, _1.linked? ] }
+    delete adventure_challenge_path(@bell, warden)
+    assert_not Challenge.exists?(warden.id)
+
+    sign_out
+    sign_in_as identities(:stranger)
+    get new_adventure_challenge_path(@bell)
+    assert_response :not_found
+  end
+
   test "the quick outline adds sessions and scenes" do
     sign_in_as @tess
 
