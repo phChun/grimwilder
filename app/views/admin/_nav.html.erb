@@ -2,7 +2,8 @@
 <nav class="admin-nav" aria-label="Admin">
   <%= link_to "Stats", admin_root_path, class: "button button--ghost", "aria-current": (current_page?(admin_root_path) ? "page" : nil) %>
   <%= link_to "Accounts", admin_identities_path, class: "button button--ghost", "aria-current": (controller_name == "identities" ? "page" : nil) %>
-  <%= link_to "Interested", admin_interests_path, class: "button button--ghost", "aria-current": (controller_name == "interests" ? "page" : nil) %>
-  <%= link_to "Feedback", admin_feedbacks_path, class: "button button--ghost", "aria-current": (controller_name == "feedbacks" ? "page" : nil) %>
+  <%# The badge: how many are still waiting for an account (Interest.waiting). %>
+  <% waiting = Interest.waiting.count %>
+  <%= link_to admin_interests_path, class: "button button--ghost", "aria-current": (controller_name == "interests" ? "page" : nil) do %>Interested<% if waiting.positive? %> <span class="badge admin-badge admin-nav__count"><%= waiting %><span class="visually-hidden"> waiting</span></span><% end %><% end %>
   <%= link_to "Campaigns", admin_campaigns_path, class: "button button--ghost", "aria-current": (current_page?(admin_campaigns_path) ? "page" : nil) %>
 </nav>

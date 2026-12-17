@@ -54,7 +54,8 @@ class InterestsTest < ActionDispatch::IntegrationTest
     end
     assert_equal "free", Identity.find_by!(email_address: "ana@example.com").plan
     follow_redirect!
-    assert_select "td", /Has one, on Free/
+    assert_select "#interests-converted + .admin-table td, .admin-section--muted td", /Has one, on Free/
+    assert_select ".admin-section:not(.admin-section--muted) td", text: /ana@example.com/, count: 0
 
     assert_difference -> { Interest.count }, -1 do
       delete admin_interest_path(interest)
@@ -102,6 +103,34 @@ class InterestsTest < ActionDispatch::IntegrationTest
 
     get admin_interests_path(role: "nonsense")
     assert_select "tbody tr", 3
+  end
+
+  test "those waiting come first; those with an account are under them, muted, paged on their own" do
+    Interest.record!(email_address: "wren@example.com")
+    Interest.record!(email_address: identities(:pip).email_address)
+    Interest.insert_all(51.times.map { |i| { email_address: "had#{i}@example.com", created_at: i.hours.ago, updated_at: i.hours.ago } })
+    Identity.insert_all(51.times.map { |i| { email_address: "had#{i}@example.com", created_at: 1.day.from_now, updated_at: Time.current } })
+    identities(:gwen).update!(admin: true)
+    sign_in_as identities(:gwen)
+
+    get admin_interests_path
+    assert_select ".admin-section:not(.admin-section--muted)" do
+      assert_select "#interests-waiting", /Waiting\s*1/
+      assert_select "tbody tr", 1
+      assert_select "td", /wren@example.com/
+    end
+    assert_select ".admin-section--muted" do
+      assert_select "#interests-converted", /Have an account\s*52/
+      assert_select "tbody tr", 50
+      assert_select ".series-nav a[href*='converted_page=2']"
+    end
+
+    get admin_interests_path(converted_page: 2)
+    assert_select ".admin-section--muted tbody tr", 2
+    assert_select ".admin-section:not(.admin-section--muted) tbody tr", 1, "the waiting list stays on its first page"
+
+    get admin_interests_path(q: "had1")
+    assert_select ".admin-section:not(.admin-section--muted) .empty", /No one is waiting who matches/
   end
 
   test "accounts and campaigns search too" do

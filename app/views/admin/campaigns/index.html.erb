@@ -27,13 +27,13 @@
       <% @campaigns.each do |campaign| %>
         <% gms, players = campaign.memberships.partition(&:gm?) %>
         <tr>
-          <td><%= campaign.name %></td>
-          <td><%= gms.map { _1.identity.display_name }.to_sentence %></td>
-          <td><%= players.size %></td>
-          <td><%= @character_counts.fetch(campaign.id, 0) %></td>
-          <td><%= @session_counts.fetch(campaign.id, 0) %></td>
-          <td><%= (rolled = @last_rolls[campaign.id]) ? "#{time_ago_in_words(rolled)} ago" : "None" %></td>
-          <td><%= campaign.archived? ? "Archived #{l(campaign.archived_at.to_date, format: :long)}" : "Active" %></td>
+          <td class="admin-table__title"><%= campaign.name %></td>
+          <td data-label="GM"><%= gms.map { _1.identity.display_name }.to_sentence %></td>
+          <td data-label="Players"><%= players.size %></td>
+          <td data-label="Characters"><%= @character_counts.fetch(campaign.id, 0) %></td>
+          <td data-label="Sessions"><%= @session_counts.fetch(campaign.id, 0) %></td>
+          <td data-label="Last roll"><%= (rolled = @last_rolls[campaign.id]) ? "#{time_ago_in_words(rolled)} ago" : "None" %></td>
+          <td data-label="Status"><%= campaign.archived? ? "Archived #{l(campaign.archived_at.to_date, format: :long)}" : "Active" %></td>
           <td>
             <%= button_to "Delete", admin_campaign_path(campaign), method: :delete, params: { q: search_query.presence, page: params[:page].presence }.compact, class: "button button--small button--delete", "aria-label": "Delete #{campaign.name}", form: { data: { turbo_confirm: "Delete #{campaign.name} for everyone? Its sessions, log, chat, pools and journals go; characters stay with their owners, unseated. This can't be undone." } } %>
           </td>
