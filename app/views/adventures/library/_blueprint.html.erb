@@ -1,57 +1,54 @@
-<%# locals: (adventure:) %>
-<%# A library adventure (Adventure::Blueprint), all of it: overview, sessions and scenes, challenges, characters. The library's page, and admin's preview of one waiting for review. %>
+<%# locals: (adventure:, part: nil) %>
+<%# A library adventure (Adventure::Blueprint). part: which tab of the library's page (Adventures::LibraryController#show): :overview (with the pools for the whole campaign), :characters, or [:chapter, index] (nil: the scenes in no chapter); none, all of it at once (admin's preview of one waiting for review). Scenes are cards, numbered through the whole adventure when it's linear. %>
+<% part ||= :all %>
+<% sections = [ [ nil, adventure.unsorted_scenes ], *adventure.groups.map { [ _1, _1.scenes ] } ] %>
+<% numbers = adventure.linear? ? sections.flat_map(&:last).each.with_index(1).map { |scene, number| [ scene.object_id, number ] }.to_h : {} %>
 <div class="stack library-adventure">
-  <section class="card stack" aria-labelledby="library-overview">
-    <h2 id="library-overview" class="card__title">Overview</h2>
-    <dl class="library-adventure__overview">
-      <% if adventure.pitch %><div><dt>Pitch</dt><dd><%= adventure.pitch %></dd></div><% end %>
-      <% if adventure.setting %><div><dt>Setting</dt><dd><%= adventure.setting %></dd></div><% end %>
-      <% if adventure.party_is.any? %><div><dt>The party is</dt><dd><%= adventure.party_is.to_sentence %></dd></div><% end %>
-      <% if adventure.party_never %><div><dt>But never</dt><dd><%= adventure.party_never %></dd></div><% end %>
-      <% if adventure.group_arc %><div><dt>Group arc</dt><dd><%= adventure.group_arc %></dd></div><% end %>
-      <% if adventure.optional_rules.any? %>
-        <div><dt>Optional rules</dt><dd><%= adventure.optional_rules.map { |rule| name, page = Campaign::OptionalRules::RULES.fetch(rule); "#{name} (pg. #{page})" }.to_sentence %></dd></div>
-      <% end %>
-    </dl>
-  </section>
-
-  <% adventure.sessions.each_with_index do |session, index| %>
-    <section class="card stack" aria-labelledby="library-session-<%= index + 1 %>">
-      <h2 id="library-session-<%= index + 1 %>" class="card__title">Session <%= index + 1 %>: <%= session.title %></h2>
-      <% if session.notes %><p class="scene-plans__notes"><%= session.notes %></p><% end %>
-      <ol class="library-adventure__scenes">
-        <%= render partial: "adventures/library/scene", collection: session.scenes, as: :scene %>
-      </ol>
-    </section>
-  <% end %>
-
-  <% if adventure.unsorted_scenes.any? %>
-    <section class="card stack" aria-labelledby="library-unsorted">
-      <h2 id="library-unsorted" class="card__title"><%= adventure.sessions.any? ? "More scenes" : "Scenes" %></h2>
-      <ol class="library-adventure__scenes">
-        <%= render partial: "adventures/library/scene", collection: adventure.unsorted_scenes, as: :scene %>
-      </ol>
-    </section>
-  <% end %>
-
-  <% if adventure.challenges.any? %>
-    <section class="card stack" aria-labelledby="library-challenges">
-      <h2 id="library-challenges" class="card__title">For the whole adventure</h2>
-      <%= render partial: "adventures/library/challenge", collection: adventure.challenges, as: :challenge %>
-    </section>
-  <% end %>
-
-  <% if adventure.pregens.any? %>
-    <section class="card stack" aria-labelledby="library-characters">
-      <h2 id="library-characters" class="card__title">Characters</h2>
-      <ul class="library-adventure__characters">
-        <% adventure.pregens.each do |character| %>
-          <li>
-            <strong><%= character["name"] %></strong>
-            <span class="field__hint"><%= character["path"] %><% if (backgrounds = Array(character["backgrounds"]).map { _1["name"] }).any? %> · <%= backgrounds.to_sentence %><% end %></span>
-            <% if character["notes"] %><p class="scene-plans__notes"><%= character["notes"] %></p><% end %>
-          </li>
+  <% if part == :all || part == :overview %>
+    <section class="card stack" aria-labelledby="library-overview">
+      <h2 id="library-overview" class="card__title">Overview</h2>
+      <dl class="library-adventure__overview">
+        <% if adventure.pitch %><div><dt>Pitch</dt><dd><%= adventure.pitch %></dd></div><% end %>
+        <% if adventure.setting %><div><dt>Setting</dt><dd><%= adventure.setting %></dd></div><% end %>
+        <% if adventure.party_is.any? %><div><dt>The party is</dt><dd><%= adventure.party_is.to_sentence %></dd></div><% end %>
+        <% if adventure.party_never %><div><dt>But never</dt><dd><%= adventure.party_never %></dd></div><% end %>
+        <% if adventure.group_arc %><div><dt>Group arc</dt><dd><%= adventure.group_arc %></dd></div><% end %>
+        <div><dt>How the scenes go</dt><dd><%= adventure.linear? ? "Linear: in a loose order" : "Open: in any order, as the players choose" %>; <%= adventure.scenes_label %></dd></div>
+        <% if adventure.optional_rules.any? %>
+          <div><dt>Optional rules</dt><dd><%= adventure.optional_rules.map { |rule| name, page = Campaign::OptionalRules::RULES.fetch(rule); "#{name} (pg. #{page})" }.to_sentence %></dd></div>
         <% end %>
+      </dl>
+    </section>
+    <% if adventure.challenges.any? %>
+      <section class="card stack" aria-labelledby="library-challenges">
+        <h2 id="library-challenges" class="card__title">Pools for the whole campaign</h2>
+        <%= render partial: "adventures/library/challenge", collection: adventure.challenges, as: :challenge %>
+      </section>
+    <% end %>
+  <% end %>
+
+  <% sections.each_with_index do |(group, scenes), index| %>
+    <% next unless part == :all ? scenes.any? || group : part == [ :chapter, (index - 1 if group) ] %>
+    <section class="stack library-outline" aria-labelledby="library-chapter-<%= index %>">
+      <div class="scene-group__heading">
+        <% if group && adventure.linear? %><p class="eyebrow">Chapter <%= index %></p><% end %>
+        <h2 id="library-chapter-<%= index %>" class="scene-group__title"><%= group ? group.title : (adventure.groups.empty? ? "Scenes" : "Other scenes") %></h2>
+      </div>
+      <% if group&.notes %><p class="scene-plans__notes scene-group__notes"><%= group.notes %></p><% end %>
+      <ol class="scene-cards">
+        <% scenes.each do |scene| %>
+          <%= render "adventures/library/scene", scene: scene, number: numbers[scene.object_id] %>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <% if (part == :all || part == :characters) && adventure.pregens.any? %>
+    <section class="stack" aria-labelledby="library-characters">
+      <h2 id="library-characters" class="scene-group__title">Characters</h2>
+      <p class="field__hint"><%= adventure.pregens_only ? "Players pick from these." : "Ready to play, or players make their own." %></p>
+      <ul class="library-adventure__characters">
+        <%= render partial: "adventures/library/character", collection: adventure.pregens, as: :character, locals: { adventure: adventure } %>
       </ul>
     </section>
   <% end %>

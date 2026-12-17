@@ -190,32 +190,38 @@ class TablesTest < ActionDispatch::IntegrationTest
     get adventure_path(adventure)
     assert_select ".page-header .eyebrow a[href=?]", campaign_table_path(@campaign), @campaign.name
     assert_select "form[action=?]", adventure_run_path(adventure), 0, "a campaign's plan isn't run again"
-    assert_select ".scene-prep__tools button[data-action='details-memory#foldAll']", 2
-    assert_select "details#scene_plans_loose.sheet-fold[open] .sheet-fold__title", /Unsorted scenes/
-    assert_select "details#scene_plans_loose .scene-collection__actions turbo-frame#new_scene_plan_unsorted a[href=?]", new_adventure_scene_path(adventure), "Add a scene"
-    assert_select "#adventure_sessions_title", "Sessions"
-    assert_select ".scene-prep__more > turbo-frame#new_scene_collection:first-child a.add-card[href=?]", new_adventure_session_path(adventure), /Create new session/
-    assert_select ".scene-prep__more > turbo-frame#new_scene_collection + details#scene_plans_loose"
+    assert_select ".adventure-tabs__link", { text: "Characters 0", count: 0 }, "a campaign's copy has its characters at the table"
+    get adventure_path(adventure, group: "none")
+    assert_select "#scene_group_title", "Scenes"
+    assert_select ".scene-cards turbo-frame#new_scene_plan_top a[href=?]", new_adventure_scene_path(adventure), /Add a scene/
+    get adventure_path(adventure, tab: "groups")
+    assert_select ".arrange a.add-card[href=?]", new_adventure_group_path(adventure), /Add a chapter/
 
     get new_adventure_scene_path(adventure)
-    assert_select "turbo-frame#new_scene_plan_unsorted form[action=?][data-turbo-frame=_top]", adventure_scenes_path(adventure) do
+    assert_select "turbo-frame#new_scene_plan_top form[action=?][data-turbo-frame=_top]", adventure_scenes_path(adventure) do
       assert_select "input[name='scene_plan[story_question]']"
       assert_select "textarea[name='scene_plan[opening]']"
       assert_select "select[name='scene_plan[crucible_keys][]']", ScenePlan::CRUCIBLE_LIMIT
       assert_select "select[name='scene_plan[spotlight]'] option[value=montage]", "Montage"
-      assert_select ".scene-plan-form__actions input[type=submit][value='Add scene'] + a.button--danger[href=?][data-turbo-frame=new_scene_plan_unsorted]", adventure_path(adventure), text: "Cancel"
+      assert_select "select[name='scene_plan[gm_moves][0][move]'] optgroup[label='Suspense moves'] option[value=foreshadow]", "Foreshadow"
+      assert_select "input[name='scene_plan[gm_moves][2][note]']"
+      assert_select ".scene-plan-form__actions input[type=submit][value='Add scene'] + a.button--danger[href=?][data-turbo-frame=new_scene_plan_top]", adventure_path(adventure, group: "none"), text: "Cancel"
     end
 
     post adventure_scenes_path(adventure), params: { scene_plan: { title: "The bridge at Mirefall", opening: "The planks give way.", notes: "Toll-keepers want a bribe.",
-      story_question: "Is the bridge guarded?", spotlight: "montage", crucible_keys: [ "", Crucible.all.first.key, "no-such-crucible" ] } }
+      story_question: "Is the bridge guarded?", spotlight: "montage", crucible_keys: [ "", Crucible.all.first.key, "no-such-crucible" ],
+      gm_moves: { "0" => { move: "foreshadow", note: "The planks creak." }, "1" => { move: "", note: "" }, "2" => { move: "hit_hard", note: "" } } } }
     plan = @campaign.scene_plans.sole
-    assert_redirected_to adventure_path(adventure, anchor: "scene_plan_#{plan.id}")
+    assert_redirected_to adventure_path(adventure, group: "none", anchor: "scene_plan_#{plan.id}")
     assert_equal [ "The planks give way.", [ Crucible.all.first.key ], "montage" ], [ plan.opening, plan.crucible_keys, plan.spotlight ]
-    get adventure_path(adventure)
+    get adventure_path(adventure, group: "none")
     assert_select "##{ActionView::RecordIdentifier.dom_id(plan)} .chip--spotlight", "Spotlight: Montage"
+    assert_equal [ { "move" => "foreshadow", "note" => "The planks creak." }, { "move" => "hit_hard" } ], plan.gm_moves
+    assert_select "##{ActionView::RecordIdentifier.dom_id(plan)} .gm-moves__item", 2
+    assert_select "##{ActionView::RecordIdentifier.dom_id(plan)} .chip--gm-move-impact", /Hit Hard/
     post adventure_scenes_path(adventure), params: { scene_plan: { title: " " } }
     assert_response :unprocessable_entity
-    assert_select "turbo-frame#new_scene_plan_unsorted .form-error"
+    assert_select "turbo-frame#new_scene_plan_top .form-error"
 
     PlaySession.start!(@campaign, characters: [ characters(:tibbs) ], by: identities(:gwen))
     get new_campaign_scene_path(@campaign)
@@ -242,6 +248,9 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select ".scene-bar__question a[href=?][data-turbo-frame=modal]", story, "Roll it"
     assert_select ".scene-bar__notes .scene-plans__opening", /The planks give way/
     assert_select ".scene-bar__notes .scene-plans__crucibles a[href=?]", crucible_path(Crucible.all.first.key)
+    assert_select ".scene-bar__notes .gm-moves__item", 2
+    assert_select ".scene-bar__notes .gm-moves__item .chip--gm-move[title^=?]", "Show a danger before it lands", text: /Foreshadow/
+    assert_select ".scene-bar__notes .gm-moves__note", "The planks creak."
     assert_select ".scene-bar__notes .spotlight-card" do
       assert_select ".spotlight-card__title", /How this works: Montage/
       assert_select ".spotlight-card__pages", "pg. 17"
@@ -263,25 +272,24 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select ".scene-bar__question", 0, "rolled, so it's gone from the bar"
   end
 
-  test "the GM plans sessions; starting a scene offers each session's scenes, then the unsorted ones" do
+  test "the GM plans parts and moves scenes through the outline; starting a scene offers each part's scenes, then the rest" do
     sign_in_as identities(:gwen)
     adventure = @campaign.adventure!
-    get new_adventure_session_path(adventure)
-    assert_select "turbo-frame#new_scene_collection form[action=?]", adventure_sessions_path(adventure) do
-      assert_select "a.button--danger[href=?][data-turbo-frame=new_scene_collection]", adventure_path(adventure), "Cancel"
+    get new_adventure_group_path(adventure)
+    assert_select "form[action=?]", adventure_groups_path(adventure) do
+      assert_select "input[type=submit][value='Add chapter']"
+      assert_select "a.button[href=?]", adventure_path(adventure), "Cancel"
     end
-    post adventure_sessions_path(adventure), params: { scene_collection: { title: "The castle", notes: "The baron is away." } }
+    post adventure_groups_path(adventure), params: { scene_collection: { title: "The castle", notes: "The baron is away." } }
     castle = @campaign.scene_collections.sole
-    assert_redirected_to adventure_path(adventure, anchor: "scene_collection_#{castle.id}")
+    assert_redirected_to adventure_path(adventure, group: castle.id)
 
-    get adventure_path(adventure)
-    assert_select "details#scene_collection_#{castle.id}.sheet-fold:not([open])", 1, "at a table, sessions start closed"
-    assert_select "details#scene_collection_#{castle.id}" do
-      assert_equal [ "Add a scene", "Edit", "Remove" ], css_select("#scene_collection_#{castle.id} .scene-collection__actions .button").map { _1.text.strip }
-      assert_select ".scene-collection__actions turbo-frame#new_scene_plan_#{castle.id} a[href=?]", new_adventure_scene_path(adventure, session: castle.id)
-      assert_select ".scene-collection__actions .button_to .button--danger", "Remove"
-    end
-    get new_adventure_scene_path(adventure, session: castle.id)
+    get adventure_path(adventure, group: castle.id)
+    assert_select ".scene-group .eyebrow", "Chapter 1"
+    assert_select ".scene-group__head a[href=?]", edit_adventure_group_path(adventure, castle), "Edit"
+    assert_select ".scene-group__notes", "The baron is away."
+    assert_select "turbo-frame#new_scene_plan_#{castle.id} a[href=?]", new_adventure_scene_path(adventure, group: castle.id)
+    get new_adventure_scene_path(adventure, group: castle.id)
     assert_select "turbo-frame#new_scene_plan_#{castle.id} select[name='scene_plan[scene_collection_id]'] option[selected][value=?]", castle.id.to_s, "The castle"
 
     post adventure_scenes_path(adventure), params: { scene_plan: { title: "The gatehouse", scene_collection_id: castle.id, story_question: "Are they expected?" } }
@@ -289,20 +297,31 @@ class TablesTest < ActionDispatch::IntegrationTest
     gatehouse, storm = @campaign.scene_plans.ordered.to_a
     assert_equal [ castle, nil ], [ gatehouse.scene_collection, storm.scene_collection ]
 
-    get adventure_path(adventure)
-    assert_select "#scene_collection_#{castle.id} .scene-plans__title", "The gatehouse"
+    # Tabs: Overview, Chapters, each chapter's, then the scenes in none. Numbers run on through the whole adventure.
+    get adventure_path(adventure, group: castle.id)
+    assert_equal [ "Overview", "Chapters", "The castle 1", "Other scenes 1" ], css_select(".adventure-tabs__link").map { _1.text.squish }
+    assert_select ".scene-card__title", "Scene 2: The gatehouse"
+    assert_equal %w[ Edit Remove ], css_select("##{dom_id(gatehouse)} .scene-card__foot .button").map { _1.text.strip } - [ "Add a challenge" ]
+    assert_select "##{dom_id(gatehouse)} .scene-row__moves form[action=?] button[aria-label=?][disabled]", adventure_scene_move_path(adventure, gatehouse), "Move The gatehouse earlier"
+    post adventure_scene_move_path(adventure, gatehouse), params: { direction: "down", return_to: "group" }
+    assert_redirected_to adventure_path(adventure, group: castle.id, anchor: dom_id(gatehouse))
 
-    assert_equal %w[ Edit Move Remove ], css_select("##{dom_id(storm)} .scene-plans__actions > .button, ##{dom_id(storm)} .scene-plans__actions > .button_to .button, ##{dom_id(storm)} .scene-plans__actions summary").map { _1.text.strip }
-    assert_select "##{dom_id(storm)} details.scene-plans__move" do
-      assert_select "summary", "Move"
-      assert_select "form[action=?] button", adventure_scene_path(adventure, storm), "The castle"
-      assert_select "input[name='scene_plan[scene_collection_id]'][value=?]", castle.id.to_s
-      assert_select "button", { text: "Unsorted scenes", count: 0 }, "not where it already is"
-    end
+    # Chapters: the order of everything, and moving a scene to another chapter (to its end).
+    get adventure_path(adventure, tab: "groups")
+    assert_select "##{dom_id(storm, :arrange)} form[action=?] button[aria-label=?][disabled]", adventure_scene_move_path(adventure, storm), "Move A storm rolls in earlier"
+    assert_select "##{dom_id(storm, :arrange)} details form[action=?] button", adventure_scene_path(adventure, storm), "The castle"
+    patch adventure_scene_path(adventure, storm), params: { scene_plan: { scene_collection_id: castle.id }, return_to: "groups" }
+    assert_redirected_to adventure_path(adventure, tab: "groups", anchor: dom_id(storm, :arrange))
+    assert_equal [ castle, [ gatehouse, storm ] ], [ storm.reload.scene_collection, castle.scene_plans.ordered.to_a ]
+    post adventure_scene_move_path(adventure, storm), params: { direction: "up" }
+    assert_redirected_to adventure_path(adventure, tab: "groups", anchor: dom_id(storm, :arrange))
+    assert_equal [ storm, gatehouse ], castle.scene_plans.ordered.to_a
+    post adventure_scene_move_path(adventure, storm), params: { direction: "up" }
+    assert_equal [ storm, gatehouse ], castle.scene_plans.ordered.to_a, "the first stays first"
+    post adventure_scene_move_path(adventure, storm), params: { direction: "down" }
+    assert_equal [ gatehouse, storm ], castle.scene_plans.ordered.to_a
 
-    # Moving a scene sends only its session.
-    patch adventure_scene_path(adventure, storm), params: { scene_plan: { scene_collection_id: castle.id } }
-    assert_equal [ castle, "A storm rolls in" ], [ storm.reload.scene_collection, storm.title ]
+    # The edit form can move it too, sending only its group.
     patch adventure_scene_path(adventure, storm), params: { scene_plan: { scene_collection_id: "" } }
     assert_nil storm.reload.scene_collection
 
@@ -314,8 +333,8 @@ class TablesTest < ActionDispatch::IntegrationTest
 
     get new_campaign_scene_path(@campaign)
     assert_select "select[name='play_session[scene_collection_id]']", 0
-    assert_equal [ "The castle", "Unsorted scenes", "A new scene" ], css_select(".fold__title").map { _1.text.strip }
-    assert_select ".scene-picker__group[open] .fold__title", "Unsorted scenes", "sessions start closed"
+    assert_equal [ "The castle", "Scenes", "A new scene" ], css_select(".fold__title").map { _1.text.strip }
+    assert_select ".scene-picker__group[open] .fold__title", "Scenes", "parts start closed"
 
     # Started as written: its title, notes and story question, which opens the story roll.
     post campaign_scenes_path(@campaign), params: { scene_plan_id: gatehouse.id, as_written: "1" }
@@ -327,24 +346,21 @@ class TablesTest < ActionDispatch::IntegrationTest
 
     assert_equal [ [ nil, [ storm ] ] ], session.scene_choices, "a session with none left to play isn't offered"
 
-    # The last scene came from the castle: it comes first, open, in the plan and in the picker.
+    # The last scene came from the castle: it comes first, open, in the picker. The plan keeps the played scene in its place, marked.
     tower = adventure.scene_collections.create!(title: "The tower")
     adventure.scene_plans.create!(title: "The stair", scene_collection: tower)
     adventure.scene_plans.create!(title: "The keep", scene_collection: castle)
-    get adventure_path(adventure)
-    assert_equal [ "scene_collection_#{castle.id}", "scene_collection_#{tower.id}" ], css_select(".scene-prep__grid > details.scene-collection").map { _1["id"] }
-    assert_select "details#scene_collection_#{castle.id}.scene-collection--current[open] .scene-collection__tag", "In progress"
-    assert_select ".scene-collection__tag", 1
-    assert_select "details#scene_collection_#{tower.id}:not([open])"
-    assert_select "#scene_plans_played .scene-plans__item", /The gatehouse/
+    get adventure_path(adventure, group: castle.id)
+    assert_select "##{dom_id(gatehouse)} .scene-card--played .scene-card__played", /Played · .*Scene 1: The gatehouse/
+    assert_select "##{dom_id(gatehouse)} .scene-card__foot", 0, "a played scene only reads"
     scene.end!(by: identities(:gwen))
     get new_campaign_scene_path(@campaign)
-    assert_equal [ "The castle In progress", "The tower", "Unsorted scenes", "A new scene" ], css_select(".fold__title").map { _1.text.squish }
-    assert_equal [ "The castle In progress", "Unsorted scenes" ], css_select(".scene-picker__group[open] .fold__title").map { _1.text.squish }
+    assert_equal [ "The castle In progress", "The tower", "Scenes", "A new scene" ], css_select(".fold__title").map { _1.text.squish }
+    assert_equal [ "The castle In progress", "Scenes" ], css_select(".scene-picker__group[open] .fold__title").map { _1.text.squish }
 
-    delete adventure_session_path(adventure, castle)
+    delete adventure_group_path(adventure, castle)
     assert_nil storm.reload.scene_collection_id
-    assert_equal 4, @campaign.scene_plans.count, "removing a session keeps its scenes"
+    assert_equal 4, @campaign.scene_plans.count, "removing a part keeps its scenes"
   end
 
   test "only the GM plans" do

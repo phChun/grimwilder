@@ -10,10 +10,11 @@ class AdventureOfficialTest < ActiveSupport::TestCase
     assert_includes Adventure::Official.all.map(&:key), "drowned_bell"
     Adventure::Official.all.each do |adventure|
       assert adventure.title.present?, adventure.key
-      assert adventure.sessions.any?, adventure.key
+      assert adventure.scenes.any?, adventure.key
       adventure.scenes.each do |scene|
         assert scene.spotlight.nil? || Grimwild.spotlights.key?(scene.spotlight), "#{adventure.key}: #{scene.title}'s spotlight"
         scene.crucible_keys.each { |key| assert Crucible.find(key), "#{adventure.key}: #{scene.title}'s crucible #{key}" }
+        scene.gm_moves.each { |row| assert Grimwild.gm_move(row["move"]), "#{adventure.key}: #{scene.title}'s GM move #{row["move"]}" }
       end
       adventure.pregens.each do |pregen|
         Array(pregen["talent_keys"]).each { |key| assert Talent.find_by_key(key), "#{adventure.key}: #{pregen["name"]}'s talent #{key}" }
@@ -27,7 +28,7 @@ class AdventureOfficialTest < ActiveSupport::TestCase
       copy = official.copy!(to: @gm)
 
       assert_equal [ official.title, official.credit, official.key, @gm, nil ], [ copy.title, copy.credit, copy.source_key, copy.identity, copy.campaign ]
-      assert_equal official.sessions.map(&:title), copy.scene_collections.ordered.map(&:title)
+      assert_equal official.groups.map(&:title), copy.scene_collections.ordered.map(&:title)
       assert_equal official.scenes.map(&:title), copy.scene_plans.ordered.map(&:title)
       assert_equal official.scenes.map(&:spotlight), copy.scene_plans.ordered.map(&:spotlight)
       assert_equal official.all_challenges.size, copy.challenges.count

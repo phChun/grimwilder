@@ -1,15 +1,8 @@
-# Admin › Library: shared adventures waiting for review (oldest first), open
-# reports on listed ones, and everything listed; a waiting one's page previews
-# it as the library would show it, to approve or decline.
+# Admin › Library: the shared adventures that need a look, a version waiting
+# for review or open reports, oldest first. Each is looked at on its library
+# page, which gives admins Review, Take down and a Reports tab.
 class Admin::PublishedAdventuresController < Admin::BaseController
   def index
-    @waiting = PublishedAdventure.waiting.includes(:identity).order(:submitted_at)
-    @reports = LibraryReport.open.includes(:identity, published_adventure: :identity).order(:created_at)
-    @listed = PublishedAdventure.listed.includes(:identity).newest_first
-  end
-
-  def show
-    @publication = PublishedAdventure.find(params[:id])
-    @blueprint = @publication.pending_blueprint || @publication.blueprint || raise(ActiveRecord::RecordNotFound)
+    @publications = PublishedAdventure.needing_a_look.includes(:identity, :reports).order(Arel.sql("COALESCE(submitted_at, published_adventures.created_at)"))
   end
 end

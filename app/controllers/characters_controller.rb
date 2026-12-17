@@ -54,7 +54,7 @@ class CharactersController < ApplicationController
 
   def destroy
     @character.destroy
-    redirect_to (@character.adventure ? adventure_path(@character.adventure, anchor: "pregens") : characters_path), notice: "#{@character.name} was deleted."
+    redirect_to (@character.adventure ? adventure_path(@character.adventure, tab: "characters", anchor: "pregens") : characters_path), notice: "#{@character.name} was deleted."
   end
 
   private

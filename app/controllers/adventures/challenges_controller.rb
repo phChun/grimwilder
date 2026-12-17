@@ -14,7 +14,7 @@ class Adventures::ChallengesController < ApplicationController
   def create
     @challenge = @adventure.challenges.new(challenge_params)
     if @challenge.save
-      redirect_to adventure_path(@adventure, anchor: helpers.dom_id(@challenge)), notice: "#{@challenge.name} is ready."
+      redirect_to helpers.plan_path(@adventure, @challenge), notice: "#{@challenge.name} is ready."
     else
       render :new, status: :unprocessable_entity
     end
@@ -25,7 +25,7 @@ class Adventures::ChallengesController < ApplicationController
 
   def update
     if @challenge.update(challenge_params)
-      redirect_to adventure_path(@adventure, anchor: helpers.dom_id(@challenge)), notice: "Saved."
+      redirect_to helpers.plan_path(@adventure, @challenge), notice: "Saved."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -33,7 +33,7 @@ class Adventures::ChallengesController < ApplicationController
 
   def destroy
     @challenge.destroy
-    redirect_to adventure_path(@adventure, anchor: (helpers.dom_id(@challenge.scene_plan) if @challenge.scene_plan)), notice: "#{@challenge.name} removed."
+    redirect_to helpers.plan_path(@adventure, @challenge.scene_plan || :overview), notice: "#{@challenge.name} removed."
   end
 
   private

@@ -42,18 +42,20 @@
             <%= link_to "Roll it", new_campaign_story_roll_path(campaign, question: scene.story_question), class: "button button--small", data: { turbo_frame: "modal" } %>
           </p>
         <% end %>
-        <%# The GM's notes while the scene is on (from its plan, or the new-scene form): the plan's spotlight (How this works), its opening to read aloud, the scene's notes, its crucibles, the notes of the session it was planned in, and its challenges to place. details-memory keeps it open or shut. %>
+        <%# The GM's notes while the scene is on (from its plan, or the new-scene form): the plan's spotlight (How this works), its opening to read aloud, the scene's notes, its suggested GM moves, its crucibles, the notes of the session it was planned in, and its challenges to place. details-memory keeps it open or shut. %>
         <% plan = scene&.scene_plan %>
         <% collection = plan&.scene_collection %>
         <% crucibles = plan ? plan.crucibles : [] %>
         <% plan_challenges = plan ? plan.challenges.ordered.includes(:pool).to_a : [] %>
         <% rule = plan&.spotlight_rule %>
-        <% if scene&.notes.present? || collection&.notes.present? || plan&.opening.present? || crucibles.any? || plan_challenges.any? || rule %>
+        <% gm_moves = plan ? plan.gm_moves : [] %>
+        <% if scene&.notes.present? || collection&.notes.present? || plan&.opening.present? || crucibles.any? || plan_challenges.any? || rule || gm_moves.any? %>
           <details class="fold scene-bar__notes" id="scene-notes" data-details-memory-target="section" data-section="scene-notes" open>
             <summary class="fold__summary"><span class="scene-bar__notes-title">Your notes<%= " · #{collection.title}" if collection %></span></summary>
             <% if rule %><%= render "campaigns/tables/spotlight", campaign: campaign, key: plan.spotlight, rule: rule %><% end %>
             <% if plan&.opening.present? %><p class="scene-plans__opening"><span class="scene-bar__notes-title">Read aloud:</span> <%= plan.opening %></p><% end %>
             <% if scene&.notes.present? %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
+            <%= render "shared/gm_moves", moves: gm_moves %>
             <% if crucibles.any? %>
               <p class="scene-plans__crucibles"><span class="scene-bar__notes-title">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip", target: "_blank", rel: "noopener" %> <% end %></p>
             <% end %>

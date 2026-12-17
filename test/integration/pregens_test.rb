@@ -9,14 +9,14 @@ class PregensTest < ActionDispatch::IntegrationTest
   test "the owner adds a pre-gen with the normal form, and it stays with the adventure" do
     sign_in_as @tess
 
-    get adventure_path(@bell)
+    get adventure_path(@bell, tab: "characters")
     assert_select "details#pregens a.add-card[href=?]", new_character_path(adventure_id: @bell.id), /Create new character/
     assert_select "details#pregens .field__hint", /Players pick from these/
     assert_select "details#pregens .sheet-fold__title", /Make Characters/
 
     get new_character_path(adventure_id: @bell.id)
     assert_select "h1", "New character"
-    assert_select ".page-header .eyebrow a[href=?]", adventure_path(@bell, anchor: "pregens")
+    assert_select ".page-header .eyebrow a[href=?]", adventure_path(@bell, tab: "characters", anchor: "pregens")
     assert_select "input[type=hidden][name='character[adventure_id]'][value=?]", @bell.id.to_s
     assert_select "select[name='character[campaign_id]']", 0
     assert_select ".field__hint", /New characters at The Drowned Bell start at level 0/
@@ -32,7 +32,7 @@ class PregensTest < ActionDispatch::IntegrationTest
 
     get character_path(maud)
     assert_select ".identity__line", /made for The Drowned Bell/
-    assert_select ".identity__line a[href=?]", adventure_path(@bell, anchor: "pregens"), "The Drowned Bell"
+    assert_select ".identity__line a[href=?]", adventure_path(@bell, tab: "characters", anchor: "pregens"), "The Drowned Bell"
     assert_select "#character-options form[action=?]", character_archive_path(maud), 0
     assert_select "#character-options a[href=?]", edit_character_path(maud, anchor: "story-ends"), 0
     get edit_character_path(maud)
@@ -46,10 +46,10 @@ class PregensTest < ActionDispatch::IntegrationTest
     patch character_seat_path(maud), params: { campaign_id: Campaign.create_with_gm!(name: "Elsewhere", gm: @tess).id }
     assert_nil maud.reload.campaign
 
-    get adventure_path(@bell)
+    get adventure_path(@bell, tab: "characters")
     assert_select "details#pregens .tool-card__name", "Maud the Bold"
     delete character_path(maud)
-    assert_redirected_to adventure_path(@bell, anchor: "pregens")
+    assert_redirected_to adventure_path(@bell, tab: "characters", anchor: "pregens")
     assert_empty @bell.pregens
   end
 

@@ -55,7 +55,7 @@ Rails.application.routes.draw do
     end
   end
 
-  # Adventures: the plan (sessions of scenes), apart from any table. A
+  # Adventures: the plan (scenes, under optional headings), apart from any table. A
   # campaign's own copy is edited here too (Adventure).
   # The library (public): Grimwilder's own adventures (Adventure::Official), to
   # read, copy to your adventures or run. Before adventures, so "library"
@@ -68,8 +68,12 @@ Rails.application.routes.draw do
 
   resources :adventures, except: %i[ new edit ] do
     scope module: :adventures do
-      resources :sessions, only: %i[ new create edit update destroy ] # SceneCollection
-      resources :scenes, only: %i[ new create edit update destroy ] # ScenePlan
+      resources :groups, only: %i[ new create edit update destroy ] do # SceneCollection: a part, or a heading
+        resource :move, only: :create, module: :groups # ↑ or ↓
+      end
+      resources :scenes, only: %i[ new create edit update destroy ] do # ScenePlan
+        resource :move, only: :create, module: :scenes # ↑ or ↓, across headings
+      end
       resources :challenges, only: %i[ new create edit update destroy ] # pools to place on the table
       resource :outline, only: %i[ edit update ] # the plan as lines of text
       resource :copy, only: :create
@@ -94,11 +98,12 @@ Rails.application.routes.draw do
     root "dashboards#show"
     resources :identities, only: %i[ index create update destroy ], path: "accounts"
     resources :campaigns, only: %i[ index destroy ]
-    # Shared adventures to review, reports on them, and what's listed
-    resources :published_adventures, only: %i[ index show ], path: "library" do
+    # Shared adventures with a version waiting or open reports; each is looked
+    # at on its library page, which gives admins these modals.
+    resources :published_adventures, only: :index, path: "library" do
       scope module: :published_adventures do
-        resource :approval, only: %i[ create destroy ] # approve, or decline with a note
-        resource :listing, only: :destroy # take a listed one down
+        resource :review, only: %i[ new create ] # the modal: approve, or decline with a comment
+        resource :listing, only: %i[ new destroy ] # the modal: take a listed one down
       end
     end
     resources :library_reports, only: :destroy, path: "library-reports" # dismiss

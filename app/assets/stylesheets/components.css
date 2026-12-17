@@ -1310,6 +1310,17 @@ form.button_to, .button_to { margin: 0; }
 .spotlight-card__summary { margin: 0; }
 .spotlight-card__action { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
+/* Suggested GM moves (shared/_gm_moves) in suspense's purple: suspense moves filled, impact moves outlined, each with its note. */
+.gm-moves { display: grid; gap: var(--space-1); }
+.gm-moves__title { color: var(--suspense-text); font-size: 0.87rem; font-weight: 600; }
+.gm-moves__list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.gm-moves__item { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.chip--gm-move { border-color: var(--suspense-line); background: var(--suspense-bg); color: var(--suspense-text); font-weight: 600; cursor: help; }
+.chip--gm-move-impact { border-color: var(--suspense); background: none; }
+.gm-moves__note { color: var(--text-soft); }
+.gm-move-fields__row { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: var(--space-2); }
+@media (max-width: 30rem) { .gm-move-fields__row { grid-template-columns: 1fr; } }
+
 /* The library (adventures/library): an adventure's facts and buttons under its title, then the whole of it. */
 .library-adventure__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; color: var(--muted); }
 .library-adventure__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
@@ -1318,11 +1329,17 @@ form.button_to, .button_to { margin: 0; }
 .library-adventure__overview div { display: grid; grid-template-columns: minmax(7rem, 25%) 1fr; gap: var(--space-3); }
 .library-adventure__overview dt { color: var(--muted); }
 .library-adventure__overview dd { margin: 0; }
-.library-adventure__scenes { display: grid; gap: var(--space-4); margin: 0; padding-left: var(--space-5); }
-.library-adventure__scene { display: grid; gap: var(--space-2); }
-.library-adventure__scene .scene-plans__title { margin: 0; font-size: 1.05rem; }
-.library-adventure__scene .scene-plans__notes, .library-adventure__characters .scene-plans__notes { white-space: pre-line; }
-.library-adventure__characters { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.library-adventure__characters .scene-plans__notes { white-space: pre-line; }
+.library-adventure__characters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.library-character { display: grid; gap: var(--space-2); align-content: start; }
+.library-character > p { margin: 0; }
+.library-character__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.library-character__name { margin: 0; font-family: var(--font-display); font-size: 1.2rem; }
+.library-character__stats { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.library-character__stat { padding: 2px var(--space-2); border: 1px solid var(--line); border-radius: 999px; color: var(--text-soft); font-size: 0.87rem; }
+.library-character__stat strong { font-family: var(--font-dice); color: var(--text); }
+.library-character__sheet div { grid-template-columns: minmax(6rem, 28%) 1fr; }
+.library-character__talents { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .library-section + .library-section { margin-top: var(--space-6); }
 .library-section__title { margin: 0 0 var(--space-3); font-size: 1.2rem; }
 .library-report { margin-top: var(--space-5); }
@@ -1330,14 +1347,18 @@ form.button_to, .button_to { margin: 0; }
 .library-report__form { margin-top: var(--space-3); }
 
 /* Admin › Library: what's waiting, reports, and what's listed. */
+.admin-review__chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+.admin-library { margin-top: var(--space-2); color: var(--text-soft); font-size: 0.93rem; }
+.admin-library__status { margin: 0; }
+.library-adventure__divider { align-self: stretch; width: 1px; margin: var(--space-1) var(--space-1); background: var(--line-strong); }
+.admin-library__status .admin-badge { margin: 0 var(--space-1) 0 0; }
 .admin-review-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .admin-review { display: grid; gap: var(--space-2); }
 .admin-review__head, .admin-review__reason { margin: 0; }
 .admin-review__reason { white-space: pre-line; }
 .admin-review__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .admin-review__actions > form { margin: 0; }
-.admin-review__form { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0; }
-.admin-review__form .field__input { flex: 1 1 14rem; width: auto; }
+.admin-review__form { margin: 0; }
 
 
 /* The GM table's roller: results as tiles, the smash as a band, and the kept
@@ -2460,7 +2481,7 @@ a.party-card__name:hover { color: var(--link); text-decoration: underline; }
    one that fits neither way scrolls. */
 [data-menu-target="panel"] { overflow-y: auto; }
 /* The fixed-width grid panels keep one column no wider than themselves, so a long one-line popover title is cut with an ellipsis instead of widening the column and pushing the buttons and ✕ out of view. */
-.options-menu__panel, .campaign-card__menu, .pool-card__menu, .talent-card__menu, .scene-plans__move-menu, .coming-up__menu, .nav-menu__panel { grid-template-columns: minmax(0, 1fr); }
+.options-menu__panel, .campaign-card__menu, .pool-card__menu, .talent-card__menu, .coming-up__menu, .nav-menu__panel { grid-template-columns: minmax(0, 1fr); }
 [data-menu-target="panel"].menu-panel--up { top: auto; bottom: calc(100% + 4px); }
 
 /* The ✕ in a floating panel or modal (shared/_close_button). A popover's top
@@ -3239,7 +3260,6 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 /* Scene prep (ScenePlan): the list to play, and the picks above a new scene's form. */
 .scene-plans { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .scene-plans__item { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface-2); }
-.scene-plans--played .scene-plans__item { padding: var(--space-2) var(--space-3); opacity: 0.75; }
 .scene-plans__main { display: flex; flex: 1 1 16rem; flex-direction: column; gap: 2px; min-width: 0; }
 .scene-plans__title { font-family: var(--font-display); font-size: 1.1rem; }
 .scene-plans__notes { margin: var(--space-1) 0 0; color: var(--text-soft); white-space: pre-line; }
@@ -3247,6 +3267,76 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .scene-plans__actions .button_to { margin: 0; }
 /* Scene prep: folds (Expand all / Collapse all on top), every gap the same so stacked cards space evenly on a phone; the scene collections two across when there's room, each with its scenes as rows (what it is, then its buttons) and its own buttons at the bottom; then Create new scene collection beside the standalone scenes, on the same grid. A card's Add a scene opens its form in place, on a row of its own below the other buttons. */
 .scene-prep { display: grid; gap: var(--space-3); }
+
+/* The editor's tabs (adventures#show): Overview, Characters, a tab per group of scenes, Add a chapter. They wrap rather than scroll. */
+.adventure-tabs { margin: 0 0 var(--space-4); }
+.adventure-tabs__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-1); border-bottom: 1px solid var(--line); }
+.adventure-tabs__picker { display: none; }
+.adventure-tabs--folded .adventure-tabs__links { display: none; }
+.adventure-tabs--folded .adventure-tabs__picker { display: block; }
+.adventure-tabs__link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); padding: 0 var(--space-3); margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 600; text-decoration: none; }
+.adventure-tabs__link:hover { color: var(--text); }
+.adventure-tabs__link[aria-current="page"] { border-bottom-color: var(--ember); color: var(--text); }
+.adventure-tabs__count { margin-left: 0; font-family: var(--font-dice); }
+.adventure-tabs__link--group[aria-current="page"] { border-bottom-color: var(--suspense); }
+.adventure-tabs__name { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The Chapters tab (adventures/_arrange): each group's order and its scenes', as compact rows. */
+.arrange { display: grid; gap: var(--space-3); }
+.arrange__hint { margin: 0; }
+.arrange__group { display: grid; gap: var(--space-2); }
+.arrange__group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.arrange__group-title { margin: 0; font-family: var(--font-display); font-size: 1.2rem; }
+.arrange__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.arrange__controls .button_to { margin: 0; }
+.arrange__move { min-width: var(--tap); padding: 0; }
+.arrange__move:disabled { opacity: 0.3; cursor: default; }
+.arrange__move-to { width: auto; padding: 0 var(--space-3); }
+.arrange__scenes { display: grid; margin: 0; padding: 0; list-style: none; }
+.arrange__scene { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); padding: var(--space-1) 0; border-top: 1px solid var(--line-soft); }
+.arrange__scene-title { flex: 1 1 12rem; }
+.arrange__scene--played .arrange__scene-title { color: var(--muted); }
+.arrange__add { display: flex; flex-direction: column; gap: var(--space-1); border-style: dashed; text-decoration: none; }
+
+/* A group's tab: its title and ⋯, notes, then its scenes as cards. */
+.scene-group { display: grid; gap: var(--space-3); }
+.scene-group__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.scene-group__heading .eyebrow { margin: 0; color: var(--suspense-text); }
+.scene-group__title { margin: 0; font-family: var(--font-display); font-size: 1.5rem; }
+.scene-group__notes { margin: 0; }
+
+/* Scene cards (adventures/scenes/_scene, adventures/library/_scene), always open. */
+.scene-cards { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.library-outline .scene-cards { gap: var(--space-3); }
+.scene-row { display: flex; align-items: flex-start; gap: var(--space-1); }
+.scene-row > .scene-card { flex: 1; min-width: 0; }
+.scene-row__moves { display: flex; flex: none; flex-direction: column; gap: var(--space-1); }
+.scene-row__moves .button_to { margin: 0; }
+.scene-row__move { min-width: var(--tap); padding: 0; }
+.scene-row__move:disabled { opacity: 0.3; cursor: default; }
+.scene-card { display: grid; gap: var(--space-2); align-content: start; }
+.scene-card > p { margin: 0; }
+.scene-card__head { display: flex; align-items: center; gap: var(--space-2); }
+.scene-card__number { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--suspense-line); border-radius: 50%; background: var(--suspense-bg); color: var(--suspense-text); font: 600 0.9rem/1 var(--font-ui); }
+.scene-card__title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: 1.15rem; }
+.scene-card__chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.scene-card__label { font-family: var(--font-ui); font-style: normal; font-size: 0.87rem; font-weight: 600; color: var(--muted); }
+.scene-card__foot { padding-top: var(--space-2); border-top: 1px solid var(--line-soft); }
+.scene-card--played { opacity: 0.7; }
+.scene-card__played { border-color: var(--line); color: var(--muted); }
+.scene-cards__add { display: grid; }
+.scene-cards__add turbo-frame { display: grid; }
+.scene-cards__new { display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); border-style: dashed; text-decoration: none; }
+.scene-cards__add { margin-right: calc(var(--tap) + var(--space-1)); }
+
+/* The library's outline: each chapter's title and notes above its scene cards. */
+.library-outline { display: grid; gap: var(--space-3); }
+.outline__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.outline__title { margin: 0; }
+.outline__group { display: grid; gap: var(--space-1); margin-top: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--suspense-line); }
+.outline__group-title { margin: 0; font-family: var(--font-display); font-size: 1.3rem; }
+.outline__group-number { color: var(--suspense-text); }
+.outline__group-notes { margin: 0; }
 .scene-prep .section-title { margin: var(--space-3) 0 var(--space-3); }
 .scene-prep__tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .scene-prep__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--space-3); align-items: start; }
@@ -3258,15 +3348,9 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .scene-prep__form { padding-top: var(--space-3); border-top: 1px solid var(--line-soft); }
 .scene-prep__form-title { margin: 0; font-size: 1.05rem; }
 /* The collection the last scene came from: first, open, ember-edged and tagged In progress. */
-.scene-collection--current { border-color: var(--ember); }
 .scene-collection__tag { display: inline-block; margin-left: var(--space-1); padding: 1px 8px; border: 1px solid var(--ember); border-radius: 999px; color: var(--ember); font: 600 11px/1.5 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; vertical-align: middle; }
 .scene-collection__actions { padding-top: var(--space-3); border-top: 1px solid var(--line-soft); }
 .scene-plan-form__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.scene-plans__move { position: relative; }
-.scene-plans__move-toggle { list-style: none; }
-.scene-plans__move-toggle::-webkit-details-marker { display: none; }
-.scene-plans__move-menu { position: absolute; z-index: 15; right: 0; top: calc(100% + 4px); display: grid; gap: var(--space-1); width: min(16rem, calc(100vw - 2rem)); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); box-shadow: var(--shadow); }
-.scene-plans__move-menu .button_to, .scene-plans__move-menu .button_to .button { width: 100%; justify-content: flex-start; }
 /* Starting a scene (campaigns/scenes/new): the prepared scenes in folds, by collection, then a new one. */
 .scene-picker { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
 .scene-picker__group { display: grid; gap: var(--space-2); }

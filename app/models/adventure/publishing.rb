@@ -27,13 +27,13 @@ module Adventure::Publishing
     end
   end
 
-  # The adventure as data: overview, sessions, scenes, challenges, and its
+  # The adventure as data: overview, headings, scenes, challenges, and its
   # characters with their items and arcana.
   def snapshot
     plans = scene_plans.ordered.includes(:challenges).group_by(&:scene_collection_id)
     attributes.slice(*Adventure::Copying::COPIED).merge(
-      "sessions" => scene_collections.ordered.map { |collection| { "title" => collection.title, "notes" => collection.notes, "scenes" => plans.fetch(collection.id, []).map { snapshot_scene(_1) } } },
       "scenes" => plans.fetch(nil, []).map { snapshot_scene(_1) },
+      "groups" => scene_collections.ordered.map { |collection| { "title" => collection.title, "notes" => collection.notes, "scenes" => plans.fetch(collection.id, []).map { snapshot_scene(_1) } } },
       "challenges" => challenges.adventure_wide.ordered.map { snapshot_challenge(_1) },
       "pregens" => pregens.ordered.includes(:items, :arcana).map { snapshot_character(_1) }
     ).deep_transform_values { _1.is_a?(Time) ? _1.iso8601 : _1 }

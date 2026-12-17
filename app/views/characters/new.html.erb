@@ -2,7 +2,7 @@
 <% content_for :title, adventure ? "New character · #{adventure.title}" : "New character" %>
 
 <header class="page-header">
-  <p class="eyebrow"><%= adventure ? link_to(adventure.title, adventure_path(adventure, anchor: "pregens")) : link_to("Characters", characters_path) %></p>
+  <p class="eyebrow"><%= adventure ? link_to(adventure.title, adventure_path(adventure, tab: "characters", anchor: "pregens")) : link_to("Characters", characters_path) %></p>
   <h1>New character</h1>
   <p class="page-header__lede"><% if adventure %>A character ready for players to pick when you run <%= adventure.title %>. <% end %>Follow the book's steps (pg. 47) or start wherever your imagination takes you. Everything but the name, path and stats can wait.</p>
 </header>

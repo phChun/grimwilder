@@ -1,9 +1,0 @@
-<% content_for :title, "New session · #{@adventure.title}" %>
-
-<%# Takes the "Create new session" card's place in the editor (its new_scene_collection frame); on its own (or after a failed save), a page. The form targets _top; Cancel loads the card back. %>
-<turbo-frame id="new_scene_collection">
-  <section class="card stack add-card scene-prep__new" aria-labelledby="new_scene_collection_title">
-    <h2 id="new_scene_collection_title" class="card__title">New session</h2>
-    <%= render "adventures/sessions/form", session: @session, adventure: @adventure, cancel_url: adventure_path(@adventure) %>
-  </section>
-</turbo-frame>

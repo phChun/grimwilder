@@ -1,31 +1,52 @@
 <% content_for :title, "#{@adventure.title} · Adventure library" %>
 <% content_for :description, @adventure.summary.to_s.truncate(160, separator: " ") %>
 
-<%# A library adventure (Adventure::Library), all of it, GM notes included: it's an open book. Signed in, run it or copy it, and report a shared one; signed out, sign in first. %>
+<%# A library adventure (Adventure::Library), all of it in tabs, GM notes included: it's an open book. Signed in, run it or copy it, and report a shared one; signed out, sign in first. Admins get the review tools (adventures/library/_admin) and a Reports tab. %>
 <header class="page-header">
   <p class="eyebrow"><%= link_to "Library", library_adventures_path %></p>
   <h1><%= @adventure.title %></h1>
   <p class="page-header__lede"><%= @adventure.summary %></p>
   <p class="library-adventure__facts">
     <span><%= @adventure.credit %></span>
+    <% if @adventure.version %><span>version <%= @adventure.version %></span><% end %>
     <% if @adventure.licence %><span><%= link_to @adventure.licence, PublishedAdventure::LICENCE_URL, rel: "license noopener", target: "_blank" %>: copy and change it, crediting <%= @adventure.author %></span><% end %>
     <span><%= library_usage(@usage) %></span>
     <% if @adventure.players_label %><span><%= @adventure.players_label %></span><% end %>
-    <span><%= pluralize(@adventure.sessions.size, "session") %></span>
+    <span><%= @adventure.linear? ? "Linear" : "Open" %>: <%= @adventure.scenes_label %></span>
     <% unless @adventure.starting_level.nil? %><span>starts at level <%= @adventure.starting_level %></span><% end %>
     <% if @adventure.pregens_only %><span>players pick from <%= pluralize(@adventure.pregens.size, "ready-made character") %></span><% end %>
   </p>
+  <% listed = !@reviewing && (@publication.nil? || @publication.listed?) %>
   <div class="library-adventure__actions">
-    <% if authenticated? %>
+    <% if !listed %>
+      <%# An admin reading a version that isn't listed: nothing to run or copy yet. %>
+    <% elsif authenticated? %>
       <%= button_to "Run it", library_adventure_run_path(@adventure), class: "button button--primary", form: { data: { turbo_confirm: "Start a new campaign running #{@adventure.title}? You'll GM it." } } %>
       <%= button_to "Copy to my adventures", library_adventure_copy_path(@adventure), class: "button" %>
     <% else %>
       <%= link_to "Sign in to run it", new_session_path, class: "button button--primary" %>
     <% end %>
+    <%# Admins (a shared one): Review what's waiting, Take down what's listed, both modals, set off from the rest by a divider. %>
+    <% if listed && (@publication&.waiting? || @publication&.listed?) %><span class="library-adventure__divider" aria-hidden="true"></span><% end %>
+    <% if @publication&.waiting? %>
+      <%= link_to "Review", new_admin_published_adventure_review_path(@publication), class: class_names("button", "button--primary": !listed), data: { turbo_frame: "modal" } %>
+    <% end %>
+    <% if @publication&.listed? %>
+      <%= link_to "Take down", new_admin_published_adventure_listing_path(@publication), class: "button button--delete", data: { turbo_frame: "modal" } %>
+    <% end %>
   </div>
+  <% if @publication %><%= render "adventures/library/admin", publication: @publication, reviewing: @reviewing, reports: @reports %><% end %>
 </header>
 
-<%= render "adventures/library/blueprint", adventure: @adventure %>
+<%# The tabs (LibraryHelper#blueprint_tabs), as in the editor: Overview, Characters, then each chapter, then the scenes in none; for admins, Reports. version=listed carries through them. %>
+<% version = params[:version].presence_in(%w[ listed ]) %>
+<% tabs = blueprint_tabs(@adventure, @part) { |query| library_adventure_path(@adventure, query.merge(version: version).compact) } %>
+<% tabs << [ "Reports", library_adventure_path(@adventure, { tab: "reports", version: version }.compact), @reports.size, @part == :reports ] if @publication %>
+<%= render "adventures/tabs", tabs: tabs, label: @adventure.title %>
+
+<% if @part == :reports %><%= render "adventures/library/reports", reports: @reports %><% end %>
+
+<%= render "adventures/library/blueprint", adventure: @adventure, part: @part %>
 
 <%# Shared adventures only: anyone signed in but the author can flag one for an admin (LibraryReport). %>
 <% if @adventure.shared? && authenticated? && @adventure.published.identity_id != Current.identity.id %>

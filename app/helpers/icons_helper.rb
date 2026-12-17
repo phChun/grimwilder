@@ -9,6 +9,8 @@ module IconsHelper
     send: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
     more: '<circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="12" r="1" fill="currentColor"/>',
     close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
+    arrow_up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+    arrow_down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
     alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><path d="M12 17.25v.01"/>',
     menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',

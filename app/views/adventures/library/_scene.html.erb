@@ -1,11 +1,17 @@
-<%# locals: (scene:) %>
-<%# One scene of a library adventure (Adventure::Blueprint::Scene): its spotlight, opening, story roll, notes, crucibles and challenges. %>
-<li class="library-adventure__scene">
-  <h3 class="scene-plans__title"><%= scene.title %><% if (rule = scene.spotlight_rule) %> <span class="chip chip--small chip--spotlight" title="pg. <%= rule["pages"] %>">Spotlight: <%= rule["name"] %></span><% end %></h3>
-  <% if scene.opening %><p class="scene-plans__opening"><%= scene.opening %></p><% end %>
+<%# locals: (scene:, number: nil) %>
+<%# One scene of a library adventure (Adventure::Blueprint::Scene), as a card like the editor's: its number (a linear adventure's), title, spotlight, opening, story roll, notes, suggested GM moves, crucibles and challenges. %>
+<% rule = scene.spotlight_rule %>
+<li class="card scene-card library-adventure__scene">
+  <div class="scene-card__head">
+    <% if number %><span class="scene-card__number" aria-hidden="true"><%= number %></span><% end %>
+    <h4 class="scene-card__title"><% if number %><span class="visually-hidden">Scene <%= number %>: </span><% end %><%= scene.title %></h4>
+  </div>
+  <% if rule %><p class="scene-card__chips"><span class="chip chip--small chip--spotlight" title="pg. <%= rule["pages"] %>">Spotlight: <%= rule["name"] %></span></p><% end %>
+  <% if scene.opening %><p class="scene-plans__opening"><span class="scene-card__label">Read aloud:</span> <%= scene.opening %></p><% end %>
   <% if scene.story_question %><p class="field__hint">Story roll: <%= scene.story_question %></p><% end %>
   <% if scene.notes %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
-  <% if (crucibles = scene.crucible_keys.filter_map { |key| Crucible.all.find { _1.key == key } }).any? %>
+  <%= render "shared/gm_moves", moves: scene.gm_moves %>
+  <% if (crucibles = scene.crucible_keys.filter_map { |key| Crucible.find(key) }).any? %>
     <p class="scene-plans__crucibles"><span class="field__hint">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip" %> <% end %></p>
   <% end %>
   <%= render partial: "adventures/library/challenge", collection: scene.challenges, as: :challenge %>

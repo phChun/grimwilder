@@ -1,7 +1,8 @@
 <% content_for :title, @adventure.campaign ? "Plan · #{@adventure.campaign.name}" : @adventure.title %>
 <% campaign = @adventure.campaign %>
+<% word = @adventure.group_word %>
 
-<%# The editor (Adventure), every card a fold (Expand all / Collapse all; remembered per adventure by details-memory): the overview, then each session (SceneCollection) with its scenes still to play (each with its challenges), two across when there's room, then Create new session and the unsorted scenes on one row, then the challenges for the whole adventure, then the pre-gens and Share in the library (a campaign's copy has neither: its characters are at its table). For a campaign's own copy: "Planning for" the campaign, the session the last scene came from first and open (In progress), and a few played scenes at the foot; no Run it, and the pitch and rules stay in the campaign's settings. Each card's Add a scene opens its form in that card (scenes/_add). %>
+<%# The editor (Adventure), in tabs (AdventuresController#show): Overview (the default: what it's about, and Share in the library), Characters (the pre-gens; a campaign's copy has none, its characters are at its table), Chapters (adventures/_arrange): the order of the chapters and their scenes, and the campaign's pools, then one tab per group of scenes (SceneCollection: a chapter, numbered in a linear adventure, a heading like a place in an open one), then the scenes in no group (when there are any, or no groups). A group's tab shows its notes and its scenes as a list (adventures/scenes/_scene), each with ↑/↓, numbered through the whole adventure when it's linear. %>
 <header class="page-header">
   <p class="eyebrow"><% if campaign %>Planning for <%= link_to campaign.name, campaign_table_path(campaign) %><% else %><%= link_to "Adventures", adventures_path %><% end %></p>
   <h1><%= @adventure.title %></h1>
@@ -17,99 +18,48 @@
   </div>
 </header>
 
-<div class="scene-prep" data-controller="details-memory" data-details-memory-campaign-value="adventure-<%= @adventure.id %>" data-action="toggle->details-memory#toggled:capture turbo:morph@document->details-memory#restore">
-  <div class="scene-prep__tools">
-    <button type="button" class="button button--small button--ghost" data-action="details-memory#foldAll" data-details-memory-open-param="true">Expand all</button>
-    <button type="button" class="button button--small button--ghost" data-action="details-memory#foldAll" data-details-memory-open-param="false">Collapse all</button>
-  </div>
+<%# The tabs (adventures/_tabs): [name, url, count, current?, kind]. %>
+<% tabs = [ [ "Overview", adventure_path(@adventure), nil, @tab == "overview" ] ] %>
+<% tabs << [ "Characters", plan_path(@adventure, :characters), @pregens.size, @tab == "characters" ] unless campaign %>
+<% tabs << [ "Chapters", plan_path(@adventure, :groups), nil, @tab == "groups", :arrange ] %>
+<% @groups.each { |group| tabs << [ group.title, plan_path(@adventure, group), @sections.find { _1.first == group }.last.size, @tab == "scenes" && @group == group, :group ] } %>
+<% tabs << [ (@groups.empty? ? "Scenes" : "Other scenes"), plan_path(@adventure, :none), @loose.size, @tab == "scenes" && @group.nil?, :group ] if @loose.any? || @groups.empty? %>
+<%= render "adventures/tabs", tabs: tabs, label: "Plan" %>
 
-  <%= render "adventures/overview", adventure: @adventure %>
-
-  <section aria-labelledby="adventure_sessions_title">
-    <h2 id="adventure_sessions_title" class="section-title">Sessions</h2>
-    <% if @sessions.any? %>
-      <div class="scene-prep__grid">
-        <% @sessions.each do |session| %>
-          <% scenes = session.scene_plans.select { _1.scene_id.nil? }.sort_by { [ _1.position, _1.created_at ] } %>
-          <% current = campaign && session == @last_session %>
-          <%# A standalone adventure's sessions start open, to read the plan through; at a table, only the one in progress. %>
-          <%= tag.details id: dom_id(session), class: class_names("card sheet-fold scene-collection", "scene-collection--current": current), open: current || !campaign do %>
-            <summary class="gm-fold__summary"><h3 class="card__title sheet-fold__title"><%= session.title %><% if current %> <span class="scene-collection__tag">In progress</span><% end %> <small class="field__hint"><%= pluralize(scenes.size, "scene") %><%= " to play" if campaign %></small></h3><%= icon(:chevron, size: 18) %></summary>
-            <div class="stack">
-              <% if session.notes %><p class="scene-plans__notes"><%= session.notes %></p><% end %>
-              <% if scenes.any? %>
-                <ol class="scene-plans">
-                  <%= render partial: "adventures/scenes/scene", collection: scenes, as: :scene, locals: { adventure: @adventure, sessions: @sessions, challenges_by_scene: @challenges } %>
-                </ol>
-              <% else %>
-                <p class="field__hint"><%= campaign ? "No scenes left to play here." : "No scenes yet." %></p>
-              <% end %>
-              <div class="scene-plans__actions scene-collection__actions">
-                <%= render "adventures/scenes/add", adventure: @adventure, session: session %>
-                <a href="<%= edit_adventure_session_path(@adventure, session) %>" class="button button--small" aria-label="Edit <%= session.title %>">Edit</a>
-                <%= button_to "Remove", adventure_session_path(@adventure, session), method: :delete, class: "button button--small button--danger", "aria-label": "Remove #{session.title}", form: { data: { turbo_confirm: "Remove #{session.title}? Its scenes stay in the plan, as unsorted scenes." } } %>
-              </div>
-            </div>
-          <% end %>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="field__hint">No sessions yet. Add one below, or paste a whole plan into the <%= link_to "quick outline", edit_adventure_outline_path(@adventure) %>.</p>
-    <% end %>
-  </section>
-
-  <div class="scene-prep__grid scene-prep__more">
-    <turbo-frame id="new_scene_collection">
-      <%= link_to new_adventure_session_path(@adventure), class: "card add-card add-card--link scene-prep__new" do %>
-        <h2 class="card__title">Create new session</h2>
-        <p class="field__hint">An evening's play: a title, a few notes, then its scenes.</p>
-      <% end %>
-    </turbo-frame>
-    <details id="scene_plans_loose" class="card sheet-fold" open data-details-memory-target="section" data-section="adventure-unsorted">
-      <summary class="gm-fold__summary"><h2 class="card__title sheet-fold__title">Unsorted scenes <small class="field__hint"><%= pluralize(@unsorted.size, "scene") %></small></h2><%= icon(:chevron, size: 18) %></summary>
-      <div class="stack">
-        <p class="field__hint">Scenes in no session, for wherever the story goes.</p>
-        <% if @unsorted.any? %>
-          <ol class="scene-plans">
-            <%= render partial: "adventures/scenes/scene", collection: @unsorted, as: :scene, locals: { adventure: @adventure, sessions: @sessions, challenges_by_scene: @challenges } %>
-          </ol>
-        <% end %>
-        <div class="scene-plans__actions scene-collection__actions">
-          <%= render "adventures/scenes/add", adventure: @adventure, session: nil %>
-        </div>
-      </div>
-    </details>
-  </div>
-
-  <%# Challenges for the whole adventure (Challenge.adventure_wide): campaign ones go on the table, hidden, when it's run; at a table, the rest wait in the GM table's Ready to place. %>
-  <details id="challenges" class="card sheet-fold" open data-details-memory-target="section" data-section="adventure-challenges">
-    <summary class="gm-fold__summary"><h2 class="card__title sheet-fold__title">Challenges for the whole adventure <small class="field__hint"><%= pluralize(@challenges.fetch(nil, []).size, "challenge") %></small></h2><%= icon(:chevron, size: 18) %></summary>
-    <div class="stack">
-      <p class="field__hint">Long clocks and threats that outlast any scene, like a campaign pool rolled in downtime.<%= " Running the adventure puts campaign ones on the table, hidden." unless campaign %></p>
-      <% if @challenges[nil] %>
-        <ul class="challenge-list">
-          <%= render partial: "adventures/challenges/challenge", collection: @challenges[nil], as: :challenge, locals: { adventure: @adventure } %>
-        </ul>
-      <% end %>
-      <div class="scene-plans__actions scene-collection__actions">
-        <%= link_to "Add a challenge", new_adventure_challenge_path(@adventure), class: "button button--small" %>
-      </div>
-    </div>
-  </details>
-
-  <% unless campaign %>
+<div class="scene-prep">
+  <% case @tab %>
+  <% when "overview" %>
+    <%= render "adventures/overview", adventure: @adventure %>
+    <% unless campaign %><%= render "adventures/sharing", adventure: @adventure %><% end %>
+  <% when "characters" %>
     <%= render "adventures/pregens", adventure: @adventure, pregens: @pregens %>
-    <%= render "adventures/sharing", adventure: @adventure %>
-  <% end %>
-
-  <% if @played.present? %>
-    <details id="scene_plans_played" class="card sheet-fold" data-details-memory-target="section" data-section="adventure-played">
-      <summary class="gm-fold__summary"><h2 class="card__title sheet-fold__title">Played</h2><%= icon(:chevron, size: 18) %></summary>
-      <ul class="scene-plans scene-plans--played">
-        <% @played.each do |scene| %>
-          <li class="scene-plans__item"><span><%= scene.title %></span> <span class="field__hint"><%= scene.scene.heading %></span></li>
+  <% when "groups" %>
+    <%= render "adventures/arrange", adventure: @adventure, sections: @sections, groups: @groups, challenges: @challenges.fetch(nil, []) %>
+  <% else %>
+    <% group = @group %>
+    <% scenes = @sections.find { _1.first == group }.last %>
+    <section class="scene-group" aria-labelledby="scene_group_title">
+      <div class="scene-group__head">
+        <div class="scene-group__heading">
+          <% if group && @adventure.linear? %><p class="eyebrow">Chapter <%= @groups.index(group) + 1 %></p><% end %>
+          <h2 id="scene_group_title" class="scene-group__title"><%= group ? group.title : (@groups.empty? ? "Scenes" : "Other scenes") %></h2>
+        </div>
+        <% if group %>
+          <a href="<%= edit_adventure_group_path(@adventure, group) %>" class="button button--small" aria-label="Edit <%= group.title %>">Edit</a>
         <% end %>
-      </ul>
-    </details>
+      </div>
+      <% if group&.notes %>
+        <p class="scene-plans__notes scene-group__notes"><%= group.notes %></p>
+      <% elsif group.nil? %>
+        <p class="field__hint"><%= @groups.empty? ? (@adventure.linear? ? "In a loose order: the table suggests the next one, and any can be played instead." : "Scenes that could happen, in any order.") : "Scenes in no #{word}." %></p>
+      <% end %>
+
+      <ol class="scene-cards">
+        <% scenes.each do |scene| %>
+          <%= render "adventures/scenes/scene", scene: scene, adventure: @adventure, number: @numbers[scene], first: scene == scenes.first, last: scene == scenes.last, challenges: @challenges.fetch(scene.id, []) %>
+        <% end %>
+        <li class="scene-cards__add"><%= render "adventures/scenes/add", adventure: @adventure, group: group %></li>
+      </ol>
+    </section>
   <% end %>
 </div>

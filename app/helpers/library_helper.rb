@@ -18,4 +18,17 @@ module LibraryHelper
     listed = key.present? && (Adventure::Official.find_by(key) || PublishedAdventure.find_listed_by_key(key))
     listed ? safe_join([ "From the library: ", link_to(credit, library_adventure_path(key)) ]) : credit
   end
+
+  # A library adventure's tabs (adventures/_tabs), for its page and admin's
+  # preview: Overview, Characters, each chapter, then the scenes in none. The
+  # block makes a tab's URL from its query ({}, { tab: }, { chapter: }).
+  def blueprint_tabs(blueprint, part)
+    tabs = [ [ "Overview", yield({}), nil, part == :overview ] ]
+    tabs << [ "Characters", yield(tab: "characters"), blueprint.pregens.size, part == :characters ] if blueprint.pregens.any?
+    blueprint.groups.each_with_index { |group, index| tabs << [ group.title, yield(chapter: index + 1), group.scenes.size, part == [ :chapter, index ], :group ] }
+    if blueprint.unsorted_scenes.any? || blueprint.groups.empty?
+      tabs << [ (blueprint.groups.empty? ? "Scenes" : "Other scenes"), yield(chapter: "none"), blueprint.unsorted_scenes.size, part == [ :chapter, nil ], :group ]
+    end
+    tabs
+  end
 end

@@ -1,7 +1,8 @@
-# Dismiss a report: the adventure stays listed.
+# Dismiss a report, from the library page's Reports tab: the adventure stays listed.
 class Admin::LibraryReportsController < Admin::BaseController
   def destroy
-    LibraryReport.find(params[:id]).dismiss!
-    redirect_to admin_published_adventures_path, notice: "Report dismissed."
+    report = LibraryReport.find(params[:id])
+    report.dismiss!
+    redirect_to library_adventure_path(report.published_adventure.key, tab: "reports"), notice: "Report dismissed."
   end
 end

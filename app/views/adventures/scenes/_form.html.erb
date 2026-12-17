@@ -1,7 +1,7 @@
 <%# locals: (scene:, adventure:, framed: nil, cancel_url: nil, frame: nil) %>
-<%# A scene in the plan: a title, then all optional: what to read aloud as it opens (scenes open mid-action), notes for the GM, the question for a story roll as it opens (starting the scene opens the story roll with it), a spotlight (the rule it shows off), up to 3 crucibles, and its session (blank: unsorted). framed: its own panel (the edit page). With cancel_url, Cancel sits beside the button and loads the frame back. %>
+<%# A scene in the plan: a title, then all optional: what to read aloud as it opens (scenes open mid-action), notes for the GM, the question for a story roll as it opens (starting the scene opens the story roll with it), a spotlight (the rule it shows off), up to 3 crucibles, and its heading (blank: none, at the top of the outline). framed: its own panel (the edit page). With cancel_url, Cancel sits beside the button and loads the frame back. %>
 <% id = "scene_plan_#{scene.id || "new"}" %>
-<% sessions = adventure.scene_collections.ordered.to_a %>
+<% groups = adventure.scene_collections.ordered.to_a %>
 <%= form_with model: scene, url: scene.new_record? ? adventure_scenes_path(adventure) : adventure_scene_path(adventure, scene), class: class_names("stack scene-plan-form", "panel": framed), data: { turbo_frame: "_top" } do |form| %>
   <% if scene.errors.any? %><p class="form-error"><%= scene.errors.full_messages.to_sentence %></p><% end %>
   <div class="field">
@@ -27,6 +27,30 @@
     <%= form.select :spotlight, spotlight_options, { include_blank: "None" }, id: "#{id}_spotlight", class: "field__input", "aria-describedby": "#{id}_spotlight_hint" %>
     <p id="<%= id %>_spotlight_hint" class="field__hint">A rule this scene shows off. While it's on, the GM table explains it, with the book's pages.</p>
   </div>
+  <%# Suggested GM moves (ScenePlan#gm_moves): up to 3 rows, a move and a note on how it plays here. A row with no move is dropped. %>
+  <% moves = Grimwild.gm_moves.group_by { |_, move| move["kind"] } %>
+  <fieldset class="fieldset gm-move-fields">
+    <legend class="field__label">GM moves <small>(optional, up to <%= ScenePlan::GM_MOVE_LIMIT %>)</small></legend>
+    <p class="field__hint">Moves to reach for here: a suspense move to set it up, or the impact to make when it's prompted.</p>
+    <% ScenePlan::GM_MOVE_LIMIT.times do |index| %>
+      <% row = scene.gm_moves[index] || {} %>
+      <div class="gm-move-fields__row">
+        <label class="visually-hidden" for="<%= id %>_gm_move_<%= index %>">GM move <%= index + 1 %></label>
+        <select id="<%= id %>_gm_move_<%= index %>" name="scene_plan[gm_moves][<%= index %>][move]" class="field__input gm-move-fields__move">
+          <option value="">None</option>
+          <% { "suspense" => "Suspense moves", "impact" => "Impact moves" }.each do |kind, group_name| %>
+            <optgroup label="<%= group_name %>">
+              <% moves.fetch(kind, []).each do |key, move| %>
+                <option value="<%= key %>"<% if row["move"] == key %> selected<% end %>><%= move["name"] %></option>
+              <% end %>
+            </optgroup>
+          <% end %>
+        </select>
+        <label class="visually-hidden" for="<%= id %>_gm_move_note_<%= index %>">How move <%= index + 1 %> plays here</label>
+        <input type="text" id="<%= id %>_gm_move_note_<%= index %>" name="scene_plan[gm_moves][<%= index %>][note]" value="<%= row["note"] %>" maxlength="<%= ScenePlan::GM_MOVE_NOTE_LIMIT %>" autocomplete="off" placeholder="The bell tolls once, far off." class="field__input gm-move-fields__note">
+      </div>
+    <% end %>
+  </fieldset>
   <fieldset class="fieldset">
     <legend class="field__label">Crucibles <small>(up to <%= ScenePlan::CRUCIBLE_LIMIT %>)</small></legend>
     <input type="hidden" name="scene_plan[crucible_keys][]" value="">
@@ -46,10 +70,10 @@
       <% end %>
     </div>
   </fieldset>
-  <% if sessions.any? %>
+  <% if groups.any? %>
     <div class="field">
-      <%= form.label :scene_collection_id, "Session", class: "field__label", for: "#{id}_session" %>
-      <%= form.select :scene_collection_id, sessions.map { [ _1.title, _1.id ] }, { include_blank: "Unsorted (no session)" }, id: "#{id}_session", class: "field__input" %>
+      <%= form.label :scene_collection_id, adventure.group_word.capitalize, class: "field__label", for: "#{id}_group" %>
+      <%= form.select :scene_collection_id, groups.map { [ _1.title, _1.id ] }, { include_blank: "None (at the top)" }, id: "#{id}_group", class: "field__input" %>
     </div>
   <% end %>
   <div class="scene-plan-form__actions">

@@ -216,3 +216,48 @@ spotlights:
       When you need an idea fast, roll 2d6 on a crucible: each roll gives two results to read either way round.
       Take the one that sparks something, put the two words together and make it fit the moment.
       The GM crucible goes well with a story roll.
+
+# The GM's eight moves (pg. 97–102), for suggesting them in a planned scene
+# (ScenePlan#gm_moves). Suspense moves earn or set up suspense, usually before
+# trouble; impact moves are the trouble, when prompted. Our own words.
+gm_moves:
+  build_up:
+    name: Build Up
+    kind: suspense
+    page: 99
+    summary: Before a big moment, play a short vignette; each player adds a detail and takes spark, and the GM takes suspense.
+  clue_in:
+    name: Clue In
+    kind: suspense
+    page: 99
+    summary: Cut away to show the players what's coming that their characters can't see, and take suspense.
+  foreshadow:
+    name: Foreshadow
+    kind: suspense
+    page: 100
+    summary: Show a danger before it lands, giving them a chance to act; if they ignore it, it's an impact move.
+  resolve:
+    name: Resolve
+    kind: suspense
+    page: 100
+    summary: When they're stuck, let the story solve the problem for them, and take suspense for it.
+  complicate_things:
+    name: Complicate Things
+    kind: impact
+    page: 101
+    summary: Add a new threat or make one worse, often with thorns or a pool.
+  counter:
+    name: Counter
+    kind: impact
+    page: 101
+    summary: Stop an action or take away something they could do; rare, for big threats only.
+  hit_hard:
+    name: Hit Hard
+    kind: impact
+    page: 102
+    summary: Deal the damage, with marks, harm, vex or a condition.
+  lock_down:
+    name: Lock Down
+    kind: impact
+    page: 102
+    summary: Force a hard choice, or take an option away for good.

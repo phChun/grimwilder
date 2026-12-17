@@ -1,0 +1,24 @@
+<% content_for :title, "Review #{@publication.title} · Library · Admin" %>
+
+<%# The review, a modal from the preview (shared/_frame_modal; on its own, a page): approve or decline, and a comment the author sees on their adventure. Declining needs one. The form submits within the modal, so a refusal shows there; saved, the admin's Library page takes over (frame_modal_controller.js#missing). %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= link_to "Library", admin_published_adventures_path, data: { turbo_frame: "_top" } %> · Admin</p>
+    <h1>Review <%= @publication.title %></h1>
+    <p class="page-header__lede">Version <%= @publication.pending_version %>, by <%= @publication.identity.display_name %>, shared under <%= @publication.licence %>.<%= " Approving replaces version #{@publication.listed_version}, the listed one." if @publication.listed? %></p>
+  </header>
+
+  <% if @publication.waiting? %>
+    <%= form_with url: admin_published_adventure_review_path(@publication), class: "stack admin-review__form", data: { modal_stay: true } do |form| %>
+      <% if flash[:alert] %><p class="form-error" role="alert"><%= flash[:alert] %></p><% end %>
+      <%= render "shared/segmented", name: "decision", legend: "Your decision", options: [ [ "approve", "Approve" ], [ "decline", "Decline" ] ], checked: params[:decision] || "approve", id_prefix: "review_decision" %>
+      <div class="field">
+        <%= form.label :note, class: "field__label" do %>Comment for the author <small>(needed to decline)</small><% end %>
+        <%= form.text_area :note, value: params[:note], rows: 4, maxlength: PublishedAdventure::NOTE_LIMIT, placeholder: "What to fix before it can go in the library, or a word of thanks.", class: "field__input" %>
+      </div>
+      <%= form.submit "Send review", class: "button button--primary" %>
+    <% end %>
+  <% else %>
+    <p class="field__hint">Nothing is waiting for review.</p>
+  <% end %>
+<% end %>
