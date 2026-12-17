@@ -15,7 +15,7 @@ module LibraryHelper
     return unless (credit = adventure&.credit)
 
     key = adventure.source_key
-    listed = key.present? && (Adventure::Official.find_by(key) || PublishedAdventure.find_listed_by_key(key))
+    listed = key.present? && PublishedAdventure.find_listed_by_key(key)
     listed ? safe_join([ "From the library: ", link_to(credit, library_adventure_path(key)) ]) : credit
   end
 

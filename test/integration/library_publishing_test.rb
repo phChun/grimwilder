@@ -99,7 +99,7 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
     assert_select ".admin-library a[href=?]", library_adventure_path(publication.key, tab: "reports"), "1 open report"
     assert_select ".library-adventure__actions a[data-turbo-frame=modal][href=?]", new_admin_published_adventure_listing_path(publication), "Take down"
     assert_select ".library-adventure__actions form button", "Run it", "beside Run it and Copy"
-    assert_select ".library-adventure__actions .library-adventure__divider + a", "Take down"
+    assert_select ".library-adventure__actions .library-adventure__divider ~ a.button--delete", "Take down"
     get library_adventure_path(publication.key, tab: "reports")
     assert_select ".adventure-tabs__link[aria-current=page]", "Reports 1"
     assert_select ".admin-review__reason", "It copies a published book."
@@ -143,6 +143,52 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
     sign_in_as @tess
     get adventure_path(@mire, tab: "overview")
     assert_select "details#sharing .form-error", "Not approved: Add a second scene."
+  end
+
+  test "an admin makes an adventure official: listed first at its slug, credited to Grimwilder only when an admin owns it" do
+    tides = @ada.adventures.create!(title: "The Second Tide", summary: "The bell rings again.")
+    tides.scene_plans.create!(title: "High water")
+    publication = tides.publish!(by: @ada).tap(&:approve!)
+    gm_one = @mire.publish!(by: @tess).tap(&:approve!)
+
+    sign_in_as @ada
+    get library_adventure_path(publication.key)
+    assert_select ".library-adventure__actions a[data-turbo-frame=modal][href=?]", new_admin_published_adventure_official_path(publication), "Make official"
+    get new_admin_published_adventure_official_path(publication)
+    assert_select "turbo-frame#modal form[data-modal-stay] input[name=slug][value=second_tide]"
+    post admin_published_adventure_official_path(publication), params: { slug: "drowned_bell" }
+    assert_response :unprocessable_entity, "taken"
+    assert_select "turbo-frame#modal .form-error", /Slug has already been taken/
+    post admin_published_adventure_official_path(publication), params: { slug: "second_tide" }
+    assert_redirected_to library_adventure_path("second_tide")
+    follow_redirect!
+    assert_select ".library-adventure__actions a", { text: "Make official", count: 0 }
+    sign_out
+
+    get library_adventures_path
+    assert_equal [ "“The Drowned Bell” by Grimwilder", "“The Second Tide” by Grimwilder" ], css_select("#library-official ~ ul .campaign-card__role").map(&:text)
+    assert_select "#library-shared ~ ul .campaign-card__role", "“Mirefall” by Tess (CC BY 4.0)"
+
+    sign_in_as @ada
+    get library_adventure_path(gm_one.key)
+    assert_select ".library-adventure__actions a[href=?]", new_admin_published_adventure_official_path(gm_one), "Make official"
+    get new_admin_published_adventure_official_path(gm_one)
+    assert_select ".page-header__lede", /stays credited to Tess, under CC BY 4.0/
+    post admin_published_adventure_official_path(gm_one), params: { slug: "mirefall" }
+    assert_redirected_to library_adventure_path("mirefall")
+    sign_out
+    get library_adventures_path
+    assert_equal [ "“The Drowned Bell” by Grimwilder", "“The Second Tide” by Grimwilder", "“Mirefall” by Tess (CC BY 4.0)" ], css_select("#library-official ~ ul .campaign-card__role").map(&:text), "a GM's official one keeps its author's credit"
+    assert_select "#library-shared ~ .empty", "Nothing shared yet."
+    get library_adventure_path("second_tide")
+    assert_response :success
+    get library_adventure_path(publication.id.then { "shared-#{_1}" })
+    assert_response :not_found, "an official one answers only to its slug"
+
+    sign_in_as @ada
+    get adventure_path(tides, tab: "overview")
+    assert_select "details#sharing", /One of Grimwilder's own/
+    assert_select "details#sharing", /credited to Grimwilder/
   end
 
   test "only the owner shares, and a campaign's plan has no sharing" do

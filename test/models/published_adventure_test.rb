@@ -67,7 +67,7 @@ class PublishedAdventureTest < ActiveSupport::TestCase
     @mire.publish!(by: @tess)
     assert_equal [ 2, 3 ], publication.reload.then { [ _1.listed_version, _1.pending_version ] }
     assert_equal 2, Adventure::Library.find(publication.key).version
-    assert_nil Adventure::Official.find("drowned_bell").version, "the official ones aren't numbered"
+    assert_equal 1, Adventure::Library.find("drowned_bell").version, "official ones are numbered too"
     publication.reload.review!("decline", note: "Keep the old ending.")
     assert_equal [ true, true ], [ publication.listed?, publication.declined? ]
   end
@@ -100,7 +100,7 @@ class PublishedAdventureTest < ActiveSupport::TestCase
     copy = blueprint.copy!(to: @pip)
     blueprint.run!(gm: @tess)
     copy.copy!(to: identities(:gwen)) # a copy of the copy still counts
-    Adventure::Official.find("drowned_bell").run!(gm: @tess)
+    Adventure::Library.find("drowned_bell").run!(gm: @tess)
 
     usage = Adventure::Library.usage([ publication.key, "drowned_bell" ])
     assert_equal({ runs: 1, copies: 2 }, usage[publication.key])

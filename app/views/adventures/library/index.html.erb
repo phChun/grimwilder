@@ -7,13 +7,15 @@
   <p class="page-header__lede">Adventures ready to run: read every scene, then run one with your table, or copy it to your adventures and make it your own.</p>
 </header>
 
-<%# Grimwilder's own adventures (Adventure::Official), then those GMs shared and an admin approved (PublishedAdventure.listed), newest first. %>
-<section class="library-section" aria-labelledby="library-official">
-  <h2 id="library-official" class="library-section__title">From Grimwilder</h2>
-  <ul class="tool-grid__list campaign-list" aria-labelledby="library-official">
-    <%= render "adventures/library/cards", adventures: @official, usage: @usage %>
-  </ul>
-</section>
+<%# Grimwilder's own adventures (official shared ones), then those GMs shared, newest first, all approved (PublishedAdventure.listed). %>
+<% if @official.any? %>
+  <section class="library-section" aria-labelledby="library-official">
+    <h2 id="library-official" class="library-section__title">From Grimwilder</h2>
+    <ul class="tool-grid__list campaign-list" aria-labelledby="library-official">
+      <%= render "adventures/library/cards", adventures: @official, usage: @usage %>
+    </ul>
+  </section>
+<% end %>
 
 <section class="library-section" aria-labelledby="library-shared">
   <h2 id="library-shared" class="library-section__title">Shared by GMs</h2>

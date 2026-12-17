@@ -1,0 +1,23 @@
+<% content_for :title, "Make #{@publication.title} official · Library · Admin" %>
+
+<%# Make official, a modal from the library page (shared/_frame_modal; on its own, a page): the slug that becomes its library key. Credited to Grimwilder only if an admin owns it. The form submits within the modal, so a refusal shows there (frame_modal_controller.js#missing). %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= link_to "Library", admin_published_adventures_path, data: { turbo_frame: "_top" } %> · Admin</p>
+    <h1>Make <%= @publication.title %> official</h1>
+    <p class="page-header__lede">It becomes one of Grimwilder's own, listed first in the library, still sent and reviewed like any other. <%= @publication.identity.admin? ? "It's credited to Grimwilder." : "It stays credited to #{@publication.identity.display_name}, under CC BY 4.0." %></p>
+  </header>
+  <% if flash[:alert] %><p class="form-error" role="alert"><%= flash[:alert] %></p><% end %>
+  <% if @publication.official? %>
+    <p class="field__hint">It's already official.</p>
+  <% else %>
+    <%= form_with url: admin_published_adventure_official_path(@publication), class: "stack admin-review__form", data: { modal_stay: true } do |form| %>
+      <div class="field">
+        <%= form.label :slug, "Its address", class: "field__label" %>
+        <%= form.text_field :slug, value: params[:slug] || @publication.title.to_s.parameterize(separator: "_").delete_prefix("the_"), required: true, pattern: "[a-z][a-z0-9_]*", class: "field__input" %>
+        <p class="field__hint">/adventures/library/<em>this</em>, in lowercase letters, digits and underscores. It's for good: links and copies keep it.</p>
+      </div>
+      <%= form.submit "Make it official", class: "button button--primary" %>
+    <% end %>
+  <% end %>
+<% end %>

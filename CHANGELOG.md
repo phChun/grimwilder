@@ -5,6 +5,9 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-17
 
+- **Grimwilder's own adventures are ordinary shared ones**: The Drowned Bell and any to come live in the library like a GM's, owned by an admin, so they get version numbers, review and reports, and are revised in the editor. ([#143](https://github.com/phChun/grimwilder/pull/143))
+- **Make an adventure official**: admins can make any shared adventure one of Grimwilder's own from its library page, listed first under From Grimwilder at an address of its own. A GM's keeps its author's credit. ([#143](https://github.com/phChun/grimwilder/pull/143))
+- **The Drowned Bell's characters look right**: Garrick's "a broad, scarred back" is one feature again, not two. ([#143](https://github.com/phChun/grimwilder/pull/143))
 - **Version numbers on shared adventures**: each time an author sends their adventure to the library it's the next version, shown on its library page, in the review and on the author's sharing card, so it's clear what changed hands. ([#142](https://github.com/phChun/grimwilder/pull/142))
 - **Characters in full in the library**: a library adventure's Characters tab, and the admin review, show each one's stats, backgrounds and wises, traits, desires, talents, look, gear, arcs and bonds. ([#142](https://github.com/phChun/grimwilder/pull/142))
 - **Modal errors stay in the modal**: a review that can't be sent says why in the modal, instead of reloading the page behind it. ([#142](https://github.com/phChun/grimwilder/pull/142))

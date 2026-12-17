@@ -8,7 +8,7 @@
 # and they can open one that isn't listed (waiting, or taken down).
 class Adventures::LibraryController < ApplicationController
   def index
-    @official, @shared = Adventure::Official.all, Adventure::Library.shared
+    @official, @shared = Adventure::Library.official, Adventure::Library.shared
     @usage = Adventure::Library.usage((@official + @shared).map(&:key))
   end
 

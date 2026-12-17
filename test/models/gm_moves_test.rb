@@ -29,6 +29,6 @@ class GmMovesTest < ActiveSupport::TestCase
     publication = adventure.publish!(by: tess).tap(&:approve!)
     assert_equal moves, Adventure::Library.find(publication.key).scenes.sole.gm_moves
     assert_equal moves, Adventure::Library.find(publication.key).run!(gm: tess).adventure.scene_plans.sole.gm_moves
-    assert_equal [ "foreshadow", "hit_hard" ], Adventure::Official.find("drowned_bell").scenes.find { _1.title == "Low Tide" }.gm_moves.map { _1["move"] }
+    assert_equal [ "foreshadow", "hit_hard" ], Adventure::Library.find("drowned_bell").scenes.find { _1.title == "Low Tide" }.gm_moves.map { _1["move"] }
   end
 end

@@ -1,14 +1,16 @@
 require "test_helper"
 
-# Every official adventure (config/adventures/*.yml) is built here, copied and
-# run, so a change to talents.yml, grimwild.yml or the crucibles can't quietly
-# break one: each pre-gen must save as a Character under the adventure's rules.
+# Grimwilder's own adventures start as config/adventures/*.yml, imported as
+# official shared ones (Adventure::Official.import!). Each seed is imported,
+# copied and run here, so a change to talents.yml, grimwild.yml or the
+# crucibles can't quietly break one: each pre-gen must save as a Character
+# under the adventure's rules. The fixture is The Drowned Bell's version 1.
 class AdventureOfficialTest < ActiveSupport::TestCase
   setup { @gm = identities(:tess) }
 
-  test "there's a starter, and every official adventure reads cleanly" do
-    assert_includes Adventure::Official.all.map(&:key), "drowned_bell"
-    Adventure::Official.all.each do |adventure|
+  test "there's a starter, and every seed reads cleanly" do
+    assert_includes Adventure::Official.seeds.map(&:key), "drowned_bell"
+    Adventure::Official.seeds.each do |adventure|
       assert adventure.title.present?, adventure.key
       assert adventure.scenes.any?, adventure.key
       adventure.scenes.each do |scene|
@@ -23,19 +25,40 @@ class AdventureOfficialTest < ActiveSupport::TestCase
     end
   end
 
-  test "every official adventure copies whole, its characters valid under its rules" do
-    Adventure::Official.all.each do |official|
+  test "importing brings each seed into an admin's adventures, listed as official version 1, once" do
+    PublishedAdventure.official.delete_all
+    ada = identities(:ada)
+
+    imported = Adventure::Official.import!(by: ada)
+
+    assert_equal Adventure::Official.seeds.map(&:key), imported.map(&:key)
+    bell = Adventure::Library.find("drowned_bell")
+    assert_equal [ "“The Drowned Bell” by Grimwilder", 1, true ], [ bell.credit, bell.version, bell.published.official? ]
+    assert_equal [ "drowned_bell" ], Adventure::Library.official.map(&:key)
+    mine = ada.adventures.standalone.find_by!(title: "The Drowned Bell")
+    assert_equal [ nil, nil, bell.published ], [ mine.credit, mine.source_key, mine.publication ], "the admin's own, uncredited, so usage doesn't count it"
+    assert_equal Adventure::Official.seed("drowned_bell").pregens.size, mine.pregens.count
+    assert_empty Adventure::Official.import!(by: ada), "nothing twice"
+    assert_raises(ArgumentError) { Adventure::Official.import!(by: identities(:tess)) }
+  end
+
+  test "every imported adventure copies whole, its characters valid under its rules" do
+    PublishedAdventure.official.delete_all
+    Adventure::Official.import!(by: identities(:ada))
+
+    Adventure::Official.seeds.each do |seed|
+      official = Adventure::Library.find(seed.key)
       copy = official.copy!(to: @gm)
 
-      assert_equal [ official.title, official.credit, official.key, @gm, nil ], [ copy.title, copy.credit, copy.source_key, copy.identity, copy.campaign ]
-      assert_equal official.groups.map(&:title), copy.scene_collections.ordered.map(&:title)
-      assert_equal official.scenes.map(&:title), copy.scene_plans.ordered.map(&:title)
-      assert_equal official.scenes.map(&:spotlight), copy.scene_plans.ordered.map(&:spotlight)
-      assert_equal official.all_challenges.size, copy.challenges.count
-      assert_equal official.pregens.size, copy.pregens.count
+      assert_equal [ seed.title, "“#{seed.title}” by Grimwilder", seed.key, @gm, nil ], [ copy.title, copy.credit, copy.source_key, copy.identity, copy.campaign ]
+      assert_equal seed.groups.map(&:title), copy.scene_collections.ordered.map(&:title)
+      assert_equal seed.scenes.map(&:title), copy.scene_plans.ordered.map(&:title)
+      assert_equal seed.scenes.map(&:spotlight), copy.scene_plans.ordered.map(&:spotlight)
+      assert_equal seed.all_challenges.size, copy.challenges.count
+      assert_equal seed.pregens.size, copy.pregens.count
       copy.pregens.each do |character|
-        assert character.valid?, "#{official.key}: #{character.name}: #{character.errors.full_messages.to_sentence}"
-        assert_equal official.starting_level || 1, character.level, character.name
+        assert character.valid?, "#{seed.key}: #{character.name}: #{character.errors.full_messages.to_sentence}"
+        assert_equal seed.starting_level || 1, character.level, character.name
         assert_equal 1, character.talents_to_choose + character.talent_keys.size, "#{character.name}: one talent at the start"
         assert_empty character.talent_keys - Talent.all.map(&:key)
       end
@@ -43,7 +66,7 @@ class AdventureOfficialTest < ActiveSupport::TestCase
   end
 
   test "The Drowned Bell: level 0 characters with real sheets, a linked challenge and a hidden campaign clock" do
-    copy = Adventure::Official.find("drowned_bell").copy!(to: @gm)
+    copy = Adventure::Library.find("drowned_bell").copy!(to: @gm)
 
     assert_equal [ 0, [ "level_zero" ], true, 3, 5 ], [ copy.starting_level, copy.optional_rules, copy.pregens_only?, copy.players_min, copy.players_max ]
     assert_equal [ "Salt and Fog", "The Bell Below" ], copy.scene_collections.ordered.map(&:title)
@@ -51,13 +74,14 @@ class AdventureOfficialTest < ActiveSupport::TestCase
     assert_equal [ 0, true, 7, [ "bulwark" ] ], [ garrick.level, garrick.level_zero?, Grimwild::STATS.sum { garrick.stat(_1) }, garrick.talent_keys ]
     assert_equal [ "Warrior", "Commoner" ], garrick.backgrounds.map { _1["name"] }
     assert_includes garrick.bonds, { "to" => "Wisp Callow", "bond" => "tense annoyance" }
+    assert_equal [ "a broad, scarred back", "a carter's whip on his belt", "salt in his beard" ], garrick.features, "a quoted comma stays in its feature"
     warden = copy.challenges.find_by!(name: "The Bell-Warden")
     assert_equal [ "4d Barnacled Shell + 4d The Tolling", "The Bell-Warden" ], [ warden.dice_label, warden.scene_plan.title ]
     assert copy.challenges.adventure_wide.find_by!(name: "The Tide-Saint Stirs").hidden?
   end
 
   test "running one makes a campaign with its characters up for grabs, and leaves no copy behind" do
-    official = Adventure::Official.find("drowned_bell")
+    official = Adventure::Library.find("drowned_bell")
 
     campaign = assert_no_difference -> { @gm.adventures.standalone.count } do
       official.run!(gm: @gm)
@@ -72,7 +96,7 @@ class AdventureOfficialTest < ActiveSupport::TestCase
   test "over the plan's limit, running builds nothing" do
     gwen = identities(:gwen)
     assert_no_difference [ -> { Campaign.count }, -> { Adventure.count }, -> { Character.count } ] do
-      assert_raises(ActiveRecord::RecordInvalid) { Adventure::Official.find("drowned_bell").run!(gm: gwen) }
+      assert_raises(ActiveRecord::RecordInvalid) { Adventure::Library.find("drowned_bell").run!(gm: gwen) }
     end
   end
 end

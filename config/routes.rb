@@ -57,7 +57,7 @@ Rails.application.routes.draw do
 
   # Adventures: the plan (scenes, under optional headings), apart from any table. A
   # campaign's own copy is edited here too (Adventure).
-  # The library (public): Grimwilder's own adventures (Adventure::Official), to
+  # The library (public): Grimwilder's own adventures, then those GMs shared (Adventure::Library), to
   # read, copy to your adventures or run. Before adventures, so "library"
   # isn't read as an adventure's id.
   resources :library_adventures, path: "adventures/library", controller: "adventures/library", only: %i[ index show ], param: :key do
@@ -104,6 +104,7 @@ Rails.application.routes.draw do
       scope module: :published_adventures do
         resource :review, only: %i[ new create ] # the modal: approve, or decline with a comment
         resource :listing, only: %i[ new destroy ] # the modal: take a listed one down
+        resource :official, only: %i[ new create ] # the modal: make an admin's one Grimwilder's own
       end
     end
     resources :library_reports, only: :destroy, path: "library-reports" # dismiss
