@@ -35,4 +35,6 @@
     <% end %>
   </dl>
   <% if character["notes"].present? %><p class="scene-plans__notes"><%= character["notes"] %></p><% end %>
+  <%# The secret for whoever picks them (Character::Secret): the library shows everything, as it shows GM notes. %>
+  <% if character["secret"].present? %><p class="scene-plans__notes library-character__secret"><strong>Secret, for whoever plays them:</strong> <%= character["secret"] %></p><% end %>
 </li>

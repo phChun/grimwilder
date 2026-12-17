@@ -15,7 +15,7 @@ module Character::Duplicating
     name path path_title level level_zero brawn agility wits presence
     backgrounds traits not_trait desires not_desire features weapons weapon_styles arcs bonds talents notes
     talent_keys talent_skins talent_choices eldritch_talent_keys stat_progression legacy_core
-    oathbroken_at oath_redeemed_at armor
+    oathbroken_at oath_redeemed_at armor secret
   ].freeze
 
   # Given (identity, campaign, adventure, up_for_grabs), made fresh by the database

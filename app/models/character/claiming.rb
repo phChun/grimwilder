@@ -24,9 +24,11 @@ module Character::Claiming
     (campaign.present? && !campaign.archived? && !up_for_grabs? && active? && tended_by?(identity)) || false
   end
 
+  # A secret written for whoever takes it goes to their journal (Character::Secret).
   def claim!(by:)
     with_lock do
       raise ArgumentError, "Someone else picked #{name} first." unless claimable_by?(by)
+      deliver_secret_to!(by)
       update!(identity: by, up_for_grabs: false)
     end
   end

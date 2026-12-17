@@ -2246,6 +2246,9 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .sheet-notes { margin-top: var(--space-3); color: var(--text-soft); }
 .sheet-notes__title { margin: 0 0 var(--space-1); font-family: var(--font-ui); font-size: 0.87rem; font-weight: 600; color: var(--dim); }
 .sheet-notes p { margin: 0 0 var(--space-2); }
+.sheet-notes--secret { padding: var(--space-2) var(--space-3); border-left: 3px solid var(--suspense); background: var(--surface-2); }
+.sheet-notes--secret .sheet-notes__title small { font-weight: 400; }
+.library-character__secret { border-left: 3px solid var(--suspense); padding-left: var(--space-2); }
 
 /* The table rail */
 .table-rail {

@@ -32,6 +32,13 @@
       <%= simple_format(character.notes) %>
     </div>
   <% end %>
+  <%# A ready-made character's secret, for its owner only: the table can read an up-for-grabs sheet. %>
+  <% if editable && character.keeps_secret? && character.secret.present? %>
+    <div class="sheet-notes sheet-notes--secret">
+      <h3 class="sheet-notes__title">Secret <small class="field__hint">only you see it; whoever picks <%= character.short_name %> finds it in their journal</small></h3>
+      <%= simple_format(character.secret) %>
+    </div>
+  <% end %>
   <% if editable %>
     <p class="sheet-fold__actions"><%= link_to "Edit", edit_character_story_path(character), class: "button button--small", "aria-label": "Edit #{character.short_name}'s story" %></p>
   <% end %>
