@@ -20,6 +20,7 @@
           <%= path_label(@character) %> <%= @character.level %><% @character.backgrounds.each do |background| %> · <%= background["name"] %><% end %><% if @character.features.any? %> · <em><%= @character.features.to_sentence %></em><% end %>
           <% unless editable || @character.up_for_grabs? %> · played by <%= @character.identity.display_name %><% end %>
           <% if campaign %> · at <%= link_to campaign.name, campaign_path(campaign), class: "identity__campaign" %><% end %>
+          <% if @character.pregen? %> · made for <%= link_to @character.adventure.title, adventure_path(@character.adventure, anchor: "pregens"), class: "identity__campaign" %><% end %>
         </p>
       </div>
 

@@ -1,5 +1,4 @@
-# A deep copy of an adventure (sessions, scenes and challenges; later
-# pre-gens) for someone else to edit: from the library, a friend's, or the
+# A deep copy of an adventure (sessions, scenes, challenges and pre-gens) for someone else to edit: from the library, a friend's, or the
 # campaign's own copy when one is run (Adventure::Running). The copy remembers
 # where it came from and credits it; nothing played is copied, so every scene
 # is ready to play again.
@@ -25,6 +24,8 @@ module Adventure::Copying
       challenges.ordered.each do |challenge|
         copy.challenges.create!(challenge.attributes.slice(*CHALLENGE_COPIED).merge(scene_plan: scenes[challenge.scene_plan_id]))
       end
+      # A campaign's copy has none: running put them at its table instead.
+      pregens.ordered.each { _1.duplicate(identity: to, adventure: copy) } unless campaign
       copy
     end
   end

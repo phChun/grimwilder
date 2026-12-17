@@ -11,13 +11,14 @@ module Character::Seating
 
   # The owner, unless the character is up for grabs (a GM holds those for the table).
   def seatable_by?(identity)
-    owned_by?(identity) && !up_for_grabs? && !archived?
+    owned_by?(identity) && !up_for_grabs? && !archived? && !pregen?
   end
 
   # campaign: one of the owner's campaigns, or nil to leave the table.
   def seat!(campaign, by:)
     raise ArgumentError, "#{name} is archived; unarchive them to seat them." if archived? && campaign
     raise ArgumentError, "#{name} isn't yours to move." unless owned_by?(by) && !up_for_grabs?
+    raise ArgumentError, "#{name} was made for #{adventure.title}; run the adventure to bring them to a table." if pregen?
 
     left = self.campaign
     return if left == campaign

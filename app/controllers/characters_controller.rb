@@ -9,7 +9,8 @@ class CharactersController < ApplicationController
   NEW_ONLY = [ *Characters::ProfilesController::FIELDS, *Characters::StoriesController::FIELDS ].freeze
 
   def index
-    @characters = Current.identity.characters.includes(:campaign).ordered
+    # Pre-gens (Character::Pregens) are listed with their adventures.
+    @characters = Current.identity.characters.own.includes(:campaign).ordered
     @campaigns = Current.identity.campaigns.order(:name)
   end
 
@@ -20,7 +21,8 @@ class CharactersController < ApplicationController
   end
 
   def new
-    @character = Current.identity.characters.new(path: params[:path].presence, campaign_id: params[:campaign_id], up_for_grabs: params[:up_for_grabs] == "1")
+    @character = Current.identity.characters.new(path: params[:path].presence, campaign_id: params[:campaign_id], up_for_grabs: params[:up_for_grabs] == "1",
+      adventure: Current.identity.adventures.standalone.find_by(id: params[:adventure_id]))
   end
 
   def create
@@ -41,7 +43,8 @@ class CharactersController < ApplicationController
   def update
     @character.changed_by = Current.identity
     # Only a new character starts at level 0; a table can keep levels to XP and milestones.
-    if @character.update(character_params.except(:level_zero, *(:level unless @character.sets_own_level?)))
+    # A pre-gen stays its adventure's, and a character never becomes one.
+    if @character.update(character_params.except(:level_zero, :adventure_id, *(:level unless @character.sets_own_level?)))
       redirect_to @character
     else
       load_play if params[:quick]
@@ -51,7 +54,7 @@ class CharactersController < ApplicationController
 
   def destroy
     @character.destroy
-    redirect_to characters_path, notice: "#{@character.name} was deleted."
+    redirect_to (@character.adventure ? adventure_path(@character.adventure, anchor: "pregens") : characters_path), notice: "#{@character.name} was deleted."
   end
 
   private
@@ -82,7 +85,7 @@ class CharactersController < ApplicationController
 
     def character_params(*also)
       params.require(:character).permit(
-        :name, :path, :path_title, :rename_path, :legacy_core, :level_zero, :campaign_id, :status, :farewell, :up_for_grabs, :level, :xp,
+        :name, :path, :path_title, :rename_path, :legacy_core, :level_zero, :campaign_id, :adventure_id, :status, :farewell, :up_for_grabs, :level, :xp,
         :brawn, :agility, :wits, :presence, :spark, :thread,
         :marked_brawn, :marked_agility, :marked_wits, :marked_presence, :bloodied, :rattled, :desperate,
         :talents, *also

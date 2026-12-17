@@ -25,8 +25,9 @@ module Character::Farewell
 
   # Still playing, at a table that's still playing (or at none): rolls, pushes
   # and talent rolls show only then. An archived campaign's sheets are for reading, and one on hold (Campaign::Hold) waits.
+  # A pre-gen (Character::Pregens) waits for its adventure to be run.
   def in_play?
-    active? && !archived? && (campaign.nil? || campaign.playable?)
+    active? && !archived? && !pregen? && (campaign.nil? || campaign.playable?)
   end
 
   # status: "fallen" or "retired".

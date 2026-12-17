@@ -17,6 +17,7 @@
         <span class="campaign-card__standing">
           <span class="campaign-card__fact"><%= pluralize(adventure.scene_collections.size, "session") %></span>
           <span class="campaign-card__fact"><%= pluralize(adventure.scene_plans.size, "scene") %></span>
+          <% if adventure.pregens.any? %><span class="campaign-card__fact"><%= pluralize(adventure.pregens.size, "character") %></span><% end %>
           <% if adventure.challenges.any? %><span class="campaign-card__fact"><%= pluralize(adventure.challenges.size, "challenge") %></span><% end %>
           <% if adventure.players_label %><span class="campaign-card__fact"><%= adventure.players_label %></span><% end %>
         </span>
