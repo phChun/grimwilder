@@ -1,0 +1,46 @@
+<%# locals: (interests:, accounts:) %>
+<%# One of the Interested page's two lists (waiting, or with an account): the same columns either way. %>
+<div class="admin-table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Email</th>
+        <th scope="col">Asked</th>
+        <th scope="col">Plays</th>
+        <th scope="col">Note</th>
+        <th scope="col">Account</th>
+        <th scope="col"><span class="visually-hidden">Remove</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% interests.each do |interest| %>
+        <tr>
+          <td class="admin-table__title"><span class="admin-truncate" tabindex="0" data-controller="truncated-tip" data-action="mouseenter->truncated-tip#show mouseleave->truncated-tip#hide focus->truncated-tip#show blur->truncated-tip#hide keydown.esc->truncated-tip#hide"><%= interest.email_address %></span></td>
+          <td data-label="Asked"><%= time_ago_in_words(interest.updated_at) %> ago</td>
+          <td data-label="Plays"><%= interest.role_label || "—" %></td>
+          <td data-label="Note">
+            <% if interest.note %>
+              <span class="admin-truncate admin-truncate--note" tabindex="0" data-controller="truncated-tip" data-action="mouseenter->truncated-tip#show mouseleave->truncated-tip#hide focus->truncated-tip#show blur->truncated-tip#hide keydown.esc->truncated-tip#hide"><%= interest.note %></span>
+            <% else %>
+              —
+            <% end %>
+          </td>
+          <td data-label="Account">
+            <% if (account = accounts[interest.email_address]) %>
+              Has one, on <%= account.current_plan.name %><% if interest.welcomed? %> · welcomed<% end %>
+            <% else %>
+              <%= form_with url: admin_interest_account_path(interest), class: "admin-plan" do |form| %>
+                <%= form.label "identity[plan]", "Plan for #{interest.email_address}", class: "visually-hidden", for: "interest_#{interest.id}_plan" %>
+                <%= form.select "identity[plan]", Plan.all.map { [ _1.name, _1.key ] }, { selected: Identity.column_defaults["plan"] }, class: "field__input", id: "interest_#{interest.id}_plan" %>
+                <%= form.submit "Make account", class: "button button--small" %>
+              <% end %>
+            <% end %>
+          </td>
+          <td>
+            <%= button_to "Remove", admin_interest_path(interest), method: :delete, class: "button button--ghost button--small", form: { data: { turbo_confirm: "Remove #{interest.email_address} from the list?" } } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

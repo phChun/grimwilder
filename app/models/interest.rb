@@ -17,6 +17,7 @@ class Interest < ApplicationRecord
 
   # Those still waiting for an account: the count on the admin nav's badge.
   scope :waiting, -> { where.not(email_address: Identity.select(:email_address)) }
+  scope :converted, -> { where(email_address: Identity.select(:email_address)) }
 
   # Two at once for a new email: the second finds the first's row and updates it.
   def self.record!(email_address:, role: nil, note: nil)
