@@ -34,7 +34,6 @@ class AppShellTest < ActionDispatch::IntegrationTest
   test "signed in, every page has All campaigns, Characters and the Tools menu" do
     sign_in_as identities(:stranger)
     get root_path
-    assert_select ".app-header .reset-notice", "While in beta, data may be reset any time"
     assert_equal [ "All campaigns", "Characters", "Tools" ], css_select("nav.tabs[aria-label=Main] > .tabs__link, nav.tabs[aria-label=Main] > .tab-menu > summary").map { _1.text.strip }
     assert_select "nav.tabs > .tabs__link:first-child[href=?]", campaigns_path, "All campaigns"
     assert_select "nav.tabs details.tab-menu" do
@@ -63,8 +62,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     assert_equal [ "All campaigns", "Characters", "Admin", "Tools" ], css_select("nav.tabs[aria-label=Main] > .tabs__link, nav.tabs[aria-label=Main] > .tab-menu > summary").map { _1.text.strip }
   end
 
-  test "on a phone the tabs, feedback and account fold into the menu, with the same links" do
-    identities(:gwen).update!(feedback_enabled: true)
+  test "on a phone the tabs and account fold into the menu, with the same links" do
     sign_in_as identities(:gwen)
     get campaign_path(@campaign)
 
@@ -76,7 +74,6 @@ class AppShellTest < ActionDispatch::IntegrationTest
     assert_select ".nav-menu details.nav-menu__fold a.nav-menu__link--sub", 3
     assert_select ".nav-menu .nav-menu__divider", 1
     assert_select ".nav-menu .nav-menu__link[aria-current=page]", @campaign.name
-    assert_select ".nav-menu .nav-menu__links--account a[href^=?]", new_feedback_path, /Send feedback/
     assert_select ".nav-menu .nav-menu__links--account a[href=?]", profile_path, /Account · Gwen/
 
     sign_out

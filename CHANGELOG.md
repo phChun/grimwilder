@@ -4,6 +4,10 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-16
 
+- **No more beta warning**: the "data may be reset any time" notice is gone from the top of every page. ([#138](https://github.com/phChun/grimwilder/pull/138))
+- **Feedback button removed**: the header's Feedback button and the admin Feedback page are gone; anything sent through it is deleted. ([#138](https://github.com/phChun/grimwilder/pull/138))
+- **Admin: who's waiting**: the Interested link shows how many people are still waiting for an account. ([#138](https://github.com/phChun/grimwilder/pull/138))
+- **Admin tables on phones**: accounts, campaigns and the interested list show each row as a card, with every value labelled, instead of a table that scrolls sideways. ([#138](https://github.com/phChun/grimwilder/pull/138))
 - **Call your path something else**: under the path picker, tick "Call your path something else" and a Ranger can be one of the Woodmen. The sheet, party cards and character lists show your name for it, with the book's path on hover; talents and rules still follow the path. ([#133](https://github.com/phChun/grimwilder/pull/133))
 - **Full names on the Campaigns page**: a card says "Playing Duke Aldric", not just "Duke", and long names wrap. ([#133](https://github.com/phChun/grimwilder/pull/133))
 

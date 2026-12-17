@@ -26,17 +26,17 @@
       <tbody>
         <% @interests.each do |interest| %>
           <tr>
-            <td><span class="admin-truncate" tabindex="0" data-controller="truncated-tip" data-action="mouseenter->truncated-tip#show mouseleave->truncated-tip#hide focus->truncated-tip#show blur->truncated-tip#hide keydown.esc->truncated-tip#hide"><%= interest.email_address %></span></td>
-            <td><%= time_ago_in_words(interest.updated_at) %> ago</td>
-            <td><%= interest.role_label || "—" %></td>
-            <td>
+            <td class="admin-table__title"><span class="admin-truncate" tabindex="0" data-controller="truncated-tip" data-action="mouseenter->truncated-tip#show mouseleave->truncated-tip#hide focus->truncated-tip#show blur->truncated-tip#hide keydown.esc->truncated-tip#hide"><%= interest.email_address %></span></td>
+            <td data-label="Asked"><%= time_ago_in_words(interest.updated_at) %> ago</td>
+            <td data-label="Plays"><%= interest.role_label || "—" %></td>
+            <td data-label="Note">
               <% if interest.note %>
                 <span class="admin-truncate admin-truncate--note" tabindex="0" data-controller="truncated-tip" data-action="mouseenter->truncated-tip#show mouseleave->truncated-tip#hide focus->truncated-tip#show blur->truncated-tip#hide keydown.esc->truncated-tip#hide"><%= interest.note %></span>
               <% else %>
                 —
               <% end %>
             </td>
-            <td>
+            <td data-label="Account">
               <% if (account = @accounts[interest.email_address]) %>
                 Has one, on <%= account.current_plan.name %><% if interest.welcomed? %> · welcomed<% end %>
               <% else %>

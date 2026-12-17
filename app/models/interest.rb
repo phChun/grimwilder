@@ -15,6 +15,9 @@ class Interest < ApplicationRecord
   validates :role, inclusion: { in: ROLES.keys }, allow_blank: true
   validates :note, length: { maximum: NOTE_LIMIT }
 
+  # Those still waiting for an account: the count on the admin nav's badge.
+  scope :waiting, -> { where.not(email_address: Identity.select(:email_address)) }
+
   # Two at once for a new email: the second finds the first's row and updates it.
   def self.record!(email_address:, role: nil, note: nil)
     interest = find_or_initialize_by(email_address: normalize_value_for(:email_address, email_address.to_s))

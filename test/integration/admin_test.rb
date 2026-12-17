@@ -69,7 +69,29 @@ class AdminTest < ActionDispatch::IntegrationTest
 
     get admin_campaigns_path
     assert_response :success
-    assert_select "td", text: campaigns(:bramblewood).name
+    assert_select "td.admin-table__title", text: campaigns(:bramblewood).name
+    assert_select "td[data-label=GM]", text: identities(:gwen).display_name
+  end
+
+  test "the Interested link counts those still waiting for an account" do
+    Interest.record!(email_address: "wren@example.com")
+    Interest.record!(email_address: identities(:pip).email_address)
+    sign_in_as identities(:ada)
+
+    get admin_root_path
+    assert_select ".admin-nav a[href=?] .admin-nav__count", admin_interests_path, "1 waiting"
+
+    Interest.find_by!(email_address: "wren@example.com").destroy!
+    get admin_root_path
+    assert_select ".admin-nav .admin-nav__count", 0
+  end
+
+  test "there's no feedback any more" do
+    sign_in_as identities(:ada)
+    get admin_root_path
+    assert_select ".admin-nav a", text: "Feedback", count: 0
+    assert_select ".app-header .reset-notice", 0
+    assert_not Rails.application.routes.url_helpers.respond_to?(:new_feedback_path)
   end
 
   test "the stats say which release is running" do

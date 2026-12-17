@@ -402,27 +402,8 @@ small { font-size: 0.8em; color: var(--dim); }
 .brand { order: 1; }
 .account { order: 2; margin-left: auto; }
 
-/* Signed in: the beta's warning. On a phone it's a row of its own under the
-   wordmark; wider, it sits just before the account button. */
-.reset-notice {
-  order: 3;
-  flex: 1 1 100%;
-  margin: 0;
-  text-align: center;
-  padding: 6px 12px;
-  border: 1px solid var(--ember);
-  border-radius: var(--radius-sm);
-  background: var(--ember-soft);
-  color: var(--ember);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
 @media (min-width: 48rem) {
   .tabs { order: 3; flex: 1 1 auto; }
-  /* It wraps onto two lines before it pushes the account button down a row. */
-  .reset-notice { order: 4; flex: 1 1 9rem; max-width: max-content; }
   .account { order: 4; }
 }
 
@@ -493,7 +474,7 @@ small { font-size: 0.8em; color: var(--dim); }
 .tabs__link--soon:hover { color: var(--dim); }
 
 /* Phones: the wordmark and ☰, then the beta's warning as a plain line; the
-   tabs, Feedback and the account live in the menu (layouts/_app_header). */
+   tabs and the account live in the menu (layouts/_app_header). */
 .nav-menu { position: relative; order: 2; margin-left: auto; }
 .nav-menu__toggle { width: var(--tap); padding: 0; list-style: none; }
 .nav-menu__toggle::-webkit-details-marker { display: none; }
@@ -540,12 +521,10 @@ small { font-size: 0.8em; color: var(--dim); }
 
 @media (max-width: 47.99rem) {
   .app-header > .tabs,
-  .app-header > .account,
-  .app-header > .feedback-button { display: none; }
-  .reset-notice { padding: 0; border: 0; background: none; font-size: 12px; font-weight: 500; }
+  .app-header > .account { display: none; }
   .app-header { column-gap: var(--space-2); }
 }
-/* The smallest phones: the wordmark and ☰ only just fit, and the line under them already says it's in beta. */
+/* The smallest phones: the wordmark and ☰ only just fit. */
 @media (max-width: 22.49rem) {
   .brand__beta { display: none; }
 }
