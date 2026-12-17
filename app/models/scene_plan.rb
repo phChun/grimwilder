@@ -12,6 +12,7 @@ class ScenePlan < ApplicationRecord
   belongs_to :adventure, touch: true
   belongs_to :scene, optional: true
   belongs_to :scene_collection, optional: true
+  has_many :challenges, dependent: :destroy # placed ones' pools stay on the table
 
   normalizes :title, :story_question, with: ->(value) { value.squish.presence }
   normalizes :notes, :opening, with: ->(value) { value.strip.presence }

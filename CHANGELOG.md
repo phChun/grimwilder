@@ -5,6 +5,7 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-17
 
+- **Challenges in the plan**: give a scene its challenges (a pool's dice or linked phases, with traits, moves and a fail state), or give the whole adventure some. While that scene is on, the GM table lists them with Place, which puts the pool on the table; the adventure's own ones wait under Ready to place, and running an adventure puts its campaign pools on the table, hidden. ([#136](https://github.com/phChun/grimwilder/pull/136))
 - **Adventures**: a new Adventures tab to plan a game apart from any table: sessions of scenes, each scene with an opening to read aloud, notes, a story roll question and up to three crucibles. Paste a whole plan as an outline, make a copy, or press Run it to start a campaign with the plan as its prep. ([#135](https://github.com/phChun/grimwilder/pull/135))
 - **Scene prep is now the Plan**: on the GM table, Scene prep becomes Plan, the campaign's own copy of an adventure. Scene collections are now sessions, standalone scenes are unsorted scenes, and everything you'd prepared is still there. While a planned scene is on, its opening and crucibles show in your notes. ([#135](https://github.com/phChun/grimwilder/pull/135))
 - **Pools as challenges**: a GM can give a pool up to two traits, three moves and a fail state (pg. 101–102), when adding it or later from its ⋯ menu. They show on the pool's card at the GM table, never to players. ([#134](https://github.com/phChun/grimwilder/pull/134))

@@ -1,0 +1,16 @@
+<%# locals: (challenge:, adventure:) %>
+<%# A planned challenge in the editor: its dice and type, whether it's hidden or already on the table, its write-up, then Edit and Remove. %>
+<li id="<%= dom_id(challenge) %>" class="challenge-item">
+  <div class="challenge-item__main">
+    <p class="challenge-item__head">
+      <strong class="challenge-item__name"><%= challenge.name %></strong>
+      <span class="challenge-item__dice"><%= challenge.dice_label %></span>
+      <span class="field__hint"><%= challenge.kind.capitalize %><%= " · hidden" if challenge.hidden? %><%= " · tick" if challenge.tick? %><%= " · on the table" if challenge.placed? %></span>
+    </p>
+    <%= render "shared/challenge_details", record: challenge %>
+  </div>
+  <div class="scene-plans__actions">
+    <%= link_to "Edit", edit_adventure_challenge_path(adventure, challenge), class: "button button--small" %>
+    <%= button_to "Remove", adventure_challenge_path(adventure, challenge), method: :delete, class: "button button--small button--danger", form: { data: { turbo_confirm: "Remove #{challenge.name}?" } } %>
+  </div>
+</li>

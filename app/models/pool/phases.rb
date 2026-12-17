@@ -7,6 +7,29 @@ module Pool::Phases
 
   NOTATION = /\A(\d+)\s*d\s+(\S.*)\z/i
 
+  # "4d Claws + 4d Tail" => [{ "name" => "Claws", "size" => 4 }, …]; a part
+  # without its dice keeps a nil size, for the form to say so. Shared with
+  # planned challenges (Challenge), which become pools.
+  def self.parse(text)
+    text.to_s.split("+").map(&:squish).compact_blank.map do |part|
+      match = NOTATION.match(part)
+      { "name" => match ? match[2] : part, "size" => match&.[](1)&.to_i }
+    end
+  end
+
+  def self.format(phases)
+    phases.map { |entry| "#{entry["size"]}d #{entry["name"]}" }.join(" + ")
+  end
+
+  # Pool::MAX_SIZE is set after this is included, so this is a method.
+  def self.malformed_message
+    "should be two or more, written like 4d Claws + 4d Tail (1–#{Pool::MAX_SIZE}d each)"
+  end
+
+  def self.well_formed?(phases)
+    phases.size >= 2 && phases.all? { |entry| entry["name"].present? && entry["size"].to_i.in?(1..Pool::MAX_SIZE) }
+  end
+
   included do
     before_validation :start_at_first_phase, on: :create, if: :linked?
     validate :phases_are_well_formed, if: :linked?
@@ -27,15 +50,12 @@ module Pool::Phases
 
   # What the GM typed, so a form shown again with an error keeps it as written.
   def phases_text
-    @phases_text || phases.map { |entry| "#{entry["size"]}d #{entry["name"]}" }.join(" + ")
+    @phases_text || Pool::Phases.format(phases)
   end
 
   def phases_text=(text)
     @phases_text = text
-    self.phases = text.to_s.split("+").map(&:squish).compact_blank.map do |part|
-      match = NOTATION.match(part)
-      { "name" => match ? match[2] : part, "size" => match&.[](1)&.to_i }
-    end
+    self.phases = Pool::Phases.parse(text)
   end
 
   private
@@ -53,8 +73,6 @@ module Pool::Phases
     end
 
     def phases_are_well_formed
-      if phases.size < 2 || phases.any? { |entry| entry["name"].blank? || !entry["size"].to_i.in?(1..Pool::MAX_SIZE) }
-        errors.add(:phases, "should be two or more, written like 4d Claws + 4d Tail (1–#{Pool::MAX_SIZE}d each)")
-      end
+      errors.add(:phases, Pool::Phases.malformed_message) unless Pool::Phases.well_formed?(phases)
     end
 end

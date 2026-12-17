@@ -1,0 +1,49 @@
+<%# locals: (challenge:, adventure:) %>
+<%# A planned challenge (Challenge): the pool it becomes (name, type, dice or linked phases, hidden, tick) and its write-up (shared/_challenge_fields), for a scene or the whole adventure. Its own page, framed in a panel. %>
+<% id = "challenge_#{challenge.id || "new"}" %>
+<%= form_with model: challenge, url: challenge.new_record? ? adventure_challenges_path(adventure) : adventure_challenge_path(adventure, challenge), class: "stack panel challenge-form" do |form| %>
+  <% if challenge.errors.any? %><p class="form-error"><%= challenge.errors.full_messages.to_sentence %></p><% end %>
+  <div class="field">
+    <%= form.label :name, "Name", class: "field__label", for: "#{id}_name" %>
+    <%= form.text_field :name, id: "#{id}_name", required: true, maxlength: Challenge::NAME_LIMIT, autocomplete: "off", autofocus: challenge.new_record?, placeholder: "Shore the Wall", class: "field__input" %>
+  </div>
+  <div class="two-up">
+    <div class="field">
+      <%= form.label :kind, "Type", class: "field__label", for: "#{id}_kind" %>
+      <%= form.select :kind, Pool::LABELS.invert, {}, id: "#{id}_kind", class: "field__input" %>
+    </div>
+    <div class="field">
+      <%= form.label :size, "Dice", class: "field__label", for: "#{id}_size" %>
+      <%= form.number_field :size, id: "#{id}_size", min: 1, max: Pool::MAX_SIZE, step: 1, inputmode: "numeric", class: "field__input" %>
+    </div>
+  </div>
+  <div class="field">
+    <%= form.label :phases_text, class: "field__label", for: "#{id}_phases" do %>Linked phases <small>(optional)</small><% end %>
+    <%= form.text_field :phases_text, id: "#{id}_phases", maxlength: 200, autocomplete: "off", placeholder: "4d Barnacled Shell + 4d The Tolling", class: "field__input", "aria-describedby": "#{id}_phases_hint" %>
+    <p id="<%= id %>_phases_hint" class="field__hint">Only the current phase rolls; the next unlocks at 0d. Replaces the dice above.</p>
+  </div>
+  <div class="field">
+    <%= form.label :scene_plan_id, "For", class: "field__label", for: "#{id}_scene" %>
+    <%= form.select :scene_plan_id, adventure.scene_plans.unplayed.ordered.map { [ _1.title, _1.id ] }, { include_blank: "The whole adventure" }, id: "#{id}_scene", class: "field__input", "aria-describedby": "#{id}_scene_hint" %>
+    <p id="<%= id %>_scene_hint" class="field__hint">A scene's challenges are ready to place on the table while it's on. A campaign challenge for the whole adventure goes on the table, hidden, when you run it.</p>
+  </div>
+  <label class="check">
+    <%= form.check_box :hidden, id: "#{id}_hidden" %>
+    Hide from players when it's placed
+  </label>
+  <label class="check">
+    <%= form.check_box :tick, id: "#{id}_tick" %>
+    Tick pool: drops exactly 1d each time, never rolled (optional rule, pg. 178)
+  </label>
+
+  <fieldset class="fieldset challenge-form__details">
+    <legend class="field__label">Write-up <small>(optional, pg. 101)</small></legend>
+    <p class="field__hint">Skip the obvious; note what matters when you make a move. Only GMs see these.</p>
+    <%= render "shared/challenge_fields", record: challenge, scope: "challenge", id: id %>
+  </fieldset>
+
+  <div class="scene-plan-form__actions">
+    <%= form.submit challenge.new_record? ? "Add challenge" : "Save", class: "button button--primary" %>
+    <%= link_to "Cancel", adventure_path(adventure), class: "button" %>
+  </div>
+<% end %>

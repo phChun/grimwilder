@@ -1,0 +1,9 @@
+<% content_for :title, "Edit #{@challenge.name} · #{@adventure.title}" %>
+
+<header class="page-header">
+  <p class="eyebrow"><%= link_to @adventure.title, adventure_path(@adventure) %></p>
+  <h1><%= @challenge.name %></h1>
+  <% if @challenge.placed? %><p class="page-header__lede">It's on the table already: changes here don't change that pool.</p><% end %>
+</header>
+
+<%= render "adventures/challenges/form", challenge: @challenge, adventure: @adventure %>

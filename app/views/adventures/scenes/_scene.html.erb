@@ -1,5 +1,5 @@
-<%# locals: (scene:, adventure:, sessions:) %>
-<%# One scene still to play in the editor: what it is (its opening to read aloud, story roll, notes and crucibles), then Edit, Move (a menu of the other sessions) and Remove. Scenes start from the GM table's Start scene. %>
+<%# locals: (scene:, adventure:, sessions:, challenges_by_scene:) %>
+<%# One scene still to play in the editor: what it is (its opening to read aloud, story roll, notes and crucibles), then Edit, Move (a menu of the other sessions) and Remove, then its challenges (Challenge) and Add a challenge. Scenes start from the GM table's Start scene. %>
 <li id="<%= dom_id(scene) %>" class="scene-plans__item">
   <div class="scene-plans__main">
     <strong class="scene-plans__title"><%= scene.title %></strong>
@@ -24,6 +24,14 @@
         </div>
       </details>
     <% end %>
-    <%= button_to "Remove", adventure_scene_path(adventure, scene), method: :delete, class: "button button--small button--danger", form: { data: { turbo_confirm: "Remove #{scene.title}?" } } %>
+    <%= button_to "Remove", adventure_scene_path(adventure, scene), method: :delete, class: "button button--small button--danger", form: { data: { turbo_confirm: (challenges_by_scene[scene.id] ? "Remove #{scene.title} and its challenges?" : "Remove #{scene.title}?") } } %>
+  </div>
+  <div class="scene-plans__challenges">
+    <% if (challenges = challenges_by_scene[scene.id]) %>
+      <ul class="challenge-list" aria-label="Challenges in <%= scene.title %>">
+        <%= render partial: "adventures/challenges/challenge", collection: challenges, as: :challenge, locals: { adventure: adventure } %>
+      </ul>
+    <% end %>
+    <a href="<%= new_adventure_challenge_path(adventure, scene: scene.id) %>" class="button button--small button--ghost" aria-label="Add a challenge to <%= scene.title %>">Add a challenge</a>
   </div>
 </li>

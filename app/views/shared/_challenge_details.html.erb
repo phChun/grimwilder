@@ -1,0 +1,18 @@
+<%# locals: (record:) %>
+<%# A challenge's write-up (ChallengeDetails) on a Pool or a planned Challenge, if it has one: traits, moves and fail state under small labels. GM eyes only: render it only where players can't see. %>
+<% if record.challenge? %>
+  <dl class="pool-card__challenge">
+    <% if record.traits.any? %>
+      <dt>Traits</dt>
+      <% record.traits.each do |trait| %><dd><%= trait %></dd><% end %>
+    <% end %>
+    <% if record.moves.any? %>
+      <dt>Moves</dt>
+      <% record.moves.each do |move| %><dd><%= move %></dd><% end %>
+    <% end %>
+    <% if record.fail_state.present? %>
+      <dt>Fail state</dt>
+      <dd><%= record.fail_state %></dd>
+    <% end %>
+  </dl>
+<% end %>

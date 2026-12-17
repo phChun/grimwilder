@@ -97,6 +97,29 @@ class AdventureTest < ActiveSupport::TestCase
     assert_nil @bridge.reload.scene, "the original stays ready to run again"
   end
 
+  test "a copy takes the challenges, each with its own scene, none placed" do
+    @bell.challenges.create!(name: "Shore the Wall", size: 4, scene_plan: @bridge, traits: [ "Slick stones" ])
+    @bell.challenges.create!(name: "The Tide-Saint Stirs", kind: "campaign", size: 6)
+
+    copy = @bell.copy!(to: identities(:pip))
+
+    shore, saint = copy.challenges.ordered.to_a
+    assert_equal [ "Shore the Wall", copy.scene_plans.find_by!(title: "The Rotten Bridge"), [ "Slick stones" ], nil ], [ shore.name, shore.scene_plan, shore.traits, shore.pool ]
+    assert_equal [ "The Tide-Saint Stirs", nil ], [ saint.name, saint.scene_plan ]
+    assert_equal 2, @bell.challenges.count
+  end
+
+  test "running places the adventure-wide campaign challenges, hidden, and leaves the rest to place" do
+    @bell.challenges.create!(name: "The Tide-Saint Stirs", kind: "campaign", size: 6)
+    @bell.challenges.create!(name: "Smugglers' patience", kind: "timer", size: 4)
+    @bell.challenges.create!(name: "Shore the Wall", kind: "campaign", size: 4, scene_plan: @bridge)
+
+    campaign = @bell.run!(gm: identities(:pip))
+
+    assert_equal [ [ "The Tide-Saint Stirs", "campaign", 6, true ] ], campaign.pools.map { [ _1.name, _1.kind, _1.size, _1.hidden ] }
+    assert_equal [ "Smugglers' patience", "Shore the Wall" ], campaign.adventure.challenges.unplaced.ordered.map(&:name)
+  end
+
   test "running over the plan's limit makes nothing" do
     assert_no_difference [ -> { Campaign.count }, -> { Adventure.count }, -> { ScenePlan.count } ] do
       assert_raises(ActiveRecord::RecordInvalid) { @bell.run!(gm: identities(:gwen)) }

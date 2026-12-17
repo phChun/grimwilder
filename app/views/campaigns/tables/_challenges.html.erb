@@ -1,0 +1,20 @@
+<%# locals: (campaign:, challenges:) %>
+<%# Planned challenges (Challenge) on the GM table: each with its dice, and Place (it becomes a pool here, Challenge#place!) or, once placed, Placed with a link down to its pool card. %>
+<ul class="challenge-list challenge-list--table">
+  <% challenges.each do |challenge| %>
+    <li id="<%= dom_id(challenge, :table) %>" class="challenge-item">
+      <div class="challenge-item__main">
+        <p class="challenge-item__head">
+          <strong class="challenge-item__name"><%= challenge.name %></strong>
+          <span class="challenge-item__dice"><%= challenge.dice_label %></span>
+          <span class="field__hint"><%= challenge.kind.capitalize %><%= " · hidden" if challenge.hidden? %></span>
+        </p>
+      </div>
+      <% if challenge.placed? %>
+        <a href="#<%= dom_id(challenge.pool) %>" class="button button--small button--ghost" aria-label="<%= challenge.name %> is placed: go to its pool">Placed</a>
+      <% elsif campaign.playable? %>
+        <%= button_to "Place", campaign_challenge_placement_path(campaign, challenge), class: "button button--small", "aria-label": "Place #{challenge.name} on the table" %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

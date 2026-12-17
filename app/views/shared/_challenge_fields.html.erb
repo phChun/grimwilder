@@ -1,0 +1,25 @@
+<%# locals: (record:, scope:, id:) %>
+<%# A challenge's write-up (ChallengeDetails, pg. 101–102) on a Pool or a planned Challenge: 2 traits, 3 moves, a fail state, all optional. scope: the form's param name (pool, challenge). id keeps the fields' ids apart when a page has several of these. %>
+<fieldset class="field challenge-fields">
+  <legend class="field__label">Traits</legend>
+  <% ChallengeDetails::TRAIT_COUNT.times do |index| %>
+    <label class="visually-hidden" for="<%= id %>_trait_<%= index %>">Trait <%= index + 1 %></label>
+    <input type="text" id="<%= id %>_trait_<%= index %>" name="<%= scope %>[traits][]" value="<%= record.traits[index] %>" maxlength="<%= ChallengeDetails::LINE_LIMIT %>" autocomplete="off" placeholder="<%= index.zero? ? "Barnacles turn blades" : "Another trait" %>" class="field__input">
+  <% end %>
+  <p class="field__hint">What makes it hard to deal with. Skip the obvious.</p>
+</fieldset>
+
+<fieldset class="field challenge-fields">
+  <legend class="field__label">Moves</legend>
+  <% ChallengeDetails::MOVE_COUNT.times do |index| %>
+    <label class="visually-hidden" for="<%= id %>_move_<%= index %>">Move <%= index + 1 %></label>
+    <input type="text" id="<%= id %>_move_<%= index %>" name="<%= scope %>[moves][]" value="<%= record.moves[index] %>" maxlength="<%= ChallengeDetails::LINE_LIMIT %>" autocomplete="off" placeholder="<%= index.zero? ? "Drag someone under" : "Another move" %>" class="field__input">
+  <% end %>
+  <p class="field__hint">What it does when you make a move.</p>
+</fieldset>
+
+<div class="field">
+  <label class="field__label" for="<%= id %>_fail_state">Fail state</label>
+  <input type="text" id="<%= id %>_fail_state" name="<%= scope %>[fail_state]" value="<%= record.fail_state %>" maxlength="<%= ChallengeDetails::FAIL_STATE_LIMIT %>" autocomplete="off" placeholder="The bell rings three times before dawn" class="field__input">
+  <p class="field__hint">What happens if the party doesn't clear it in time.</p>
+</div>

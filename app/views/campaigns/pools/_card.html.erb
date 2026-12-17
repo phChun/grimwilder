@@ -18,23 +18,8 @@
     </ol>
   <% end %>
 
-  <% if pool.challenge? %>
-    <%# Challenge details (Pool::Challenge): this card is on the GM table only, so players never see them. %>
-    <dl class="pool-card__challenge">
-      <% if pool.traits.any? %>
-        <dt>Traits</dt>
-        <% pool.traits.each do |trait| %><dd><%= trait %></dd><% end %>
-      <% end %>
-      <% if pool.moves.any? %>
-        <dt>Moves</dt>
-        <% pool.moves.each do |move| %><dd><%= move %></dd><% end %>
-      <% end %>
-      <% if pool.fail_state.present? %>
-        <dt>Fail state</dt>
-        <dd><%= pool.fail_state %></dd>
-      <% end %>
-    </dl>
-  <% end %>
+  <%# Its write-up (ChallengeDetails): this card is on the GM table only, so players never see it. %>
+  <%= render "shared/challenge_details", record: pool %>
 
   <% if pool.depleted? %>
     <p class="pool-card__outcome"><%= restock ? "All gone." : pool.outcome %></p>
@@ -94,7 +79,7 @@
         <details class="fold pool-card__challenge-edit">
           <summary class="fold__summary"><span class="fold__title">Challenge details</span></summary>
           <%= form_with url: campaign_pool_path(pool.campaign, pool), method: :patch, class: "pool-card__challenge-form" do %>
-            <%= render "campaigns/pools/challenge_fields", pool: pool, id: dom_id(pool, :challenge) %>
+            <%= render "shared/challenge_fields", record: pool, scope: "pool", id: dom_id(pool, :challenge) %>
             <button type="submit" class="button button--small">Save challenge details</button>
           <% end %>
         </details>

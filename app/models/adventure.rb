@@ -17,7 +17,8 @@ class Adventure < ApplicationRecord
   belongs_to :identity, optional: true # nil only for a campaign's copy whose owner's account was removed
   belongs_to :campaign, optional: true
   belongs_to :source_adventure, class_name: "Adventure", optional: true
-  # Plans before sessions: a plan points at its session.
+  # Challenges, then plans, then sessions: each points at the next.
+  has_many :challenges, dependent: :delete_all
   has_many :scene_plans, dependent: :delete_all
   has_many :scene_collections, dependent: :delete_all
 

@@ -13,7 +13,7 @@ class PoolTest < ActiveSupport::TestCase
 
     assert_equal [ "first trait", "second" ], @pool.traits
     assert_equal %w[ a b c ], @pool.moves
-    assert_equal Pool::Challenge::FAIL_STATE_LIMIT, @pool.fail_state.length
+    assert_equal ChallengeDetails::FAIL_STATE_LIMIT, @pool.fail_state.length
     assert @pool.challenge?
 
     @pool.update!(traits: nil, moves: [], fail_state: " ")

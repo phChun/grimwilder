@@ -1,0 +1,9 @@
+<% content_for :title, "New challenge · #{@adventure.title}" %>
+
+<header class="page-header">
+  <p class="eyebrow"><%= link_to @adventure.title, adventure_path(@adventure) %></p>
+  <h1>New challenge</h1>
+  <% if @challenge.scene_plan %><p class="page-header__lede">For <%= @challenge.scene_plan.title %>.</p><% end %>
+</header>
+
+<%= render "adventures/challenges/form", challenge: @challenge, adventure: @adventure %>

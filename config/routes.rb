@@ -61,6 +61,7 @@ Rails.application.routes.draw do
     scope module: :adventures do
       resources :sessions, only: %i[ new create edit update destroy ] # SceneCollection
       resources :scenes, only: %i[ new create edit update destroy ] # ScenePlan
+      resources :challenges, only: %i[ new create edit update destroy ] # pools to place on the table
       resource :outline, only: %i[ edit update ] # the plan as lines of text
       resource :copy, only: :create
       resource :run, only: :create
@@ -136,6 +137,9 @@ Rails.application.routes.draw do
       resource :suspense, only: :update
 
       resource :plan, only: :show # the GM table's Plan: the campaign's own adventure, in the editor
+      resources :challenges, only: [] do
+        resource :placement, only: :create, module: :challenges # a planned challenge becomes a pool on the table
+      end
       resources :journals, only: %i[ index show update ] do # by membership: a player's journal
         resources :pages, only: %i[ new show create update destroy ], module: :journals do
           resource :favorite, only: %i[ create destroy ], module: :pages # the player stars it

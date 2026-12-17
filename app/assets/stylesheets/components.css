@@ -3247,6 +3247,19 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .scene-plan-form__crucibles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-2); }
 .outline-form__text { min-height: 20rem; }
 
+/* Planned challenges: in the editor under their scene, and on the GM table to place. */
+.scene-plans__challenges { display: grid; flex-basis: 100%; gap: var(--space-2); justify-items: start; padding-top: var(--space-2); border-top: 1px solid var(--line-soft); }
+.challenge-list { display: grid; gap: var(--space-2); width: 100%; margin: 0; padding: 0; list-style: none; }
+.challenge-item { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); border: 1px dashed var(--line); border-radius: var(--radius-control); }
+.challenge-item__main { display: grid; flex: 1 1 14rem; gap: var(--space-1); min-width: 0; }
+.challenge-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; }
+.challenge-item__name { font-family: var(--font-display); }
+.challenge-item__dice { font-family: var(--font-dice); font-weight: 600; color: var(--ember); }
+.challenge-item .button_to { margin: 0; }
+.scene-bar__challenges { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.ready-to-place { margin-top: var(--space-3); }
+.challenge-form__details { display: grid; gap: var(--space-3); }
+
 /* Vex on the Harm card (pg. 30): four toggles like harm's, the response's line under the lit one. */
 .vex { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
 .vex__label { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
