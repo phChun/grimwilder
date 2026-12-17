@@ -57,6 +57,14 @@ Rails.application.routes.draw do
 
   # Adventures: the plan (sessions of scenes), apart from any table. A
   # campaign's own copy is edited here too (Adventure).
+  # The library (public): Grimwilder's own adventures (Adventure::Official), to
+  # read, copy to your adventures or run. Before adventures, so "library"
+  # isn't read as an adventure's id.
+  resources :library_adventures, path: "adventures/library", controller: "adventures/library", only: %i[ index show ], param: :key do
+    resource :copy, only: :create, controller: "adventures/library/copies"
+    resource :run, only: :create, controller: "adventures/library/runs"
+  end
+
   resources :adventures, except: %i[ new edit ] do
     scope module: :adventures do
       resources :sessions, only: %i[ new create edit update destroy ] # SceneCollection

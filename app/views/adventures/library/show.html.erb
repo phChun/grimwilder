@@ -1,0 +1,83 @@
+<% content_for :title, "#{@adventure.title} · Adventure library" %>
+<% content_for :description, @adventure.summary.to_s.truncate(160, separator: " ") %>
+
+<%# A library adventure (Adventure::Official), all of it, GM notes included: it's an open book. Signed in, run it or copy it; signed out, sign in first. %>
+<header class="page-header">
+  <p class="eyebrow"><%= link_to "Library", library_adventures_path %></p>
+  <h1><%= @adventure.title %></h1>
+  <p class="page-header__lede"><%= @adventure.summary %></p>
+  <p class="library-adventure__facts">
+    <span><%= @adventure.credit %></span>
+    <% if @adventure.players_label %><span><%= @adventure.players_label %></span><% end %>
+    <span><%= pluralize(@adventure.sessions.size, "session") %></span>
+    <% unless @adventure.starting_level.nil? %><span>starts at level <%= @adventure.starting_level %></span><% end %>
+    <% if @adventure.pregens_only %><span>players pick from <%= pluralize(@adventure.pregens.size, "ready-made character") %></span><% end %>
+  </p>
+  <div class="library-adventure__actions">
+    <% if authenticated? %>
+      <%= button_to "Run it", library_adventure_run_path(@adventure), class: "button button--primary", form: { data: { turbo_confirm: "Start a new campaign running #{@adventure.title}? You'll GM it." } } %>
+      <%= button_to "Copy to my adventures", library_adventure_copy_path(@adventure), class: "button" %>
+    <% else %>
+      <%= link_to "Sign in to run it", new_session_path, class: "button button--primary" %>
+    <% end %>
+  </div>
+</header>
+
+<div class="stack library-adventure">
+  <section class="card stack" aria-labelledby="library-overview">
+    <h2 id="library-overview" class="card__title">Overview</h2>
+    <dl class="library-adventure__overview">
+      <% if @adventure.pitch %><div><dt>Pitch</dt><dd><%= @adventure.pitch %></dd></div><% end %>
+      <% if @adventure.setting %><div><dt>Setting</dt><dd><%= @adventure.setting %></dd></div><% end %>
+      <% if @adventure.party_is.any? %><div><dt>The party is</dt><dd><%= @adventure.party_is.to_sentence %></dd></div><% end %>
+      <% if @adventure.party_never %><div><dt>But never</dt><dd><%= @adventure.party_never %></dd></div><% end %>
+      <% if @adventure.group_arc %><div><dt>Group arc</dt><dd><%= @adventure.group_arc %></dd></div><% end %>
+      <% if @adventure.optional_rules.any? %>
+        <div><dt>Optional rules</dt><dd><%= @adventure.optional_rules.map { |rule| name, page = Campaign::OptionalRules::RULES.fetch(rule); "#{name} (pg. #{page})" }.to_sentence %></dd></div>
+      <% end %>
+    </dl>
+  </section>
+
+  <% @adventure.sessions.each_with_index do |session, index| %>
+    <section class="card stack" aria-labelledby="library-session-<%= index + 1 %>">
+      <h2 id="library-session-<%= index + 1 %>" class="card__title">Session <%= index + 1 %>: <%= session.title %></h2>
+      <% if session.notes %><p class="scene-plans__notes"><%= session.notes %></p><% end %>
+      <ol class="library-adventure__scenes">
+        <% session.scenes.each do |scene| %>
+          <li class="library-adventure__scene">
+            <h3 class="scene-plans__title"><%= scene.title %><% if (rule = scene.spotlight_rule) %> <span class="chip chip--small chip--spotlight" title="pg. <%= rule["pages"] %>">Spotlight: <%= rule["name"] %></span><% end %></h3>
+            <% if scene.opening %><p class="scene-plans__opening"><%= scene.opening %></p><% end %>
+            <% if scene.story_question %><p class="field__hint">Story roll: <%= scene.story_question %></p><% end %>
+            <% if scene.notes %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
+            <% if (crucibles = scene.crucible_keys.filter_map { |key| Crucible.all.find { _1.key == key } }).any? %>
+              <p class="scene-plans__crucibles"><span class="field__hint">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip" %> <% end %></p>
+            <% end %>
+            <%= render partial: "adventures/library/challenge", collection: scene.challenges, as: :challenge %>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <% if @adventure.challenges.any? %>
+    <section class="card stack" aria-labelledby="library-challenges">
+      <h2 id="library-challenges" class="card__title">For the whole adventure</h2>
+      <%= render partial: "adventures/library/challenge", collection: @adventure.challenges, as: :challenge %>
+    </section>
+  <% end %>
+
+  <% if @adventure.pregens.any? %>
+    <section class="card stack" aria-labelledby="library-characters">
+      <h2 id="library-characters" class="card__title">Characters</h2>
+      <ul class="library-adventure__characters">
+        <% @adventure.pregens.each do |character| %>
+          <li>
+            <strong><%= character["name"] %></strong>
+            <span class="field__hint"><%= character["path"] %><% if (backgrounds = Array(character["backgrounds"]).map { _1["name"] }).any? %> · <%= backgrounds.to_sentence %><% end %></span>
+            <% if character["notes"] %><p class="scene-plans__notes"><%= character["notes"] %></p><% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

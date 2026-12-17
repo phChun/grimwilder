@@ -1,0 +1,264 @@
+# The Drowned Bell: Grimwilder's starter adventure (Adventure::Official).
+# Original fiction; only the rules' names come from the book. Each scene puts
+# one rule in the spotlight (config/grimwild.yml spotlights:), so a new table
+# learns Grimwild a mechanic at a time. DRAFT: for Shawn to edit before it ships.
+title: The Drowned Bell
+summary: >-
+  In the fen village of Saltmere a church bell sank with its tower a generation ago.
+  Now it rings under the water at every low tide, and each time it does, something walks out of the sea.
+  The party arrive escorting a cart of salt, and stay. A two-session starter that teaches Grimwild
+  one rule per scene, with ready-made characters at level 0.
+pitch: A sunken bell tolls at low tide, and the drowned answer it.
+setting: Saltmere, a fen village on a grey sea
+party_is: [hired escorts, strangers in town]
+party_never: welcome in the chapel
+group_arc: still the bell
+players_min: 3
+players_max: 5
+starting_level: 0
+optional_rules: [level_zero]
+pregens_only: true
+
+sessions:
+  - title: Salt and Fog
+    notes: |-
+      The party bring a cart of salt to Saltmere, and find out why no one else would.
+      Teach one rule per scene; say its name out loud the first time it comes up.
+      At the end, 1 XP each takes every character to level 1: their core talent and their last stat point.
+    scenes:
+      - title: The Rotten Bridge
+        spotlight: action_roll
+        opening: >-
+          The cart's back wheel is through the planks of the old bridge, the salt is shifting,
+          and the river underneath is rising fast.
+        notes: |-
+          Give each character one action roll to save the cart, the salt, the mule or each other.
+          Before each roll, say what's at stake. After it, read the result out: perfect, messy, grim.
+          A messy or grim is your cue for an impact move: a plank gives, a sack goes in, the mule panics.
+          If anyone rolls two 6s, stop and show them the critical choices.
+      - title: Fog on the Causeway
+        spotlight: vantage_thorns
+        opening: >-
+          The causeway to Saltmere vanishes into fog an arm's length ahead. Somewhere close, an oar knocks against wood.
+        notes: |-
+          Smugglers are running a boat alongside the causeway, and they don't want witnesses.
+          Spotting them is a Wits roll with a thorn for the fog; a fitting wise (the fen, smugglers) takes it away.
+          Ask each player what makes their idea certain, reasonable or doubtful; that's vantage, and it sets the thorns.
+          There are no difficulty numbers: only thorns.
+          Impact move idea: a hooked pole comes out of the fog for whoever's nearest the edge.
+        crucible_keys: [dangers]
+      - title: Saltmere
+        spotlight: story_details
+        opening: >-
+          Saltmere is twenty houses on stilts around a tower stump in the shallows. Every shutter is closed before dusk.
+        story_question: Is anyone at the inn willing to talk?
+        notes: |-
+          Ask each player to spend thread on something true about the village: who runs it, what it fears, what it's proud of.
+          Invite a tangle from each: a complication of their own making, for spark.
+          The opening story roll is the first story roll of the game: 2d, or 3d if they've earned good odds.
+          The innkeeper, Marit Dunne, knows the bell started ringing the night her son drowned.
+        crucible_keys: [settlements, buildings]
+      - title: Low Tide
+        spotlight: defense_roll
+        opening: >-
+          Under the water, a bell rings once. The tide pulls back from the seawall, and something climbs out of the mud.
+        notes: |-
+          The drowned come over the seawall: grey, slow, and much stronger than they look.
+          This is the GM's turn to teach suspense: spend it on impact moves aimed at the characters, and they make defense rolls.
+          You pick the stat to fit the danger. Perfect avoids it, messy softens it, grim takes it: a mark, or harm.
+          Give someone the chance to protect an ally, and take the hit for them.
+          Impact move idea: a drowned thing drags the cart toward the water, salt and all.
+      - title: Shore the Seawall
+        spotlight: pools
+        opening: >-
+          The seawall has a breach the width of a door, and the tide has turned. The whole village is carrying stones.
+        notes: |-
+          Put both pools on the table. Rolls that help the wall roll Shore the Wall; trouble rolls The Tide Turns.
+          Assists are the point here: everyone helps someone, rolls 1d, and shares any trouble.
+          When a task roll drops nothing, offer push (take a mark, drop 1d anyway) or pivot (a different, related win).
+          Whichever pool empties first decides the night. Either way, end the session here.
+        challenges:
+          - name: Shore the Wall
+            kind: task
+            size: 4
+            traits: [the stones are slick with weed]
+            moves: [a section of wall slumps, a villager is cut off by the water]
+            fail_state: The Tide Turns runs out
+          - name: The Tide Turns
+            kind: timer
+            size: 4
+
+  - title: The Bell Below
+    notes: |-
+      The characters are level 1 now: check they have their core talent and added their last stat point.
+      The village wants the bell silenced. The question is how, and who gets a say.
+    scenes:
+      - title: Ring It or Sink It
+        spotlight: quarrel
+        opening: >-
+          Morning. Sister Abeline has found the old chapel's bell-rope in the inn's rafters, still knotted to a rotten beam.
+        notes: |-
+          Open with the session start: spark for each player, thread back to 2, you take suspense, and recap last session.
+          The Cleric wants the bell rung, to wake the drowned saint who lies under it. The Fighter wants it sunk for good.
+          If neither will give way, it's a quarrel: agree the stakes, 2d each, the higher die wins.
+          The winner narrates; the loser has the last word; everyone involved takes spark. Ask whether a bond changed.
+      - title: Across the Saltmarsh
+        spotlight: montage
+        opening: >-
+          The drowned chapel is a mile out across the saltmarsh, and you can only reach it at night, when the water's lowest.
+        notes: |-
+          A montage: each player says how their character helps the crossing and rolls 2d.
+          Take the best result for how it goes for the group, then zoom in on the most interesting die.
+          Good beats to cut to: sucking mud, will-o'-wisps, a drowned thing sleeping in the reeds.
+        crucible_keys: [sites]
+      - title: The Bell-Warden
+        spotlight: challenge
+        opening: >-
+          The bell hangs in the chapel's flooded nave, and wrapped around it, crusted in barnacles, is the thing that rings it.
+        notes: |-
+          The Bell-Warden is a linked pool: break the Barnacled Shell, then stop The Tolling.
+          Read the traits out as you use them: they're what makes it hard.
+          The fail state is the bell ringing three times before dawn; foreshadow each toll so the players can see it coming.
+          Whatever they decided about the bell, this is where it happens.
+        crucible_keys: [dangers]
+        challenges:
+          - name: The Bell-Warden
+            kind: task
+            phases: 4d Barnacled Shell + 4d The Tolling
+            traits: [each toll rattles everyone who hears it, barnacles turn blades]
+            moves: [drag someone under, ring once more]
+            fail_state: The bell rings three times before dawn
+      - title: Morning After
+        spotlight: rest_downtime
+        opening: >-
+          The tide comes in quietly. For the first time in a generation, nothing rings.
+        notes: |-
+          Rest clears marks and harm. Then downtime: a full heal, and roll The Tide-Saint Stirs.
+          End the session for XP. If it's the last session, ask each player what their character does next.
+          If The Tide-Saint Stirs ever reaches 0d, that's the next adventure.
+
+# For the whole adventure: running it puts this on the table at once, hidden.
+challenges:
+  - name: The Tide-Saint Stirs
+    kind: campaign
+    size: 6
+    hidden: true
+    fail_state: The drowned saint wakes
+
+# Ready-made characters, level 0: no core talent yet, 3 stat points, one talent.
+pregens:
+  - name: Garrick Thole
+    path: Fighter
+    brawn: 3
+    agility: 2
+    wits: 1
+    presence: 1
+    talent_keys: [bulwark]
+    backgrounds:
+      - { name: Warrior, wises: [battle plans, improvised weapons, seawalls] }
+      - { name: Commoner, wises: [local customs, salt trade] }
+    traits: [protective, stubborn]
+    not_trait: gentle
+    desires: [harmony, honor]
+    not_desire: wealth
+    features: [a broad, scarred back, a carter's whip on his belt, salt in his beard]
+    weapons: A boat-hook and a dented round shield
+    arcs: [make things right, settle debts]
+    bonds:
+      - { to: Wisp Callow, bond: tense annoyance }
+      - { to: Sister Abeline, bond: complex respect }
+      - { to: Orrin Vale, bond: lowkey camaraderie }
+      - { to: Pell Fiddlewick, bond: playful camaraderie }
+    notes: Wants the bell sunk where no one can ever ring it again. Protective, not patient.
+  - name: Wisp Callow
+    path: Rogue
+    brawn: 1
+    agility: 3
+    wits: 2
+    presence: 1
+    talent_keys: [lurker]
+    backgrounds:
+      - { name: Scoundrel, wises: [escape routes, shady connections, the fen] }
+      - { name: Mariner, wises: [weather patterns, smugglers' coves] }
+    traits: [curious, quiet]
+    not_trait: honest
+    desires: [wealth, thrills]
+    not_desire: renown
+    features: [never seems to get wet, a smuggler's tattoo half burned off, soft boots]
+    weapons: Two thin knives and a coil of tarred rope
+    arcs: [escape my past, keep a secret]
+    bonds:
+      - { to: Garrick Thole, bond: playful rivalry }
+      - { to: Sister Abeline, bond: growing curiosity }
+      - { to: Orrin Vale, bond: lowkey trust }
+      - { to: Pell Fiddlewick, bond: deep kinship }
+    notes: Used to run salt with the smugglers on the causeway, and still owes them. Knows there's silver in the drowned chapel.
+  - name: Sister Abeline
+    path: Cleric
+    brawn: 1
+    agility: 1
+    wits: 2
+    presence: 3
+    talent_keys: [blessed]
+    backgrounds:
+      - { name: Clergy, wises: [allegories, faiths of the world, drowned saints] }
+      - { name: Healer, wises: [signs of ailment, herbal properties] }
+    traits: [caring, persistent]
+    not_trait: quiet
+    desires: [belonging, wisdom]
+    not_desire: power
+    features: [a salt-stained grey habit, a bell-shaped pendant, a voice that carries across water]
+    weapons: A heavy censer on a chain
+    arcs: [uncover the truth, prove myself]
+    bonds:
+      - { to: Garrick Thole, bond: complex trust }
+      - { to: Wisp Callow, bond: tense doubts }
+      - { to: Orrin Vale, bond: growing respect }
+      - { to: Pell Fiddlewick, bond: lowkey affection }
+    notes: Believes Saint Ysolde lies under the bell, and that ringing it properly will let her rest. Devoted, and sure of it.
+  - name: Orrin Vale
+    path: Wizard
+    brawn: 1
+    agility: 1
+    wits: 3
+    presence: 2
+    talent_keys: [colleagues]
+    backgrounds:
+      - { name: Sage, wises: [ancient histories, philosophy, bells and their founders] }
+      - { name: Eccentric, wises: [random facts, strange snacks] }
+    traits: [curious, confident]
+    not_trait: rash
+    desires: [knowledge, renown]
+    not_desire: love
+    features: [ink to the elbows, spectacles on a string, a satchel full of rubbings]
+    weapons: A brass-shod staff he insists is for walking
+    arcs: [uncover the truth, make something new]
+    bonds:
+      - { to: Garrick Thole, bond: lowkey respect }
+      - { to: Wisp Callow, bond: growing fascination }
+      - { to: Sister Abeline, bond: tense ambivalence }
+      - { to: Pell Fiddlewick, bond: playful annoyance }
+    notes: Wants to study the bell before anyone rings it or sinks it. Not a spellcaster yet; that comes at level 1.
+  - name: Pell Fiddlewick
+    path: Bard
+    brawn: 1
+    agility: 2
+    wits: 1
+    presence: 3
+    talent_keys: [jack-of-all-trades]
+    backgrounds:
+      - { name: Entertainer, wises: [legends & tales, crowd behaviors, sea shanties] }
+      - { name: Drifter, wises: [chance meetings, lay of the land] }
+    traits: [brave, caring]
+    not_trait: stubborn
+    desires: [belonging, glory]
+    not_desire: knowledge
+    features: [a patched coat of many colours, a fiddle with one string missing, a laugh you hear first]
+    weapons: A short sword and a very sharp tongue
+    arcs: [find belonging, just enjoy life]
+    bonds:
+      - { to: Garrick Thole, bond: deep loyalty }
+      - { to: Wisp Callow, bond: deep kinship }
+      - { to: Sister Abeline, bond: growing affection }
+      - { to: Orrin Vale, bond: playful camaraderie }
+    notes: The fifth, for a table of five. Friends with everyone, and the one who'll find a song about the bell.

@@ -1,0 +1,77 @@
+require "test_helper"
+
+# Every official adventure (config/adventures/*.yml) is built here, copied and
+# run, so a change to talents.yml, grimwild.yml or the crucibles can't quietly
+# break one: each pre-gen must save as a Character under the adventure's rules.
+class AdventureOfficialTest < ActiveSupport::TestCase
+  setup { @gm = identities(:tess) }
+
+  test "there's a starter, and every official adventure reads cleanly" do
+    assert_includes Adventure::Official.all.map(&:key), "drowned_bell"
+    Adventure::Official.all.each do |adventure|
+      assert adventure.title.present?, adventure.key
+      assert adventure.sessions.any?, adventure.key
+      adventure.scenes.each do |scene|
+        assert scene.spotlight.nil? || Grimwild.spotlights.key?(scene.spotlight), "#{adventure.key}: #{scene.title}'s spotlight"
+        scene.crucible_keys.each { |key| assert Crucible.find(key), "#{adventure.key}: #{scene.title}'s crucible #{key}" }
+      end
+      adventure.pregens.each do |pregen|
+        Array(pregen["talent_keys"]).each { |key| assert Talent.find_by_key(key), "#{adventure.key}: #{pregen["name"]}'s talent #{key}" }
+        assert_includes Grimwild.paths.keys, pregen["path"], "#{adventure.key}: #{pregen["name"]}"
+      end
+    end
+  end
+
+  test "every official adventure copies whole, its characters valid under its rules" do
+    Adventure::Official.all.each do |official|
+      copy = official.copy!(to: @gm)
+
+      assert_equal [ official.title, official.credit, official.key, @gm, nil ], [ copy.title, copy.credit, copy.source_key, copy.identity, copy.campaign ]
+      assert_equal official.sessions.map(&:title), copy.scene_collections.ordered.map(&:title)
+      assert_equal official.scenes.map(&:title), copy.scene_plans.ordered.map(&:title)
+      assert_equal official.scenes.map(&:spotlight), copy.scene_plans.ordered.map(&:spotlight)
+      assert_equal official.all_challenges.size, copy.challenges.count
+      assert_equal official.pregens.size, copy.pregens.count
+      copy.pregens.each do |character|
+        assert character.valid?, "#{official.key}: #{character.name}: #{character.errors.full_messages.to_sentence}"
+        assert_equal official.starting_level || 1, character.level, character.name
+        assert_equal 1, character.talents_to_choose + character.talent_keys.size, "#{character.name}: one talent at the start"
+        assert_empty character.talent_keys - Talent.all.map(&:key)
+      end
+    end
+  end
+
+  test "The Drowned Bell: level 0 characters with real sheets, a linked challenge and a hidden campaign clock" do
+    copy = Adventure::Official.find("drowned_bell").copy!(to: @gm)
+
+    assert_equal [ 0, [ "level_zero" ], true, 3, 5 ], [ copy.starting_level, copy.optional_rules, copy.pregens_only?, copy.players_min, copy.players_max ]
+    assert_equal [ "Salt and Fog", "The Bell Below" ], copy.scene_collections.ordered.map(&:title)
+    garrick = copy.pregens.find_by!(name: "Garrick Thole")
+    assert_equal [ 0, true, 7, [ "bulwark" ] ], [ garrick.level, garrick.level_zero?, Grimwild::STATS.sum { garrick.stat(_1) }, garrick.talent_keys ]
+    assert_equal [ "Warrior", "Commoner" ], garrick.backgrounds.map { _1["name"] }
+    assert_includes garrick.bonds, { "to" => "Wisp Callow", "bond" => "tense annoyance" }
+    warden = copy.challenges.find_by!(name: "The Bell-Warden")
+    assert_equal [ "4d Barnacled Shell + 4d The Tolling", "The Bell-Warden" ], [ warden.dice_label, warden.scene_plan.title ]
+    assert copy.challenges.adventure_wide.find_by!(name: "The Tide-Saint Stirs").hidden?
+  end
+
+  test "running one makes a campaign with its characters up for grabs, and leaves no copy behind" do
+    official = Adventure::Official.find("drowned_bell")
+
+    campaign = assert_no_difference -> { @gm.adventures.standalone.count } do
+      official.run!(gm: @gm)
+    end
+
+    assert_equal [ official.title, official.credit, "drowned_bell", false ], [ campaign.name, campaign.adventure.credit, campaign.adventure.source_key, campaign.players_make_characters? ]
+    assert_equal official.pregens.map { _1["name"] }.sort, campaign.characters.up_for_grabs.map(&:name).sort
+    assert campaign.pools.find_by!(name: "The Tide-Saint Stirs").hidden?
+    assert_equal 0, campaign.starting_level
+  end
+
+  test "over the plan's limit, running builds nothing" do
+    gwen = identities(:gwen)
+    assert_no_difference [ -> { Campaign.count }, -> { Adventure.count }, -> { Character.count } ] do
+      assert_raises(ActiveRecord::RecordInvalid) { Adventure::Official.find("drowned_bell").run!(gm: gwen) }
+    end
+  end
+end

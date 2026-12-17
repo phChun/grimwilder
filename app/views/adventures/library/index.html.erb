@@ -1,0 +1,27 @@
+<% content_for :title, "Adventure library" %>
+<% content_for :description, "Ready-to-run adventures for Grimwild: read every scene, then run one with your table or copy it to change." %>
+
+<header class="page-header">
+  <p class="eyebrow"><%= authenticated? ? link_to("Adventures", adventures_path) : "Adventures" %></p>
+  <h1>Library</h1>
+  <p class="page-header__lede">Adventures ready to run: read every scene, then run one with your table, or copy it to your adventures and make it your own.</p>
+</header>
+
+<%# Grimwilder's own adventures (Adventure::Official), each opening its page. %>
+<ul class="tool-grid__list campaign-list" aria-label="Adventures in the library">
+  <% @adventures.each do |adventure| %>
+    <li class="campaign-card">
+      <%= link_to library_adventure_path(adventure), class: "tool-card tool-card--ready campaign-card__link" do %>
+        <span class="campaign-card__role"><%= adventure.credit %></span>
+        <span class="tool-card__name"><%= adventure.title %></span>
+        <% if adventure.pitch %><span class="campaign-card__pitch"><%= adventure.pitch %></span><% end %>
+        <span class="campaign-card__standing">
+          <span class="campaign-card__fact"><%= pluralize(adventure.sessions.size, "session") %></span>
+          <span class="campaign-card__fact"><%= pluralize(adventure.scenes.size, "scene") %></span>
+          <% if adventure.players_label %><span class="campaign-card__fact"><%= adventure.players_label %></span><% end %>
+          <% unless adventure.starting_level.nil? %><span class="campaign-card__fact">starts at level <%= adventure.starting_level %></span><% end %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

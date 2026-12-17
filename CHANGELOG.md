@@ -5,6 +5,8 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-17
 
+- **The adventure library**: under Adventures, a library of ready-to-run adventures that anyone can read, signed in or not. Run one to start a campaign, or copy it to your adventures and make it your own. ([#140](https://github.com/phChun/grimwilder/pull/140))
+- **The Drowned Bell**: Grimwilder's starter adventure for 3–5 players, two sessions that teach Grimwild one rule per scene, with five ready-made characters starting at level 0. ([#140](https://github.com/phChun/grimwilder/pull/140))
 - **Spotlights**: give a planned scene a rule to show off, such as montages, pools or quarrels. While it's on, the GM table explains the rule in a few lines with the book's pages, and links straight to the montage, quarrel or story roll it's about. ([#139](https://github.com/phChun/grimwilder/pull/139))
 - **Make characters for an adventure**: in an adventure's Make Characters card, create ready-to-play characters with the usual character form, under its rules (a level 0 start, the paths it allows). They stay out of your Characters page; running the adventure puts them at the new table, up for grabs, for players to pick. ([#137](https://github.com/phChun/grimwilder/pull/137))
 - **Challenges in the plan**: give a scene its challenges (a pool's dice or linked phases, with traits, moves and a fail state), or give the whole adventure some. While that scene is on, the GM table lists them with Place, which puts the pool on the table; the adventure's own ones wait under Ready to place, and running an adventure puts its campaign pools on the table, hidden. ([#136](https://github.com/phChun/grimwilder/pull/136))
