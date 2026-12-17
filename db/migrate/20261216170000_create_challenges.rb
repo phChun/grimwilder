@@ -1,4 +1,4 @@
-# Challenges planned in an adventure (pg. 101–102): a pool to place on the
+# Challenges planned in an adventure (pg. 105): a pool to place on the
 # table when its scene comes up, with its traits, moves and fail state.
 
 class CreateChallenges < ActiveRecord::Migration[8.2]

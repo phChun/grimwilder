@@ -1,4 +1,4 @@
-# A pool written up as a challenge (pg. 101–102): up to 2 traits, 3 moves and
+# A pool written up as a challenge (pg. 105): up to 2 traits, 3 moves and
 # a fail state, for the GM's eyes.
 
 class AddChallengeDetailsToPools < ActiveRecord::Migration[8.2]

@@ -1,5 +1,5 @@
 <%# locals: (scene:, adventure:, framed: nil, cancel_url: nil, frame: nil) %>
-<%# A scene in the plan: a title, then all optional: what to read aloud as it opens (scenes open mid-action), notes for the GM, the question for a story roll as it opens (starting the scene opens the story roll with it), up to 3 crucibles, and its session (blank: unsorted). framed: its own panel (the edit page). With cancel_url, Cancel sits beside the button and loads the frame back. %>
+<%# A scene in the plan: a title, then all optional: what to read aloud as it opens (scenes open mid-action), notes for the GM, the question for a story roll as it opens (starting the scene opens the story roll with it), a spotlight (the rule it shows off), up to 3 crucibles, and its session (blank: unsorted). framed: its own panel (the edit page). With cancel_url, Cancel sits beside the button and loads the frame back. %>
 <% id = "scene_plan_#{scene.id || "new"}" %>
 <% sessions = adventure.scene_collections.ordered.to_a %>
 <%= form_with model: scene, url: scene.new_record? ? adventure_scenes_path(adventure) : adventure_scene_path(adventure, scene), class: class_names("stack scene-plan-form", "panel": framed), data: { turbo_frame: "_top" } do |form| %>
@@ -21,6 +21,11 @@
     <%= form.label :story_question, class: "field__label", for: "#{id}_story_question" do %>Story roll question <small>(optional)</small><% end %>
     <%= form.text_field :story_question, id: "#{id}_story_question", maxlength: 200, autocomplete: "off", placeholder: "Are the guards awake?", class: "field__input", "aria-describedby": "#{id}_story_hint" %>
     <p id="<%= id %>_story_hint" class="field__hint">Starting the scene opens the story roll with this question, to pick the odds and who rolls.</p>
+  </div>
+  <div class="field">
+    <%= form.label :spotlight, class: "field__label", for: "#{id}_spotlight" do %>Spotlight <small>(optional)</small><% end %>
+    <%= form.select :spotlight, spotlight_options, { include_blank: "None" }, id: "#{id}_spotlight", class: "field__input", "aria-describedby": "#{id}_spotlight_hint" %>
+    <p id="<%= id %>_spotlight_hint" class="field__hint">A rule this scene shows off. While it's on, the GM table explains it, with the book's pages.</p>
   </div>
   <fieldset class="fieldset">
     <legend class="field__label">Crucibles <small>(up to <%= ScenePlan::CRUCIBLE_LIMIT %>)</small></legend>

@@ -202,14 +202,17 @@ class TablesTest < ActionDispatch::IntegrationTest
       assert_select "input[name='scene_plan[story_question]']"
       assert_select "textarea[name='scene_plan[opening]']"
       assert_select "select[name='scene_plan[crucible_keys][]']", ScenePlan::CRUCIBLE_LIMIT
+      assert_select "select[name='scene_plan[spotlight]'] option[value=montage]", "Montage"
       assert_select ".scene-plan-form__actions input[type=submit][value='Add scene'] + a.button--danger[href=?][data-turbo-frame=new_scene_plan_unsorted]", adventure_path(adventure), text: "Cancel"
     end
 
     post adventure_scenes_path(adventure), params: { scene_plan: { title: "The bridge at Mirefall", opening: "The planks give way.", notes: "Toll-keepers want a bribe.",
-      story_question: "Is the bridge guarded?", crucible_keys: [ "", Crucible.all.first.key, "no-such-crucible" ] } }
+      story_question: "Is the bridge guarded?", spotlight: "montage", crucible_keys: [ "", Crucible.all.first.key, "no-such-crucible" ] } }
     plan = @campaign.scene_plans.sole
     assert_redirected_to adventure_path(adventure, anchor: "scene_plan_#{plan.id}")
-    assert_equal [ "The planks give way.", [ Crucible.all.first.key ] ], [ plan.opening, plan.crucible_keys ]
+    assert_equal [ "The planks give way.", [ Crucible.all.first.key ], "montage" ], [ plan.opening, plan.crucible_keys, plan.spotlight ]
+    get adventure_path(adventure)
+    assert_select "##{ActionView::RecordIdentifier.dom_id(plan)} .chip--spotlight", "Spotlight: Montage"
     post adventure_scenes_path(adventure), params: { scene_plan: { title: " " } }
     assert_response :unprocessable_entity
     assert_select "turbo-frame#new_scene_plan_unsorted .form-error"
@@ -239,6 +242,11 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select ".scene-bar__question a[href=?][data-turbo-frame=modal]", story, "Roll it"
     assert_select ".scene-bar__notes .scene-plans__opening", /The planks give way/
     assert_select ".scene-bar__notes .scene-plans__crucibles a[href=?]", crucible_path(Crucible.all.first.key)
+    assert_select ".scene-bar__notes .spotlight-card" do
+      assert_select ".spotlight-card__title", /How this works: Montage/
+      assert_select ".spotlight-card__pages", "pg. 17"
+      assert_select ".spotlight-card__action a[href=?][data-turbo-frame=modal]", new_campaign_montage_path(@campaign), "Call a montage"
+    end
     get campaign_table_path(@campaign)
     assert_select "[data-controller=modal-opener]", 0, "it opens once"
 

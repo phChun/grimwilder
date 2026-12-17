@@ -1,7 +1,7 @@
 # An adventure's challenges (Challenge): a scene's (scene=), placed on the
 # table when that scene is on, or the whole adventure's. Each is a pool's
 # name, kind and dice (or linked phases), and its write-up: traits, moves and
-# a fail state (pg. 101–102).
+# a fail state (pg. 105).
 class Adventures::ChallengesController < ApplicationController
   include AdventureScoped
 

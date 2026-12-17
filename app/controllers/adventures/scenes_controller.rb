@@ -44,7 +44,7 @@ class Adventures::ScenesController < ApplicationController
     # A scene can move to another session on its own (the Move menu), so
     # each field is only set when it's sent.
     def scene_params
-      params.expect(scene_plan: [ :title, :opening, :notes, :story_question, :scene_collection_id, crucible_keys: [] ]).tap do |permitted|
+      params.expect(scene_plan: [ :title, :opening, :notes, :story_question, :spotlight, :scene_collection_id, crucible_keys: [] ]).tap do |permitted|
         permitted[:scene_collection] = @adventure.scene_collections.find_by(id: permitted.delete(:scene_collection_id)) if permitted.key?(:scene_collection_id)
       end
     end

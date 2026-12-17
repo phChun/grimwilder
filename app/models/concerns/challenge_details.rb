@@ -1,4 +1,4 @@
-# A challenge's write-up (pg. 101–102): up to 2 traits (what makes it hard to
+# A challenge's write-up (pg. 105): up to 2 traits (what makes it hard to
 # deal with), 3 moves (what it does when the GM makes a move) and a fail state
 # (what happens if the pool runs out against the party). All optional, set by
 # the GM, and shown only to GMs for now; the book says players should usually

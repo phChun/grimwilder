@@ -1,0 +1,7 @@
+<%# locals: (campaign:, key:, rule:) %>
+<%# How this works: the rule the scene's plan puts in the spotlight (config/grimwild.yml spotlights:), in our words with the book's pages, and the table's own action for it where there is one (SpotlightsHelper). %>
+<section class="spotlight-card" aria-labelledby="spotlight-<%= key %>">
+  <h3 id="spotlight-<%= key %>" class="spotlight-card__title">How this works: <%= rule["name"] %> <small class="spotlight-card__pages">pg. <%= rule["pages"] %></small></h3>
+  <p class="spotlight-card__summary"><%= rule["summary"] %></p>
+  <% if (action = spotlight_action(key, campaign)) %><div class="spotlight-card__action"><%= action %></div><% end %>
+</section>
