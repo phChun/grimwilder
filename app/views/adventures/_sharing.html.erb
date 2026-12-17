@@ -1,0 +1,43 @@
+<%# locals: (adventure:) %>
+<%# Share in the library (Adventure::Publishing): the author sends the adventure as it is now, agreeing to CC BY 4.0, and an admin approves it before it's listed (PublishedAdventure). Later edits change nothing there until sent again; the listed one stays until the new one's approved. %>
+<% publication = adventure.publication %>
+<% reasons = adventure.unpublishable_reasons %>
+<details id="sharing" class="card sheet-fold" data-details-memory-target="section" data-section="adventure-sharing">
+  <summary class="gm-fold__summary">
+    <h2 class="card__title sheet-fold__title">Share in the library <small class="field__hint"><%= if publication&.waiting? then "waiting for review" elsif publication&.hidden? then "taken down" elsif publication&.listed? then "listed" else "not shared" end %></small></h2>
+    <%= icon(:chevron, size: 18) %>
+  </summary>
+  <div class="stack">
+    <% if publication&.hidden? %>
+      <p class="form-error">An admin took it out of the library<%= ": #{publication.review_note}" if publication.review_note %>. Send it again to ask for it back.</p>
+    <% elsif publication&.review_note && !publication.waiting? %>
+      <p class="form-error">Not approved: <%= publication.review_note %></p>
+    <% end %>
+
+    <% if publication&.listed? %>
+      <p>In the library as <%= link_to publication.blueprint.title, library_adventure_path(publication.key) %> since <%= l(publication.approved_at.to_date, format: :long) %>. <%= library_usage(Adventure::Library.usage([ publication.key ]).fetch(publication.key)) %>.</p>
+    <% end %>
+
+    <% if publication&.waiting? %>
+      <p>Sent <%= time_ago_in_words(publication.submitted_at) %> ago, waiting for an admin to look it over.<%= " The library keeps the last approved version until then." if publication.listed? %></p>
+      <%= button_to (publication.data ? "Withdraw these changes" : "Withdraw it"), adventure_publication_path(adventure), method: :delete, params: { changes_only: 1 }, class: "button button--small" %>
+    <% else %>
+      <p class="field__hint">Everything in it is shared, GM notes, openings and characters included, credited to <%= Current.identity.display_name %>. An admin reads it before it's listed. Later edits stay here until you send them.</p>
+      <% if reasons.any? %>
+        <p class="field__hint"><%= reasons.join(" ") %></p>
+      <% else %>
+        <%= form_with url: adventure_publication_path(adventure), class: "stack" do |form| %>
+          <label class="check">
+            <%= form.check_box :licence, { required: true }, "1", nil %>
+            <span>I wrote it, and share it under <%= link_to "CC BY 4.0", PublishedAdventure::LICENCE_URL, rel: "license noopener", target: "_blank" %>: anyone may copy, change and run it, crediting me.</span>
+          </label>
+          <%= form.submit (publication&.listed? ? "Send changes for review" : "Send for review"), class: "button" %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if publication&.data %>
+      <%= button_to "Take it out of the library", adventure_publication_path(adventure), method: :delete, class: "button button--small button--danger", form: { data: { turbo_confirm: "Take #{adventure.title} out of the library? Copies people already made stay theirs." } } %>
+    <% end %>
+  </div>
+</details>

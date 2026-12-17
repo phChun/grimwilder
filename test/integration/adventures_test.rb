@@ -64,6 +64,17 @@ class AdventuresTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "choosing level 0 saves the overview, turning on the Level 0 rule, rather than refusing it all" do
+    adventure = identities(:tess).adventures.create!(title: "The Monster of the Marsh")
+    sign_in_as identities(:tess)
+
+    patch adventure_path(adventure), params: { adventure: { title: "The Monster of the Marsh", summary: "Something in the marsh woke up.", pitch: "Home was boring, until today.",
+      party_is: [ "Locals", "Oblivious" ], starting_level: "0", pregens_only: "1", allowed_paths: [ "", *Grimwild.paths.keys ], optional_rules: [ "" ] } }
+    assert_redirected_to adventure_path(adventure, anchor: "overview")
+    adventure.reload
+    assert_equal [ "Something in the marsh woke up.", 0, [ "level_zero" ], [], true ], [ adventure.summary, adventure.starting_level, adventure.optional_rules, adventure.allowed_paths, adventure.pregens_only? ]
+  end
+
   test "a campaign's plan takes only a title and summary, and co-GMs plan it too" do
     campaign = campaigns(:bramblewood)
     plan = campaign.adventure!

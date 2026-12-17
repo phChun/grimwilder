@@ -1323,6 +1323,21 @@ form.button_to, .button_to { margin: 0; }
 .library-adventure__scene .scene-plans__title { margin: 0; font-size: 1.05rem; }
 .library-adventure__scene .scene-plans__notes, .library-adventure__characters .scene-plans__notes { white-space: pre-line; }
 .library-adventure__characters { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.library-section + .library-section { margin-top: var(--space-6); }
+.library-section__title { margin: 0 0 var(--space-3); font-size: 1.2rem; }
+.library-report { margin-top: var(--space-5); }
+.library-report > summary { list-style: none; }
+.library-report__form { margin-top: var(--space-3); }
+
+/* Admin › Library: what's waiting, reports, and what's listed. */
+.admin-review-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.admin-review { display: grid; gap: var(--space-2); }
+.admin-review__head, .admin-review__reason { margin: 0; }
+.admin-review__reason { white-space: pre-line; }
+.admin-review__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.admin-review__actions > form { margin: 0; }
+.admin-review__form { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0; }
+.admin-review__form .field__input { flex: 1 1 14rem; width: auto; }
 
 
 /* The GM table's roller: results as tiles, the smash as a band, and the kept
@@ -1957,7 +1972,7 @@ body:has(.roll-call__pill:not(.table-question__pill):not([hidden])) .table-quest
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  width: min(28rem, calc(100% - 32px));
+  width: min(32rem, calc(100% - 32px));
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -1966,21 +1981,32 @@ body:has(.roll-call__pill:not(.table-question__pill):not([hidden])) .table-quest
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 4px 4px 4px 16px;
+  padding: 6px 4px 6px 14px;
+  border-left: 5px solid var(--grim);
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--grim-bg) 92%, black);
-  box-shadow: inset 0 0 0 1px var(--grim-line), 0 12px 32px -8px rgb(0 0 0 / 0.85);
+  background: color-mix(in srgb, var(--grim) 22%, var(--grim-bg));
+  box-shadow: inset 0 0 0 1px var(--grim-line), 0 16px 40px -6px rgb(0 0 0 / 0.95), 0 0 0 4px rgb(0 0 0 / 0.35);
   pointer-events: auto;
-  animation: toast-in 180ms ease-out;
+  animation: toast-in 180ms ease-out, toast-nudge 420ms 180ms ease-in-out;
 }
 
 .toast[hidden] { display: none; }
-.toast--notice { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong), 0 12px 32px -8px rgb(0 0 0 / 0.85); }
+.toast--notice {
+  border-left-color: var(--ember);
+  background: color-mix(in srgb, var(--ember) 10%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 16px 40px -6px rgb(0 0 0 / 0.95), 0 0 0 4px rgb(0 0 0 / 0.35);
+  animation: toast-in 180ms ease-out;
+}
 .toast--notice .toast__close { color: var(--muted); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-12px); } }
+/* A failure gives one small shake as it lands, so it's noticed. */
+@keyframes toast-nudge { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
-.toast__message { flex: 1; margin: 0; padding: 10px 0; color: var(--text); }
+.toast__icon { display: grid; flex: none; place-items: center; color: var(--grim); }
+.toast--notice .toast__icon { color: var(--ember); }
+.toast__message { flex: 1; margin: 0; padding: 10px 0; color: var(--text); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.toast--notice .toast__message { font-weight: 500; }
 .toast__close { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--grim); cursor: pointer; }
 .toast__close:hover { background: var(--surface-2); color: var(--text); }
 
@@ -2482,7 +2508,8 @@ li.popover__head { margin: 0; padding-left: var(--space-3); }
 .campaign-hero { display: flex; flex-direction: column; gap: 14px; padding-bottom: 32px; border-bottom: 1px solid var(--line-soft); }
 .campaign-hero .eyebrow { margin: 0; }
 .campaign-hero__title { margin: 0; font-size: clamp(2.4rem, 7vw, 3.75rem); line-height: 1.02; }
-.campaign-hero__credit { margin: 0; font-size: 0.9rem; color: var(--dim); }
+.campaign-hero__credit { margin: 0; font-size: 0.9rem; font-style: italic; color: var(--muted); }
+.campaign-hero__credit a { color: var(--text-soft); }
 .campaign-hero__pitch { max-width: 36rem; margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.35rem; line-height: 1.4; color: var(--text-soft); }
 .campaign-hero__pitch--empty { font-family: var(--font-ui); font-style: normal; font-size: 0.95rem; color: var(--dim); }
 .campaign-hero__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3) var(--space-5); margin: var(--space-2) 0 0; }
@@ -3258,7 +3285,8 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .scene-bar__notes .scene-plans__crucibles { margin-top: var(--space-2); }
 
 /* Adventures (the planner): the editor's header, a scene's opening and crucibles, the quick outline. */
-.adventure__credit { margin: 0; font-size: 0.9rem; color: var(--dim); }
+.adventure__credit { margin: 0; font-size: 0.9rem; font-style: italic; color: var(--muted); }
+.adventure__credit a { color: var(--text-soft); }
 .adventure__summary { white-space: pre-line; }
 .adventure__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
 .adventure__actions .button_to { margin: 0; }

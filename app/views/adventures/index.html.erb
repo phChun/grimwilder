@@ -27,7 +27,7 @@
         <div class="campaign-card__menu" data-menu-target="panel">
           <%= render "shared/popover_head", title: adventure.title %>
           <%= button_to "Make a copy", adventure_copy_path(adventure), class: "button button--small", "aria-label": "Copy #{adventure.title}" %>
-          <%= button_to "Delete", adventure_path(adventure), method: :delete, class: "button button--small button--delete", "aria-label": "Delete #{adventure.title}", form: { data: { turbo_confirm: "Delete #{adventure.title}? Campaigns already running it keep their own copy." } } %>
+          <%= button_to "Delete", adventure_path(adventure), method: :delete, class: "button button--small button--delete", "aria-label": "Delete #{adventure.title}", form: { data: { turbo_confirm: "Delete #{adventure.title}? Campaigns already running it keep their own copy#{", and it leaves the library" if adventure.publication&.data}." } } %>
         </div>
       </details>
     </li>

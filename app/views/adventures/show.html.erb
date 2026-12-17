@@ -1,11 +1,11 @@
 <% content_for :title, @adventure.campaign ? "Plan · #{@adventure.campaign.name}" : @adventure.title %>
 <% campaign = @adventure.campaign %>
 
-<%# The editor (Adventure), every card a fold (Expand all / Collapse all; remembered per adventure by details-memory): the overview, then each session (SceneCollection) with its scenes still to play (each with its challenges), two across when there's room, then Create new session and the unsorted scenes on one row, then the challenges for the whole adventure, then the pre-gens (a campaign's copy has none: they're at its table). For a campaign's own copy: "Planning for" the campaign, the session the last scene came from first and open (In progress), and a few played scenes at the foot; no Run it, and the pitch and rules stay in the campaign's settings. Each card's Add a scene opens its form in that card (scenes/_add). %>
+<%# The editor (Adventure), every card a fold (Expand all / Collapse all; remembered per adventure by details-memory): the overview, then each session (SceneCollection) with its scenes still to play (each with its challenges), two across when there's room, then Create new session and the unsorted scenes on one row, then the challenges for the whole adventure, then the pre-gens and Share in the library (a campaign's copy has neither: its characters are at its table). For a campaign's own copy: "Planning for" the campaign, the session the last scene came from first and open (In progress), and a few played scenes at the foot; no Run it, and the pitch and rules stay in the campaign's settings. Each card's Add a scene opens its form in that card (scenes/_add). %>
 <header class="page-header">
   <p class="eyebrow"><% if campaign %>Planning for <%= link_to campaign.name, campaign_table_path(campaign) %><% else %><%= link_to "Adventures", adventures_path %><% end %></p>
   <h1><%= @adventure.title %></h1>
-  <% if @adventure.credit %><p class="adventure__credit"><%= @adventure.credit %></p><% end %>
+  <% if (credit = adventure_credit(@adventure)) %><p class="adventure__credit"><%= credit %></p><% end %>
   <% if @adventure.summary %><p class="page-header__lede adventure__summary"><%= @adventure.summary %></p><% end %>
   <div class="adventure__actions">
     <% if campaign %>
@@ -99,6 +99,7 @@
 
   <% unless campaign %>
     <%= render "adventures/pregens", adventure: @adventure, pregens: @pregens %>
+    <%= render "adventures/sharing", adventure: @adventure %>
   <% end %>
 
   <% if @played.present? %>

@@ -8,7 +8,7 @@
 # A plan can be as thin as sessions with scene titles (Adventure::Outline):
 # everything but titles is optional.
 class Adventure < ApplicationRecord
-  include Copying, Running, Outline
+  include Copying, Running, Outline, Publishing
 
   TITLE_LIMIT = 120
   SUMMARY_LIMIT = 2000
@@ -35,6 +35,8 @@ class Adventure < ApplicationRecord
   validates :credit, length: { maximum: 200 }
   validates :players_min, :players_max, numericality: { only_integer: true, in: PLAYERS }, allow_nil: true
   validates :starting_level, numericality: { only_integer: true, in: 0..Grimwild::MAX_LEVEL }, allow_nil: true
+  # Starting at level 0 is the Level 0 rule (pg. 177): picking one turns on the other.
+  before_validation { self.optional_rules = optional_rules | [ "level_zero" ] if starting_level&.zero? }
   validate :players_in_order, :starting_level_zero_needs_its_rule
 
   # The adventures written apart from any table: the Adventures page's.

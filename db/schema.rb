@@ -284,6 +284,18 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.index ["membership_id"], name: "index_journal_pages_on_membership_id"
   end
 
+  create_table "library_reports", force: :cascade do |t|
+    t.integer "published_adventure_id", null: false
+    t.integer "identity_id"
+    t.string "reason", null: false
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["identity_id"], name: "index_library_reports_on_identity_id"
+    t.index ["published_adventure_id"], name: "index_library_reports_on_published_adventure_id"
+    t.index ["resolved_at"], name: "index_library_reports_on_resolved_at"
+  end
+
   create_table "magic_links", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "code", null: false
@@ -396,6 +408,22 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.index ["character_id", "use_key"], name: "index_pools_on_character_id_and_use_key", unique: true, where: "made_by_talent = 0"
     t.index ["character_id"], name: "index_pools_on_character_id"
     t.index ["last_rolled_by_id"], name: "index_pools_on_last_rolled_by_id"
+  end
+
+  create_table "published_adventures", force: :cascade do |t|
+    t.integer "identity_id", null: false
+    t.integer "adventure_id"
+    t.json "data"
+    t.json "pending_data"
+    t.string "licence", default: "CC BY 4.0", null: false
+    t.datetime "submitted_at"
+    t.datetime "approved_at"
+    t.datetime "hidden_at"
+    t.string "review_note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["adventure_id"], name: "index_published_adventures_on_adventure_id", unique: true
+    t.index ["identity_id"], name: "index_published_adventures_on_identity_id"
   end
 
   create_table "roll_calls", force: :cascade do |t|
@@ -565,6 +593,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
   add_foreign_key "game_dates", "campaigns", on_delete: :cascade
   add_foreign_key "items", "characters"
   add_foreign_key "journal_pages", "memberships", on_delete: :cascade
+  add_foreign_key "library_reports", "identities", on_delete: :nullify
+  add_foreign_key "library_reports", "published_adventures", on_delete: :cascade
   add_foreign_key "memberships", "campaigns"
   add_foreign_key "memberships", "identities"
   add_foreign_key "messages", "campaigns", on_delete: :cascade
@@ -579,6 +609,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
   add_foreign_key "pools", "campaigns"
   add_foreign_key "pools", "characters", on_delete: :cascade
   add_foreign_key "pools", "identities", column: "last_rolled_by_id"
+  add_foreign_key "published_adventures", "adventures", on_delete: :nullify
+  add_foreign_key "published_adventures", "identities", on_delete: :cascade
   add_foreign_key "roll_calls", "campaigns"
   add_foreign_key "roll_calls", "identities"
   add_foreign_key "roll_calls", "rolls"
