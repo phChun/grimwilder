@@ -5,6 +5,9 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-17
 
+- **Roomier confirmations**: the "Are you sure?" box is wider, with the question as its title and anything after it underneath. ([#144](https://github.com/phChun/grimwilder/pull/144))
+- **Share in the library's buttons sit together**: sending, withdrawing and taking an adventure out are a row of small buttons. ([#144](https://github.com/phChun/grimwilder/pull/144))
+- **Secrets for ready-made characters**: give a character made for an adventure, or one up for grabs, a secret. Only you see it; the player who picks the character finds it in their Character Secrets journal page. ([#144](https://github.com/phChun/grimwilder/pull/144))
 - **Grimwilder's own adventures are ordinary shared ones**: The Drowned Bell and any to come live in the library like a GM's, owned by an admin, so they get version numbers, review and reports, and are revised in the editor. ([#143](https://github.com/phChun/grimwilder/pull/143))
 - **Make an adventure official**: admins can make any shared adventure one of Grimwilder's own from its library page, listed first under From Grimwilder at an address of its own. A GM's keeps its author's credit. ([#143](https://github.com/phChun/grimwilder/pull/143))
 - **The Drowned Bell's characters look right**: Garrick's "a broad, scarred back" is one feature again, not two. ([#143](https://github.com/phChun/grimwilder/pull/143))

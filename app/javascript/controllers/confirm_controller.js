@@ -9,7 +9,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 // risky ones (.button--danger, Reset, Mark fallen). It answers false for
 // Cancel, Escape or a click outside.
 export default class extends Controller {
-  static targets = ["message", "cancelButton", "acceptButton"]
+  static targets = ["message", "detail", "cancelButton", "acceptButton"]
 
   connect() {
     this.method = (message, form, submitter) => this.ask(message, form, submitter)
@@ -28,7 +28,11 @@ export default class extends Controller {
     const deletes = Boolean(button?.matches(".button--delete")) || /^(delete|remove)\b/i.test(label)
     const danger = !deletes && Boolean(button?.matches(".button--danger, .button--danger-text"))
 
-    this.messageTarget.textContent = message
+    // "Take X out? Copies stay theirs.": the question as the title, the rest below.
+    const [, question, detail] = String(message).match(/^(.*?\?)\s+(.+)$/s) || [null, message, ""]
+    this.messageTarget.textContent = question
+    this.detailTarget.textContent = detail
+    this.detailTarget.hidden = !detail
     this.acceptButtonTarget.textContent = label
     this.acceptButtonTarget.classList.toggle("button--primary", !deletes && !danger)
     this.acceptButtonTarget.classList.toggle("button--danger", danger)

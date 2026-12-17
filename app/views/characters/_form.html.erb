@@ -126,6 +126,9 @@
     <section class="panel stack" aria-labelledby="form-story">
       <h2 id="form-story" class="panel__title">Story</h2>
       <%= render "characters/fields/story", character: character %>
+      <% if character.pregen? || Current.identity.memberships.gm.exists? %>
+        <%= render "characters/fields/secret", form: form, character: character %>
+      <% end %>
     </section>
   <% end %>
 

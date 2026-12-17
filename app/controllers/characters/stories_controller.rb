@@ -1,10 +1,11 @@
 # What changes for a character in play (the sheet's Story card): bonds, arcs
-# and notes. The owner edits it in the card, a turbo frame (show is the card,
+# and notes, and a ready-made one's secret. The owner edits it in the card, a turbo frame (show is the card,
 # edit its form); nothing else changes here.
 class Characters::StoriesController < ApplicationController
   include CharacterScoped
 
-  FIELDS = [ :notes, arcs: [], bonds: [ :to, :bond, :character_id ] ].freeze
+  # The secret is kept only on a ready-made character (Character::Secret).
+  FIELDS = [ :notes, :secret, arcs: [], bonds: [ :to, :bond, :character_id ] ].freeze
 
   # The card's contents, for the frame; on its own, the sheet.
   def show
