@@ -10,7 +10,7 @@ module Character::Advancement
   included do
     validates :level, numericality: { only_integer: true, in: 0..Grimwild::MAX_LEVEL }
     validates :level, numericality: { greater_than: 0, message: "can only be 0 for a character who started at level 0" }, unless: :level_zero?
-    before_validation(on: :create) { self.level = 0 if level_zero? }
+    before_validation(on: :create) { self.level = 0 if level_zero? && !duplicating }
     validates :xp, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   end
 

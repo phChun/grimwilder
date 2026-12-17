@@ -339,6 +339,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.boolean "made_by_talent", default: false, null: false
     t.boolean "tick", default: false, null: false
     t.boolean "goal", default: false, null: false
+    t.json "traits", default: [], null: false
+    t.json "moves", default: [], null: false
+    t.string "fail_state"
     t.index ["arcanum_id"], name: "index_pools_on_arcanum_id", unique: true
     t.index ["campaign_id"], name: "index_pools_on_campaign_id"
     t.index ["character_id", "use_key"], name: "index_pools_on_character_id_and_use_key", unique: true, where: "made_by_talent = 0"

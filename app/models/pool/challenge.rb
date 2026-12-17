@@ -1,0 +1,37 @@
+# A pool written up as a challenge (pg. 101–102): up to 2 traits (what makes
+# it hard to deal with), 3 moves (what it does when the GM makes a move) and a
+# fail state (what happens if the pool runs out against the party). All
+# optional, set by the GM, and shown only to GMs for now; the book says
+# players should usually know the fail state, so a "show it" box may follow.
+module Pool::Challenge
+  extend ActiveSupport::Concern
+
+  TRAIT_COUNT = 2
+  MOVE_COUNT = 3
+  # Each trait and move is cut to this; the fail state to FAIL_STATE_LIMIT.
+  LINE_LIMIT = 120
+  FAIL_STATE_LIMIT = 200
+
+  included do
+    normalizes :fail_state, with: ->(value) { value.to_s.squish.first(FAIL_STATE_LIMIT).presence }
+  end
+
+  def traits=(value)
+    super(challenge_lines(value).first(TRAIT_COUNT))
+  end
+
+  def moves=(value)
+    super(challenge_lines(value).first(MOVE_COUNT))
+  end
+
+  def challenge?
+    traits.any? || moves.any? || fail_state.present?
+  end
+
+  private
+    # A form sends a list, or Rails' {"0"=>…} hash.
+    def challenge_lines(value)
+      value = value.to_h.sort_by { |key, _| key.to_i }.map(&:last) if value.respond_to?(:to_h) && !value.is_a?(Array)
+      Array(value).map { _1.to_s.squish.first(LINE_LIMIT) }.compact_blank
+    end
+end

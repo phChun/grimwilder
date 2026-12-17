@@ -6,7 +6,7 @@ module Character::TableSettings
   extend ActiveSupport::Concern
 
   included do
-    before_validation :start_at_table_level, on: :create
+    before_validation :start_at_table_level, on: :create, unless: :duplicating
     validate :seated_by_someone_allowed, if: -> { campaign && will_save_change_to_campaign_id? }
     validate :path_open_here, if: -> { campaign && (new_record? || will_save_change_to_path? || will_save_change_to_campaign_id?) }
     validate :options_allowed_here
@@ -22,7 +22,8 @@ module Character::TableSettings
   end
 
   private
-    # A table with a starting level puts new characters there.
+    # A table with a starting level puts new characters there (not copies,
+    # which keep their level: Character::Duplicating).
     def start_at_table_level
       return unless (start = campaign&.starting_level)
 

@@ -99,6 +99,31 @@ class PoolsTest < ActionDispatch::IntegrationTest
     assert_equal "That didn't save. Name can't be blank", flash[:alert]
   end
 
+  test "the GM writes up a pool as a challenge, and only GMs see it" do
+    sign_in_as identities(:gwen)
+
+    post campaign_pools_path(@campaign), params: { pool: { name: "Bell-Warden", kind: "task", starting_size: 4,
+      traits: [ " Each toll rattles ", "", "Barnacles turn blades", "A third" ], moves: [ "Drag someone under", "", "" ], fail_state: "The bell rings three times." } }
+    pool = @campaign.pools.find_by!(name: "Bell-Warden")
+    assert_equal [ "Each toll rattles", "Barnacles turn blades" ], pool.traits
+    assert_equal [ "Drag someone under" ], pool.moves
+
+    follow_redirect!
+    assert_select "##{dom_id(pool)} .pool-card__challenge dd", text: "Barnacles turn blades"
+    assert_select "##{dom_id(pool)} .pool-card__challenge dd", text: "The bell rings three times."
+
+    patch campaign_pool_path(@campaign, pool), params: { pool: { traits: [ "", "" ], moves: [ "Ring once more", "", "" ], fail_state: "" } }
+    assert_equal [ [], [ "Ring once more" ], nil ], pool.reload.then { [ _1.traits, _1.moves, _1.fail_state ] }
+
+    sign_out
+    sign_in_as identities(:pip)
+    get campaign_path(@campaign)
+    assert_response :success
+    assert_no_match "Ring once more", response.body
+    get character_path(characters(:tibbs))
+    assert_no_match "Ring once more", response.body
+  end
+
   test "players can't rename a pool" do
     sign_in_as identities(:pip)
 

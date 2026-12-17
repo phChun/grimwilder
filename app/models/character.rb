@@ -2,7 +2,7 @@
 # identity's campaigns, where the table can see it. The GM can offer one up for
 # grabs for a player to pick (Character::Claiming).
 class Character < ApplicationRecord
-  include Character::Damage, Character::Rolling, Character::Advancement, Character::Talents, Character::TalentSkins, Character::TalentChoices, Character::TalentUses, Character::TalentBonuses, Character::TalentState, Character::StatProgression, Character::BondSpark, Character::Arcana, Character::Items, Character::Sessions, Character::Claiming, Character::Seating, Character::EldritchTalents, Character::TalentActions, Character::Farewell, Character::Oath, Character::RulePools, Character::TableSettings, Character::Goals, Character::Archive
+  include Character::Damage, Character::Rolling, Character::Advancement, Character::Talents, Character::TalentSkins, Character::TalentChoices, Character::TalentUses, Character::TalentBonuses, Character::TalentState, Character::StatProgression, Character::BondSpark, Character::Arcana, Character::Items, Character::Sessions, Character::Claiming, Character::Seating, Character::EldritchTalents, Character::TalentActions, Character::Farewell, Character::Oath, Character::RulePools, Character::TableSettings, Character::Goals, Character::Archive, Character::Duplicating
 
   STARTING_STAT_TOTAL = 8 # 1 in each stat + 4 points (pg. 47)
   PATH_TITLE_LIMIT = 40
@@ -19,7 +19,7 @@ class Character < ApplicationRecord
   validates(*Grimwild::STATS, numericality: { only_integer: true, in: 1..3 })
   validates :spark, numericality: { only_integer: true, in: 0..Grimwild::MAX_SPARK }
   validates :thread, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: :session_thread }
-  validate :starting_stats_add_up, on: :create
+  validate :starting_stats_add_up, on: :create, unless: :duplicating
   validate :seated_in_own_campaign
   before_validation { self.path_title = nil unless rename_path }
 

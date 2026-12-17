@@ -39,6 +39,12 @@
     <p class="field__hint">Optional. Only the current phase rolls; the next unlocks at 0d. Replaces the dice above.</p>
   </div>
 
+  <details class="fold pool-form__challenge"<% if pool.challenge? %> open<% end %>>
+    <summary class="fold__summary"><span class="fold__title">Challenge details</span></summary>
+    <p class="field__hint">Optional, and only GMs see them (pg. 101).</p>
+    <%= render "campaigns/pools/challenge_fields", pool: pool, id: "new_pool" %>
+  </details>
+
   <label class="check">
     <%= form.check_box :tick %>
     Tick pool: drops exactly 1d each time, never rolled (optional rule, pg. 178)

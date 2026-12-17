@@ -8,6 +8,19 @@ class PoolTest < ActiveSupport::TestCase
     assert_equal 8, pool.size
   end
 
+  test "challenge details are cleaned and capped" do
+    @pool.update!(traits: { "1" => "second", "0" => "  first  trait " }, moves: [ "a", "", "b", "c", "d" ], fail_state: "x" * 300)
+
+    assert_equal [ "first trait", "second" ], @pool.traits
+    assert_equal %w[ a b c ], @pool.moves
+    assert_equal Pool::Challenge::FAIL_STATE_LIMIT, @pool.fail_state.length
+    assert @pool.challenge?
+
+    @pool.update!(traits: nil, moves: [], fail_state: " ")
+    assert_not @pool.challenge?
+    assert_nil @pool.fail_state
+  end
+
   test "rolling drops every die showing 1-3" do
     @pool.roll!(by: identities(:gwen), random: FixedDice.new([ 1, 2, 3, 4, 5, 6 ]))
 

@@ -2360,6 +2360,16 @@ a.party-card__name:hover { color: var(--link); text-decoration: underline; }
 .pool-card__note { margin: 0; font-size: 0.85rem; color: var(--dim); }
 .pool-card__outcome { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.1rem; color: var(--text-soft); }
 
+/* A pool's challenge details (GM only): small caps labels over its traits, moves and fail state. */
+.pool-card__challenge { display: grid; gap: 2px; margin: 0; font-size: 0.9rem; color: var(--text-soft); }
+.pool-card__challenge dt { margin-top: var(--space-1); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.pool-card__challenge dt:first-child { margin-top: 0; }
+.pool-card__challenge dd { margin: 0; }
+
+/* The pool form's challenge fields: a trait or move per input, stacked. */
+.challenge-fields { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.pool-form__challenge > .fold__summary { margin-bottom: var(--space-2); }
+
 .pool-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: auto; }
 .pool-card__actions .button_to { margin: 0; }
 .pool-card__spacer { flex: 1; }
@@ -2388,6 +2398,9 @@ a.party-card__name:hover { color: var(--link); text-decoration: underline; }
 .pool-card__menu .button_to .button { width: 100%; }
 .pool-card__rename { display: grid; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line-soft); }
 .pool-card__rename .field { margin: 0; }
+.pool-card__challenge-edit { padding-top: var(--space-2); border-top: 1px solid var(--line-soft); }
+.pool-card__challenge-form { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.pool-card__challenge-form .field { margin: 0; }
 .pool-card__action-roll { display: grid; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line-soft); }
 .pool-card__action-roll .field__hint { margin: 0; }
 
