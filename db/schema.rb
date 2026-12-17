@@ -218,6 +218,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.integer "prep_thread", default: 0, null: false
     t.datetime "archived_at"
     t.string "path_title"
+    t.integer "adventure_id"
+    t.index ["adventure_id"], name: "index_characters_on_adventure_id"
     t.index ["campaign_id"], name: "index_characters_on_campaign_id"
     t.index ["harm_changed_by_id"], name: "index_characters_on_harm_changed_by_id"
     t.index ["identity_id"], name: "index_characters_on_identity_id"
@@ -556,6 +558,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
   add_foreign_key "challenges", "adventures"
   add_foreign_key "challenges", "pools", on_delete: :nullify
   add_foreign_key "challenges", "scene_plans"
+  add_foreign_key "characters", "adventures"
   add_foreign_key "characters", "campaigns"
   add_foreign_key "characters", "identities"
   add_foreign_key "characters", "identities", column: "harm_changed_by_id", on_delete: :nullify

@@ -31,7 +31,9 @@
 <% end %>
 
 <%# Character::Farewell: mark them fallen or retired, with a farewell line, or bring them back. %>
-<% if @character.gone? %>
+<% if @character.pregen? %>
+  <%# A pre-gen (Character::Pregens): no story ending or archiving until it's at a table. %>
+<% elsif @character.gone? %>
   <section id="story-ends" class="panel stack character-danger" aria-labelledby="story-ends-title">
     <h2 id="story-ends-title" class="panel__title"><%= @character.fallen? ? "Fallen" : "Retired" %></h2>
     <p class="field__hint"><%= short %> is out of the party, remembered under it. Change the farewell above, or bring them back.</p>
@@ -53,7 +55,7 @@
   </section>
 <% end %>
 
-<% unless @character.up_for_grabs? %>
+<% unless @character.up_for_grabs? || @character.pregen? %>
   <section id="archive" class="panel stack character-danger" aria-labelledby="archive-character">
     <h2 id="archive-character" class="panel__title"><%= @character.archived? ? "Archived" : "Archive" %></h2>
     <% if @character.archived? %>

@@ -1,0 +1,32 @@
+<%# locals: (adventure:, pregens:) %>
+<%# Make Characters: an adventure's ready-made characters (pre-gens in the code, Character::Pregens), as character cards: each opens its sheet to edit (its back links return here), and its ⋯ deletes it. The last card makes a new one with the normal character form. Running the adventure puts copies at the table, up for grabs. %>
+<details id="pregens" class="card sheet-fold" open data-details-memory-target="section" data-section="adventure-pregens">
+  <summary class="gm-fold__summary"><h2 class="card__title sheet-fold__title">Make Characters <small class="field__hint"><%= pluralize(pregens.size, "character") %></small></h2><%= icon(:chevron, size: 18) %></summary>
+  <div class="stack">
+    <p class="field__hint"><%= adventure.pregens_only? ? "Players pick from these: running the adventure, they don't make their own." : "Ready-made characters. Running the adventure puts them at the table, up for grabs, for players who'd rather pick one." %></p>
+    <ul class="tool-grid__list character-list" aria-label="Characters for <%= adventure.title %>">
+      <% pregens.each do |character| %>
+        <li class="card character-list__card">
+          <details id="<%= dom_id(character, :more) %>" class="campaign-card__more" data-controller="menu" data-action="toggle->menu#place">
+            <summary class="button campaign-card__toggle" aria-label="More for <%= character.name %>"><%= icon(:more, size: 18) %></summary>
+            <div class="campaign-card__menu" data-menu-target="panel">
+              <%= render "shared/popover_head", title: character.name %>
+              <%= link_to "Edit sheet", edit_character_path(character), class: "button button--small" %>
+              <%= button_to "Remove", character_path(character), method: :delete, class: "button button--small button--delete", "aria-label": "Remove #{character.name}", form: { data: { turbo_confirm: "Remove #{character.name} from #{adventure.title}?" } } %>
+            </div>
+          </details>
+          <%= link_to character_path(character), class: "character-list__link" do %>
+            <span class="tool-card__name"><%= character.name %></span>
+            <span class="tool-card__desc"><%= path_label(character) %> · level <%= character.level %><% if character.backgrounds.any? %> · <%= character.backgrounds.map { _1["name"] }.compact_blank.to_sentence %><% end %></span>
+          <% end %>
+        </li>
+      <% end %>
+      <li>
+        <%= link_to new_character_path(adventure_id: adventure.id), class: "tool-card add-card add-card--link" do %>
+          <span class="tool-card__name">Create new character</span>
+          <span class="tool-card__desc">A character for players to pick, made with <%= adventure.title %>'s rules.</span>
+        <% end %>
+      </li>
+    </ul>
+  </div>
+</details>

@@ -18,19 +18,20 @@ module Character::Duplicating
     oathbroken_at oath_redeemed_at armor
   ].freeze
 
-  # Given (identity, campaign, up_for_grabs), made fresh by the database
+  # Given (identity, campaign, adventure, up_for_grabs), made fresh by the database
   # (id, timestamps) or left at their defaults: fresh play state.
   RESET = %w[
-    id identity_id campaign_id up_for_grabs created_at updated_at
+    id identity_id campaign_id adventure_id up_for_grabs created_at updated_at
     xp spark thread marked_brawn marked_agility marked_wits marked_presence bloodied rattled desperate conditions
     vex vex_subject harm_change harm_changed_at harm_changed_by_id talent_uses talent_state
     status status_changed_at farewell archived_at prep_note prep_thread
   ].freeze
 
   # campaign: seats the copy there (one of identity's campaigns). up_for_grabs:
-  # held by identity, a GM there, for a player to pick.
-  def duplicate(identity:, campaign: nil, up_for_grabs: false)
-    copy = Character.new(attributes.slice(*COPIED).merge(identity: identity, campaign: campaign, up_for_grabs: up_for_grabs))
+  # held by identity, a GM there, for a player to pick. adventure: a pre-gen
+  # for that adventure of identity's (Character::Pregens).
+  def duplicate(identity:, campaign: nil, adventure: nil, up_for_grabs: false)
+    copy = Character.new(attributes.slice(*COPIED).merge(identity: identity, campaign: campaign, adventure: adventure, up_for_grabs: up_for_grabs))
     copy.bonds = bonds.map { _1.except("character_id") }
     copy.duplicating = true
 

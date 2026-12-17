@@ -3,7 +3,7 @@
 <% campaign = adventure.campaign %>
 <%= tag.details id: "overview", class: "card sheet-fold adventure-overview", open: adventure.summary.nil? || adventure.errors.any?, data: { details_memory_target: "section", section: "adventure-overview" } do %>
   <summary class="gm-fold__summary">
-    <h2 class="card__title sheet-fold__title">Overview <small class="field__hint"><%= [ adventure.players_label, ("starts at level #{adventure.starting_level}" if adventure.starting_level), ("pre-gens only" if adventure.pregens_only?) ].compact.join(" · ") %></small></h2>
+    <h2 class="card__title sheet-fold__title">Overview <small class="field__hint"><%= [ adventure.players_label, ("starts at level #{adventure.starting_level}" if adventure.starting_level), ("players pick characters" if adventure.pregens_only?) ].compact.join(" · ") %></small></h2>
     <%= icon(:chevron, size: 18) %>
   </summary>
   <%= form_with model: adventure, class: "stack settings-form adventure-overview__form" do |form| %>
@@ -64,7 +64,7 @@
       </div>
       <label class="check">
         <%= form.check_box :pregens_only %>
-        <span><strong>Players pick from pre-gens.</strong> Running it, players don't make their own characters.</span>
+        <span><strong>Players pick from the characters you make.</strong> Running it, players don't make their own.</span>
       </label>
 
       <details class="fold">

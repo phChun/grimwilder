@@ -55,12 +55,12 @@ module ApplicationHelper
   # Every signed-in person's own characters, second in the nav: [label, path,
   # current?]. A player's sheet in a campaign is "My character" instead.
   def characters_tab
-    [ "Characters", characters_path, controller_path == "characters" && action_name.in?(%w[ index new create ]) ]
+    [ "Characters", characters_path, controller_path == "characters" && action_name.in?(%w[ index new create ]) && !@character&.pregen? ]
   end
 
   # After Characters: your adventures and the editor (a campaign's plan stays under its campaign's tabs).
   def adventures_tab
-    [ "Adventures", adventures_path, controller_path.start_with?("adventures") && Current.campaign.nil? ]
+    [ "Adventures", adventures_path, (controller_path.start_with?("adventures") && Current.campaign.nil?) || (controller_path == "characters" && @character&.pregen?) || false ]
   end
 
   # After Characters, for admins only (Admin::BaseController): [label, path, current?].

@@ -14,8 +14,8 @@
     </div>
     <div class="field">
       <span class="field__label">Path</span>
-      <%# The table's GM may close some paths and options (Campaign::CharacterSettings); a character keeps what it already has. %>
-      <% table = character.campaign %>
+      <%# The table's GM may close some paths and options (Campaign::CharacterSettings), as may a pre-gen's adventure; a character keeps what it already has. %>
+      <% table = character.table_rules %>
       <% paths = Grimwild.paths.keys.select { |path| table.nil? || table.path_allowed?(path) || path == character.path_was } %>
       <%= render "characters/path_picker", form: form, character: character, paths: paths %>
       <%# Their own name for the path (Character#path_name): shown on the sheet and party cards, the book's path on hover. The box shows only while ticked (CSS :has); unticked, the name goes. %>
@@ -56,14 +56,16 @@
         </label>
       <% end %>
     </div>
-    <%# Once made, the edit page's "At the table" section seats or moves the character. %>
-    <% unless character.persisted? %>
+    <%# Once made, the edit page's "At the table" section seats or moves the character. A pre-gen (Character::Pregens) waits for its adventure to be run. %>
+    <% if character.pregen? %>
+      <%= form.hidden_field :adventure_id %>
+    <% elsif !character.persisted? %>
       <div class="field">
         <%= form.label :campaign_id, "Campaign", class: "field__label" %>
         <%= form.select :campaign_id, Current.identity.campaigns.active.order(:name).select { _1.makes_characters?(Current.identity) }.map { |campaign| [ campaign.name, campaign.id ] }, { include_blank: "Not in a campaign" }, class: "field__input" %>
       </div>
     <% end %>
-    <% if Current.identity.memberships.gm.exists? %>
+    <% if Current.identity.memberships.gm.exists? && !character.pregen? %>
       <div class="field">
         <label class="check">
           <%= form.check_box :up_for_grabs %>
