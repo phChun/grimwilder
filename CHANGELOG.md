@@ -2,6 +2,11 @@
 
 What changed in Grimwilder, one entry per merged pull request, grouped by the day it merged (UTC), newest first.
 
+
+## 2026-12-17
+
+- **Pools as challenges**: a GM can give a pool up to two traits, three moves and a fail state (pg. 101–102), when adding it or later from its ⋯ menu. They show on the pool's card at the GM table, never to players. ([#134](https://github.com/phChun/grimwilder/pull/134))
+
 ## 2026-12-16
 
 - **No more beta warning**: the "data may be reset any time" notice is gone from the top of every page. ([#138](https://github.com/phChun/grimwilder/pull/138))

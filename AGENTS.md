@@ -192,7 +192,7 @@ Two pure implementations (no DOM, no DB, randomness injected): `app/javascript/g
 
 ## Pools
 
-`Pool` belongs to a campaign: `kind`, `starting_size` 1–20, `size`, `hidden`, the last roll, linked `phases`, `tick`. Rolled **on the server** (`Pool#roll!`, mirroring `rollPool`). Members roll and push what they can see; the GM adds, resets, hides and deletes; players get 404 for hidden pools. Dropping 1d first: `Pool#drops_first_for?(gm:)`. Live via `broadcasts_refreshes_to [campaign, :pools]` and morph refreshes, so each viewer refetches with their own permissions and hidden pools never leak.
+`Pool` belongs to a campaign: `kind`, `starting_size` 1–20, `size`, `hidden`, the last roll, linked `phases`, `tick`. Rolled **on the server** (`Pool#roll!`, mirroring `rollPool`). A pool can be written up as a challenge (`Pool::Challenge`: `traits` ≤2, `moves` ≤3, `fail_state`, pg. 101–102), set on the pool form or the card's ⋯ menu and shown only on the GM table's pool card. Members roll and push what they can see; the GM adds, resets, hides and deletes; players get 404 for hidden pools. Dropping 1d first: `Pool#drops_first_for?(gm:)`. Live via `broadcasts_refreshes_to [campaign, :pools]` and morph refreshes, so each viewer refetches with their own permissions and hidden pools never leak.
 
 ## Crucibles
 
@@ -204,6 +204,7 @@ Data in `config/crucibles.yml` (97 crucibles, 152 tables), read by a plain `Cruc
 - Book lists live in `config/grimwild.yml`, read through `Grimwild`. JSON detail columns are cleaned and capped by model setters, which accept Rails' `{"0"=>…}` hashes. Stats total 8 on create (3 at level 0).
 - **Status** (`active`/`fallen`/`retired`, `Character::Farewell`) and **archived** (`Character::Archive`, housekeeping) take characters out of play. **Up for grabs** (`Character::Claiming`): GM-made characters any player can claim (`with_lock`). Query the party as `campaign.characters.played.active`.
 - **Path titles**: `path_title` is the player's own name for their path (Woodmen for a Ranger), set by the form's "Call your path something else" box (`rename_path`; unticked, the name goes). Show the path with `path_label(character)` (the book's path on hover); rules and talents always use `path`.
+- **Copies** (`Character#duplicate`, `Character::Duplicating`): the sheet, items and arcana, with fresh play state and bonds by name only; keeps level and stats past the new-character rules. Every `characters` column must be in `COPIED` or `RESET` (a test checks), so **classify each new column there**.
 - `Character::Damage` (marks, harm, conditions as `{ "name", "lasts" }`, vex, `damage_thorns`, `take_mark`), `Character::Advancement` (XP, max level 7). `changed_by` records who changed harm.
 - The sheet (`characters#show`) is a size container; quick changes are `button_to` PATCHes with `quick: 1` and morph refreshes. Every card but the stats and harm is a `<details class="sheet-fold">` remembered by `details_memory_controller.js`.
 - **Who** (backgrounds, traits, desires, features, gear) and **Story** (bonds, arcs, notes) edit in their own cards through turbo frames, on their own paths: `Characters::ProfilesController` and `Characters::StoriesController`, each permitting only its `FIELDS`. `characters#update` permits neither; only `create` takes them. The form fields are shared partials in `characters/fields/`.

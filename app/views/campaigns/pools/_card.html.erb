@@ -1,5 +1,5 @@
 <%# locals: (pool:, my_characters:, scene:) %>
-<%# A pool on the GM table: name, kind and who sees it, the dice left, a track or the last roll, the overflow menu, and "Roll Nd". Hidden pools are dashed purple with a Reveal button; an empty resource offers a restock. %>
+<%# A pool on the GM table: name, kind and who sees it, its challenge details, the dice left, a track or the last roll, the overflow menu, and "Roll Nd". Hidden pools are dashed purple with a Reveal button; an empty resource offers a restock. %>
 <% restock = pool.depleted? && pool.resource? %>
 <article id="<%= dom_id(pool) %>" class="<%= class_names("pool-card", "pool-card--hidden": pool.hidden?, "pool-card--empty": pool.depleted?) %>">
   <div class="pool-card__head">
@@ -16,6 +16,24 @@
         <li class="<%= class_names("pool__phase", "pool__phase--done": index < pool.phase, "pool__phase--current": index == pool.phase) %>"<% if index == pool.phase %> aria-current="step"<% end %>><%= entry["size"] %>d <%= entry["name"] %></li>
       <% end %>
     </ol>
+  <% end %>
+
+  <% if pool.challenge? %>
+    <%# Challenge details (Pool::Challenge): this card is on the GM table only, so players never see them. %>
+    <dl class="pool-card__challenge">
+      <% if pool.traits.any? %>
+        <dt>Traits</dt>
+        <% pool.traits.each do |trait| %><dd><%= trait %></dd><% end %>
+      <% end %>
+      <% if pool.moves.any? %>
+        <dt>Moves</dt>
+        <% pool.moves.each do |move| %><dd><%= move %></dd><% end %>
+      <% end %>
+      <% if pool.fail_state.present? %>
+        <dt>Fail state</dt>
+        <dd><%= pool.fail_state %></dd>
+      <% end %>
+    </dl>
   <% end %>
 
   <% if pool.depleted? %>
@@ -72,6 +90,14 @@
           </div>
           <button type="submit" class="button button--small">Save name</button>
         <% end %>
+
+        <details class="fold pool-card__challenge-edit">
+          <summary class="fold__summary"><span class="fold__title">Challenge details</span></summary>
+          <%= form_with url: campaign_pool_path(pool.campaign, pool), method: :patch, class: "pool-card__challenge-form" do %>
+            <%= render "campaigns/pools/challenge_fields", pool: pool, id: dom_id(pool, :challenge) %>
+            <button type="submit" class="button button--small">Save challenge details</button>
+          <% end %>
+        </details>
 
         <% if pool.rolls_as_action? && pool.rollable? %>
           <%= form_with url: campaign_pool_roll_path(pool.campaign, pool), class: "pool-card__action-roll" do %>

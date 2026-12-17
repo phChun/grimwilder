@@ -1,12 +1,16 @@
 # A campaign's pools. They're run from the campaign page (the GM table), so
 # the old pools page sends people there. Every member sees and rolls the
-# visible ones; the GM creates, renames, hides and deletes them.
+# visible ones; the GM creates, renames, hides and deletes them, and writes
+# up their challenge details.
 class Campaigns::PoolsController < ApplicationController
   include CampaignScoped, CampaignTable
   before_action :refuse_when_on_hold
 
   before_action :require_gm, except: :index
   before_action :set_pool, only: %i[ update destroy ]
+
+  # A pool's challenge details (Pool::Challenge).
+  CHALLENGE = [ :fail_state, traits: [], moves: [] ].freeze
 
   def index
     back_to_table(anchor: "pools")
@@ -24,7 +28,7 @@ class Campaigns::PoolsController < ApplicationController
   end
 
   def update
-    @pool.update!(params.expect(pool: [ :name, :hidden ]))
+    @pool.update!(params.expect(pool: [ :name, :hidden, *CHALLENGE ]))
     back_to_table(anchor: helpers.dom_id(@pool))
   end
 
@@ -39,6 +43,6 @@ class Campaigns::PoolsController < ApplicationController
     end
 
     def pool_params
-      params.expect(pool: [ :name, :kind, :starting_size, :phases_text, :hidden, :tick ])
+      params.expect(pool: [ :name, :kind, :starting_size, :phases_text, :hidden, :tick, *CHALLENGE ])
     end
 end
