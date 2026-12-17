@@ -1,5 +1,5 @@
 <%# locals: (challenge:) %>
-<%# A challenge as the YAML writes it (Adventure::Official): its name, dice (or linked phases) and kind, then its traits, moves and fail state. %>
+<%# A challenge as the data writes it (Adventure::Blueprint): its name, dice (or linked phases) and kind, then its traits, moves and fail state. %>
 <% traits, moves = Array(challenge["traits"]), Array(challenge["moves"]) %>
 <div class="challenge-item">
   <p class="challenge-item__head"><strong><%= challenge["name"] %></strong> <span class="field__hint"><%= challenge["phases"] || "#{challenge["size"]}d" %> · <%= title_case(challenge["kind"] || "task") %> pool<%= " · hidden" if challenge["hidden"] %></span></p>

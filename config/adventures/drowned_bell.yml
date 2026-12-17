@@ -1,7 +1,10 @@
-# The Drowned Bell: Grimwilder's starter adventure (Adventure::Official).
+# The Drowned Bell: Grimwilder's starter adventure, version 1. bin/rails
+# library:import brings it into an admin's adventures as an official shared
+# one (Adventure::Official); later versions are written in the editor, not
+# here. This file stays as test data (the drowned_bell fixture).
 # Original fiction; only the rules' names come from the book. Each scene puts
 # one rule in the spotlight (config/grimwild.yml spotlights:), so a new table
-# learns Grimwild a mechanic at a time. DRAFT: for Shawn to edit before it ships.
+# learns Grimwild a mechanic at a time.
 title: The Drowned Bell
 summary: >-
   In the fen village of Saltmere a church bell sank with its tower a generation ago.
@@ -176,7 +179,7 @@ pregens:
     not_trait: gentle
     desires: [harmony, honor]
     not_desire: wealth
-    features: [a broad, scarred back, a carter's whip on his belt, salt in his beard]
+    features: ["a broad, scarred back", a carter's whip on his belt, salt in his beard]
     weapons: A boat-hook and a dented round shield
     arcs: [make things right, settle debts]
     bonds:

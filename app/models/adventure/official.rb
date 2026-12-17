@@ -1,29 +1,38 @@
-# Grimwilder's own adventures (config/adventures/<key>.yml), read-only, as
-# Crucible reads crucibles: each an Adventure::Blueprint, keyed by its file's
-# name and credited "“The Drowned Bell” by Grimwilder".
+# Where Grimwilder's own adventures start: config/adventures/<key>.yml, each
+# brought into an admin's adventures and shared in the library as an official
+# version 1 (import!, from bin/rails library:import). From then on they live in
+# the database like any shared adventure (PublishedAdventure#official?): the
+# admin edits them in the editor and sends new versions. The YAML is only the
+# first version, and test data (test/models/adventure_official_test.rb).
 module Adventure::Official
-  AUTHOR = "Grimwilder".freeze
+  SOURCE = "config/adventures".freeze
 
   class << self
-    def all
-      return load_all unless Rails.env.production?
-
-      @all ||= load_all
+    # Each file as an Adventure::Blueprint keyed by its name.
+    def seeds
+      Dir[Rails.root.join(SOURCE, "*.yml")].sort.map do |path|
+        Adventure::Blueprint.new(YAML.load_file(path), key: File.basename(path, ".yml"), author: PublishedAdventure::OFFICIAL_AUTHOR)
+      end
     end
 
-    def find(key)
-      find_by(key) || raise(ActiveRecord::RecordNotFound, "No adventure #{key.inspect}")
-    end
+    def seed(key) = seeds.find { _1.key == key.to_s } || raise(ActiveRecord::RecordNotFound, "No #{SOURCE}/#{key}.yml")
 
-    def find_by(key)
-      all.find { |adventure| adventure.key == key.to_s }
-    end
+    # Bring in each one not in the library yet (by slug), as an adventure of
+    # admin's (their own, uncredited) listed as official version 1. Returns
+    # the publications made.
+    def import!(by:)
+      raise ArgumentError, "#{by.email_address} isn't an admin." unless by.admin?
 
-    private
-      def load_all
-        Dir[Rails.root.join("config/adventures/*.yml")].sort.map do |path|
-          Adventure::Blueprint.new(YAML.load_file(path), key: File.basename(path, ".yml"), author: AUTHOR).freeze
+      seeds.reject { PublishedAdventure.exists?(slug: _1.key) }.map do |seed|
+        ActiveRecord::Base.transaction do
+          adventure = seed.copy!(to: by)
+          adventure.update!(credit: nil, source_key: nil)
+          adventure.publish!(by: by).tap do |publication|
+            publication.make_official!(seed.key)
+            publication.approve!
+          end
         end
       end
+    end
   end
 end

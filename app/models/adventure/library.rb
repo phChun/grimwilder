@@ -1,19 +1,23 @@
-# The library: Grimwilder's own adventures (Adventure::Official), then those
-# shared by GMs and approved (PublishedAdventure.listed), newest first, each an
+# The library: Grimwilder's own adventures (official shared ones), then those
+# GMs shared, newest first, all approved (PublishedAdventure.listed), each an
 # Adventure::Blueprint keyed for its URL ("drowned_bell", "shared-12").
 module Adventure::Library
   module_function
 
   def all
-    Adventure::Official.all + shared
+    official + shared
+  end
+
+  def official
+    PublishedAdventure.listed.official.order(:id).includes(:identity).map(&:blueprint)
   end
 
   def shared
-    PublishedAdventure.listed.newest_first.includes(:identity).map(&:blueprint)
+    PublishedAdventure.listed.by_gms.newest_first.includes(:identity).map(&:blueprint)
   end
 
   def find(key)
-    Adventure::Official.find_by(key) || PublishedAdventure.find_listed_by_key(key)&.blueprint || raise(ActiveRecord::RecordNotFound, "No adventure #{key.inspect} in the library")
+    PublishedAdventure.find_listed_by_key(key)&.blueprint || raise(ActiveRecord::RecordNotFound, "No adventure #{key.inspect} in the library")
   end
 
   # How often each was used: { key => { runs:, copies: } }, counted from the

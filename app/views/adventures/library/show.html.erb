@@ -26,10 +26,13 @@
     <% else %>
       <%= link_to "Sign in to run it", new_session_path, class: "button button--primary" %>
     <% end %>
-    <%# Admins (a shared one): Review what's waiting, Take down what's listed, both modals, set off from the rest by a divider. %>
-    <% if listed && (@publication&.waiting? || @publication&.listed?) %><span class="library-adventure__divider" aria-hidden="true"></span><% end %>
+    <%# Admins: Review what's waiting, Make official, Take down what's listed, each a modal, set off from the rest by a divider. %>
+    <% if listed && @publication %><span class="library-adventure__divider" aria-hidden="true"></span><% end %>
     <% if @publication&.waiting? %>
       <%= link_to "Review", new_admin_published_adventure_review_path(@publication), class: class_names("button", "button--primary": !listed), data: { turbo_frame: "modal" } %>
+    <% end %>
+    <% if @publication && !@publication.official? %>
+      <%= link_to "Make official", new_admin_published_adventure_official_path(@publication), class: "button", data: { turbo_frame: "modal" } %>
     <% end %>
     <% if @publication&.listed? %>
       <%= link_to "Take down", new_admin_published_adventure_listing_path(@publication), class: "button button--delete", data: { turbo_frame: "modal" } %>

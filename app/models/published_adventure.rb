@@ -4,20 +4,32 @@
 # author agrees to CC BY 4.0 each time they send one; the library credits them
 # by display name. One per adventure. An admin can take a listed one down
 # (hide!), as after a report (LibraryReport); the author can unpublish (destroy).
+#
+# Grimwilder's own adventures are shared ones an admin marked official
+# (make_official!): listed first, and keyed by a readable slug ("drowned_bell")
+# rather than "shared-12". One an admin owns is credited to Grimwilder; a GM's
+# keeps its author's credit and licence, as CC BY 4.0 asks. They're sent,
+# versioned and reviewed like any other.
 class PublishedAdventure < ApplicationRecord
   LICENCE = "CC BY 4.0".freeze
   LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/".freeze
   KEY_PREFIX = "shared-".freeze
   NOTE_LIMIT = 300
+  OFFICIAL_AUTHOR = "Grimwilder".freeze
+  SLUG = /\A[a-z][a-z0-9_]*\z/
   DECISIONS = %w[ approve decline ].freeze
 
   belongs_to :identity
   belongs_to :adventure, optional: true
   has_many :reports, class_name: "LibraryReport", dependent: :delete_all
 
+  validates :slug, format: { with: SLUG, message: "is lowercase letters, digits and underscores" }, uniqueness: true, allow_nil: true
+
   scope :listed, -> { where.not(data: nil).where(hidden_at: nil) }
   scope :waiting, -> { where.not(pending_data: nil) }
   scope :newest_first, -> { order(approved_at: :desc, id: :desc) }
+  scope :official, -> { where(official: true) }
+  scope :by_gms, -> { where(official: false) }
 
   def self.find_listed_by_key(key)
     listed.find_by_key(key)
@@ -26,23 +38,36 @@ class PublishedAdventure < ApplicationRecord
   # By library key, whatever its state: an admin's view of one waiting or
   # taken down.
   def self.find_by_key(key)
-    find_by(id: key.to_s.delete_prefix(KEY_PREFIX)) if key.to_s.match?(/\A#{KEY_PREFIX}\d+\z/o)
+    if key.to_s.match?(/\A#{KEY_PREFIX}\d+\z/o)
+      find_by(id: key.to_s.delete_prefix(KEY_PREFIX), slug: nil)
+    elsif key.to_s.match?(SLUG)
+      find_by(slug: key.to_s)
+    end
   end
 
   # What admins have to look at (Admin › Library): a version waiting, or open reports.
   scope :needing_a_look, -> { waiting.or(where(id: LibraryReport.open.select(:published_adventure_id))) }
 
-  def key = "#{KEY_PREFIX}#{id}"
+  def key = slug || "#{KEY_PREFIX}#{id}"
+
+  # Make it one of Grimwilder's own, keyed by slug (an admin, from its library
+  # page or bin/rails library:import).
+  def make_official!(slug)
+    update!(official: true, slug: slug)
+  end
 
   def listed? = data.present? && hidden_at.nil?
   def hidden? = hidden_at.present?
   def waiting? = pending_data.present?
 
   # What the library shows and copies, and what's waiting for review.
-  def blueprint = (Adventure::Blueprint.new(data, key: key, author: author_name, licence: licence, published: self) if data)
-  def pending_blueprint = (Adventure::Blueprint.new(pending_data, key: key, author: author_name, licence: licence, published: self) if pending_data)
+  # Official ones an admin owns are credited to Grimwilder, with no licence shown.
+  def blueprint = (Adventure::Blueprint.new(data, key: key, author: author_name, licence: shown_licence, published: self) if data)
+  def pending_blueprint = (Adventure::Blueprint.new(pending_data, key: key, author: author_name, licence: shown_licence, published: self) if pending_data)
 
-  def author_name = identity.display_name
+  def by_grimwilder? = official? && identity.admin?
+  def author_name = by_grimwilder? ? OFFICIAL_AUTHOR : identity.display_name
+  def shown_licence = (licence unless by_grimwilder?)
   def title = (pending_data || data).to_h["title"]
 
   # Send the adventure as it is now for review. The listed one, if any, stays

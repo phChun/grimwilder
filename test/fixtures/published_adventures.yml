@@ -1,0 +1,11 @@
+# The Drowned Bell as bin/rails library:import leaves it: official, keyed by
+# its slug, version 1 of config/adventures/drowned_bell.yml, owned by an admin.
+drowned_bell:
+  identity: ada
+  official: true
+  slug: drowned_bell
+  data: <%= YAML.load_file(Rails.root.join("config/adventures/drowned_bell.yml")).merge("version" => 1).to_json %>
+  versions_count: 1
+  submitted_at: <%= 2.days.ago.to_fs(:db) %>
+  approved_at: <%= 1.day.ago.to_fs(:db) %>
+  review_decision: approved

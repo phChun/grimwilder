@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_17_110000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_17_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -425,8 +425,11 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_110000) do
     t.datetime "updated_at", null: false
     t.string "review_decision"
     t.integer "versions_count", default: 0, null: false
+    t.boolean "official", default: false, null: false
+    t.string "slug"
     t.index ["adventure_id"], name: "index_published_adventures_on_adventure_id", unique: true
     t.index ["identity_id"], name: "index_published_adventures_on_identity_id"
+    t.index ["slug"], name: "index_published_adventures_on_slug", unique: true
   end
 
   create_table "roll_calls", force: :cascade do |t|

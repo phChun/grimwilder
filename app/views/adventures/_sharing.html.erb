@@ -16,6 +16,10 @@
       <p class="field__hint">From the review: <%= publication.review_note %></p>
     <% end %>
 
+    <% if publication&.official? %>
+      <p class="field__hint">One of Grimwilder's own: listed first<%= ", credited to Grimwilder" if publication.by_grimwilder? %>, at <%= link_to library_adventure_path(publication.key), library_adventure_path(publication.key) %>.</p>
+    <% end %>
+
     <% if publication&.listed? %>
       <p>Version <%= publication.listed_version %> is in the library as <%= link_to publication.blueprint.title, library_adventure_path(publication.key) %>, since <%= l(publication.approved_at.to_date, format: :long) %>. <%= library_usage(Adventure::Library.usage([ publication.key ]).fetch(publication.key)) %>.</p>
     <% end %>
@@ -24,7 +28,7 @@
       <p>Version <%= publication.pending_version %> sent <%= time_ago_in_words(publication.submitted_at) %> ago, waiting for an admin to look it over.<%= " The library keeps version #{publication.listed_version} until then." if publication.listed? %></p>
       <%= button_to (publication.data ? "Withdraw these changes" : "Withdraw it"), adventure_publication_path(adventure), method: :delete, params: { changes_only: 1 }, class: "button button--small" %>
     <% else %>
-      <p class="field__hint">Everything in it is shared, GM notes, openings and characters included, credited to <%= Current.identity.display_name %>. An admin reads it before it's listed. Later edits stay here until you send them.</p>
+      <p class="field__hint">Everything in it is shared, GM notes, openings and characters included, credited to <%= publication&.author_name || Current.identity.display_name %>. An admin reads it before it's listed. Later edits stay here until you send them.</p>
       <% if reasons.any? %>
         <p class="field__hint"><%= reasons.join(" ") %></p>
       <% else %>
