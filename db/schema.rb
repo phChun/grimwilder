@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_17_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_17_140000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -220,6 +220,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_120000) do
     t.datetime "archived_at"
     t.string "path_title"
     t.integer "adventure_id"
+    t.text "secret"
     t.index ["adventure_id"], name: "index_characters_on_adventure_id"
     t.index ["campaign_id"], name: "index_characters_on_campaign_id"
     t.index ["harm_changed_by_id"], name: "index_characters_on_harm_changed_by_id"

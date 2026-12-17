@@ -12,6 +12,9 @@
       <%= form.label :notes, class: "field__label" %>
       <%= form.text_area :notes, rows: 4, class: "field__input", placeholder: "Gear, contacts, secrets…" %>
     </div>
+    <% if @character.keeps_secret? %>
+      <%= render "characters/fields/secret", form: form, character: @character %>
+    <% end %>
     <div class="sheet-edit__actions">
       <%= form.submit "Save", class: "button button--primary" %>
       <%= link_to "Cancel", character_story_path(@character), class: "button button--quiet" %>

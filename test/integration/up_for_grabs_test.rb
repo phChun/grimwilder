@@ -13,8 +13,15 @@ class UpForGrabsTest < ActionDispatch::IntegrationTest
     get campaign_path(@campaign)
     assert_select "#party .party-grid a.add-card--link:last-child[href=?]", new_character_path(campaign_id: @campaign.id, up_for_grabs: 1), /Create new character/
 
-    post characters_path, params: { character: { name: "Marlo", path: "Ranger", brawn: 2, agility: 3, wits: 2, presence: 1, campaign_id: @campaign.id, up_for_grabs: "1" } }
+    get new_character_path(campaign_id: @campaign.id, up_for_grabs: 1)
+    assert_select "textarea[name='character[secret]']"
+    post characters_path, params: { character: { name: "Marlo", path: "Ranger", brawn: 2, agility: 3, wits: 2, presence: 1, campaign_id: @campaign.id, up_for_grabs: "1", secret: "Marlo deserted the king's rangers." } }
     marlo = Character.find_by!(name: "Marlo")
+    assert_equal "Marlo deserted the king's rangers.", marlo.secret
+    get character_path(marlo)
+    assert_select "#story .sheet-notes--secret", /deserted/, "the GM holding it sees it"
+    get edit_character_story_path(marlo)
+    assert_select "textarea[name='character[secret]']", /deserted/
     assert marlo.up_for_grabs?
     assert marlo.owned_by?(identities(:gwen)), "the GM holds it until it's picked"
 
@@ -30,6 +37,8 @@ class UpForGrabsTest < ActionDispatch::IntegrationTest
 
     get character_path(marlo)
     assert_select ".identity__line", { text: /played by/, count: 0 }, "the GM only holds it"
+    assert_select "#story .sheet-notes--secret", 0, "a player reading the sheet never sees it"
+    assert_no_match(/deserted/, response.body)
 
     assert_difference -> { @campaign.rolls.where(kind: "note").count }, 1 do
       post character_claim_path(marlo)
@@ -39,6 +48,8 @@ class UpForGrabsTest < ActionDispatch::IntegrationTest
     assert marlo.owned_by?(identities(:pip))
     assert_not marlo.up_for_grabs?
     assert_equal "Pip picks Marlo.", @campaign.rolls.where(kind: "note").last.question
+    assert_nil marlo.secret
+    assert_equal "Marlo deserted the king's rangers.", memberships(:pip_player).journal_pages.find_by!(title: JournalPage::SECRETS).body, "it's in Pip's Character Secrets"
 
     post character_claim_path(marlo)
     assert_equal "Someone else picked Marlo first.", flash[:alert]

@@ -13,6 +13,7 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
     assert_select "details#sharing" do
       assert_select ".sheet-fold__title small", "not shared"
       assert_select "input[type=checkbox][name=licence][required]"
+      assert_select ".sharing__actions button[type=submit][form=adventure_share]", "Send for review"
       assert_select "a[href=?][rel~=license]", PublishedAdventure::LICENCE_URL, "CC BY 4.0"
     end
 
