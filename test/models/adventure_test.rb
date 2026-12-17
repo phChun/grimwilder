@@ -15,7 +15,8 @@ class AdventureTest < ActiveSupport::TestCase
     assert_not @tess.adventures.new(title: " ").valid?
     assert_not @tess.adventures.new(title: "Odd", players_min: 5, players_max: 3).valid?
     assert_not @tess.adventures.new(title: "Odd", players_max: 9).valid?
-    assert_not @tess.adventures.new(title: "Odd", starting_level: 0).valid?, "level 0 needs its rule"
+    zero = @tess.adventures.create!(title: "Zero", starting_level: 0, optional_rules: [ "" ])
+    assert zero.optional_rule?(:level_zero), "starting at level 0 turns on its rule, rather than refusing the whole overview"
     assert_not Adventure.new(title: "Nobody's").valid?, "a standalone adventure has an owner"
 
     adventure = @tess.adventures.new(title: "Odd", optional_rules: [ "level_zero", "nonsense" ], allowed_paths: Grimwild.paths.keys, party_is: [ " a ", "", "b", "c" ])

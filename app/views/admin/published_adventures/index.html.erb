@@ -1,0 +1,63 @@
+<% content_for :title, "Library · Admin" %>
+
+<header class="page-header">
+  <p class="eyebrow">Admin</p>
+  <h1>Library</h1>
+  <p class="page-header__lede">Adventures GMs shared, under CC BY 4.0. Nothing's listed until you approve it; a report can take one down.</p>
+  <%= render "admin/nav" %>
+</header>
+
+<section class="admin-section" aria-labelledby="library-waiting">
+  <h2 id="library-waiting" class="admin-section__title">Waiting for review <small class="field__hint"><%= @waiting.size %></small></h2>
+  <% if @waiting.any? %>
+    <ul class="admin-review-list">
+      <% @waiting.each do |publication| %>
+        <li class="card admin-review">
+          <p class="admin-review__head"><%= link_to publication.title, admin_published_adventure_path(publication) %> <span class="field__hint">by <%= publication.identity.display_name %> · sent <%= time_ago_in_words(publication.submitted_at) %> ago<%= " · changes to a listed one" if publication.data %><%= " · taken down before" if publication.hidden? %></span></p>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="empty">Nothing waiting.</p>
+  <% end %>
+</section>
+
+<section class="admin-section" aria-labelledby="library-reports">
+  <h2 id="library-reports" class="admin-section__title">Reports <small class="field__hint"><%= @reports.size %></small></h2>
+  <% if @reports.any? %>
+    <ul class="admin-review-list">
+      <% @reports.each do |report| %>
+        <% publication = report.published_adventure %>
+        <li class="card admin-review">
+          <p class="admin-review__head"><%= link_to publication.title, library_adventure_path(publication.key) %> <span class="field__hint">by <%= publication.identity.display_name %> · reported by <%= report.identity&.display_name || "a removed account" %> <%= time_ago_in_words(report.created_at) %> ago</span></p>
+          <p class="admin-review__reason"><%= report.reason %></p>
+          <div class="admin-review__actions">
+            <%= button_to "Dismiss", admin_library_report_path(report), method: :delete, class: "button button--small" %>
+            <% if publication.listed? %>
+              <%= form_with url: admin_published_adventure_listing_path(publication), method: :delete, class: "admin-review__form", data: { turbo_confirm: "Take #{publication.title} out of the library?" } do |form| %>
+                <%= form.label :note, "Note for the author", class: "visually-hidden", for: "hide_note_#{report.id}" %>
+                <%= form.text_field :note, id: "hide_note_#{report.id}", maxlength: 300, placeholder: "Why, for the author (optional)", class: "field__input" %>
+                <%= form.submit "Take it down", class: "button button--small button--delete" %>
+              <% end %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="empty">No reports.</p>
+  <% end %>
+</section>
+
+<section class="admin-section admin-section--muted" aria-labelledby="library-listed">
+  <h2 id="library-listed" class="admin-section__title">Listed <small class="field__hint"><%= @listed.size %></small></h2>
+  <% if @listed.any? %>
+    <ul class="admin-review-list">
+      <% @listed.each do |publication| %>
+        <li class="admin-review"><%= link_to publication.blueprint.title, library_adventure_path(publication.key) %> <span class="field__hint">by <%= publication.identity.display_name %> · approved <%= l(publication.approved_at.to_date, format: :long) %></span></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="empty">Nothing listed yet.</p>
+  <% end %>
+</section>

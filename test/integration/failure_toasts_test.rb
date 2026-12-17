@@ -12,7 +12,8 @@ class FailureToastsTest < ActionDispatch::IntegrationTest
     post character_condition_roll_path(@tibbs, 0)
     follow_redirect!
 
-    assert_select ".toasts .toast[role=alert][data-turbo-permanent][id^='toast-'] .toast__message", flash[:alert]
+    assert_select ".toasts .toast[role=alert][data-turbo-permanent][id^='toast-'][data-toast-sticky-value=true] .toast__message", flash[:alert]
+    assert_select ".toasts .toast[role=alert] .toast__icon svg.icon--alert", 1
     assert_select ".flash--alert", 0
   end
 

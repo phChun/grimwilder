@@ -45,7 +45,8 @@ class LibraryTest < ActionDispatch::IntegrationTest
     assert_redirected_to campaign_path(campaign)
     assert_equal 5, campaign.characters.up_for_grabs.count
     follow_redirect!
-    assert_select ".campaign-hero__credit", /“The Drowned Bell” by Grimwilder/
+    assert_select ".campaign-hero__credit", /From the library: “The Drowned Bell” by Grimwilder/
+    assert_select ".campaign-hero__credit a[href=?]", library_adventure_path("drowned_bell"), "“The Drowned Bell” by Grimwilder"
   end
 
   test "over the plan's limit, Run it says why and makes nothing" do

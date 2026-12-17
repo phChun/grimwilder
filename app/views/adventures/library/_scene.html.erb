@@ -1,0 +1,12 @@
+<%# locals: (scene:) %>
+<%# One scene of a library adventure (Adventure::Blueprint::Scene): its spotlight, opening, story roll, notes, crucibles and challenges. %>
+<li class="library-adventure__scene">
+  <h3 class="scene-plans__title"><%= scene.title %><% if (rule = scene.spotlight_rule) %> <span class="chip chip--small chip--spotlight" title="pg. <%= rule["pages"] %>">Spotlight: <%= rule["name"] %></span><% end %></h3>
+  <% if scene.opening %><p class="scene-plans__opening"><%= scene.opening %></p><% end %>
+  <% if scene.story_question %><p class="field__hint">Story roll: <%= scene.story_question %></p><% end %>
+  <% if scene.notes %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
+  <% if (crucibles = scene.crucible_keys.filter_map { |key| Crucible.all.find { _1.key == key } }).any? %>
+    <p class="scene-plans__crucibles"><span class="field__hint">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip" %> <% end %></p>
+  <% end %>
+  <%= render partial: "adventures/library/challenge", collection: scene.challenges, as: :challenge %>
+</li>

@@ -30,10 +30,10 @@ class CampaignCharacterSettingsTest < ActiveSupport::TestCase
     assert_equal [ 3, 3 ], [ character.level, character.talents_to_choose ]
   end
 
-  test "starting at level 0 needs the Level 0 rule" do
+  test "starting at level 0 turns on the Level 0 rule" do
     @campaign.update!(optional_rules: [])
-    assert_not @campaign.update(starting_level: 0)
-    @campaign.update!(optional_rules: %w[ level_zero ], starting_level: 0)
+    @campaign.update!(starting_level: 0, optional_rules: [ "" ])
+    assert @campaign.optional_rule?(:level_zero), "picking level 0 is picking its rule"
     character = new_character(brawn: 1, agility: 2, wits: 2, presence: 2)
     character.save!
     assert_equal [ 0, true ], [ character.level, character.level_zero? ]

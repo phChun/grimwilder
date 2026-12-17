@@ -1,0 +1,25 @@
+<% content_for :title, "#{@blueprint.title} · Library · Admin" %>
+
+<%# What's waiting (or, with nothing waiting, what's listed) as the library would show it, to approve or decline. %>
+<header class="page-header">
+  <p class="eyebrow"><%= link_to "Library", admin_published_adventures_path %> · Admin</p>
+  <h1><%= @blueprint.title %></h1>
+  <p class="page-header__lede"><%= @blueprint.summary %></p>
+  <p class="library-adventure__facts">
+    <span>by <%= @publication.identity.display_name %> (<%= @publication.identity.email_address %>)</span>
+    <% if @publication.waiting? %><span>sent <%= time_ago_in_words(@publication.submitted_at) %> ago</span><% end %>
+    <% if @publication.listed? %><span><%= link_to "the listed version", library_adventure_path(@publication.key) %></span><% end %>
+  </p>
+  <% if @publication.waiting? %>
+    <div class="library-adventure__actions">
+      <%= button_to "Approve", admin_published_adventure_approval_path(@publication), class: "button button--primary" %>
+      <%= form_with url: admin_published_adventure_approval_path(@publication), method: :delete, class: "admin-review__form" do |form| %>
+        <%= form.label :note, "Why not, for the author", class: "visually-hidden" %>
+        <%= form.text_field :note, maxlength: 300, required: true, placeholder: "Why not, for the author", class: "field__input" %>
+        <%= form.submit "Decline", class: "button" %>
+      <% end %>
+    </div>
+  <% end %>
+</header>
+
+<%= render "adventures/library/blueprint", adventure: @blueprint %>

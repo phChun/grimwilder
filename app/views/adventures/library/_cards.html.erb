@@ -1,0 +1,18 @@
+<%# locals: (adventures:, usage:) %>
+<%# Library cards (Adventure::Blueprint), each with how often it has been used. %>
+<% adventures.each do |adventure| %>
+    <li class="campaign-card">
+      <%= link_to library_adventure_path(adventure), class: "tool-card tool-card--ready campaign-card__link" do %>
+        <span class="campaign-card__role"><%= adventure.credit %></span>
+        <span class="tool-card__name"><%= adventure.title %></span>
+        <% if adventure.pitch %><span class="campaign-card__pitch"><%= adventure.pitch %></span><% end %>
+        <span class="campaign-card__standing">
+          <span class="campaign-card__fact"><%= library_usage(usage.fetch(adventure.key)) %></span>
+          <span class="campaign-card__fact"><%= pluralize(adventure.sessions.size, "session") %></span>
+          <span class="campaign-card__fact"><%= pluralize(adventure.scenes.size, "scene") %></span>
+          <% if adventure.players_label %><span class="campaign-card__fact"><%= adventure.players_label %></span><% end %>
+          <% unless adventure.starting_level.nil? %><span class="campaign-card__fact">starts at level <%= adventure.starting_level %></span><% end %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>

@@ -63,6 +63,7 @@ Rails.application.routes.draw do
   resources :library_adventures, path: "adventures/library", controller: "adventures/library", only: %i[ index show ], param: :key do
     resource :copy, only: :create, controller: "adventures/library/copies"
     resource :run, only: :create, controller: "adventures/library/runs"
+    resource :report, only: :create, controller: "adventures/library/reports"
   end
 
   resources :adventures, except: %i[ new edit ] do
@@ -73,6 +74,7 @@ Rails.application.routes.draw do
       resource :outline, only: %i[ edit update ] # the plan as lines of text
       resource :copy, only: :create
       resource :run, only: :create
+      resource :publication, only: %i[ create destroy ] # sharing it in the library
     end
   end
 
@@ -92,6 +94,14 @@ Rails.application.routes.draw do
     root "dashboards#show"
     resources :identities, only: %i[ index create update destroy ], path: "accounts"
     resources :campaigns, only: %i[ index destroy ]
+    # Shared adventures to review, reports on them, and what's listed
+    resources :published_adventures, only: %i[ index show ], path: "library" do
+      scope module: :published_adventures do
+        resource :approval, only: %i[ create destroy ] # approve, or decline with a note
+        resource :listing, only: :destroy # take a listed one down
+      end
+    end
+    resources :library_reports, only: :destroy, path: "library-reports" # dismiss
     resources :interests, only: %i[ index destroy ] do
       resource :account, only: :create, module: :interests
     end

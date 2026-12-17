@@ -13,6 +13,8 @@ module Campaign::CharacterSettings
 
   included do
     validates :starting_level, numericality: { only_integer: true, in: 0..Grimwild::MAX_LEVEL }, allow_nil: true
+    # Starting at level 0 is the Level 0 rule (pg. 177): picking one turns on the other.
+    before_validation { self.optional_rules = optional_rules | [ "level_zero" ] if starting_level&.zero? }
     validate :starting_level_zero_needs_its_rule
     validate :some_path_open
   end

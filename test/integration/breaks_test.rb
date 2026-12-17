@@ -19,7 +19,7 @@ class BreaksTest < ActionDispatch::IntegrationTest
     assert_redirected_to campaign_table_path(@campaign, anchor: "roll-log")
     assert_not @tibbs.reload.bloodied?
     follow_redirect!
-    assert_select ".toasts .toast--notice[role=status] .toast__message", "Everyone rests."
+    assert_select ".toasts .toast--notice[role=status][data-toast-sticky-value=false] .toast__message", "Everyone rests."
     assert_select ".flash", 0, "news is a toast, not a banner"
 
     get new_campaign_downtime_path(@campaign), headers: { "Turbo-Frame" => "modal" }

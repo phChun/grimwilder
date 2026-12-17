@@ -1,6 +1,6 @@
 module ApplicationHelper
-  # How long a failure toast (shared/_toast) stays up, unless held.
-  FAILURE_TOAST_SECONDS = 10
+  # How long a notice toast (shared/_toast) stays up, unless held; a failure stays until closed.
+  NOTICE_TOAST_SECONDS = 10
 
   # Short words that stay lowercase inside a title ("Laws of the Land").
   TITLE_SMALL_WORDS = %w[ a an and as at but by for in nor of on or the to with ].freeze

@@ -1,12 +1,15 @@
-# The library (/adventures/library): Grimwilder's own adventures
-# (Adventure::Official), public, signed out too. An adventure's page shows all
-# of it, GM notes included; signed in, it can be run or copied.
+# The library (/adventures/library): Grimwilder's own adventures, then those
+# GMs shared (Adventure::Library), public, signed out too, with how often each
+# has been run and copied. An adventure's page shows all of it, GM notes
+# included; signed in, it can be run or copied, and a shared one reported.
 class Adventures::LibraryController < ApplicationController
   def index
-    @adventures = Adventure::Official.all
+    @official, @shared = Adventure::Official.all, Adventure::Library.shared
+    @usage = Adventure::Library.usage((@official + @shared).map(&:key))
   end
 
   def show
-    @adventure = Adventure::Official.find(params[:key])
+    @adventure = Adventure::Library.find(params[:key])
+    @usage = Adventure::Library.usage([ @adventure.key ]).fetch(@adventure.key)
   end
 end

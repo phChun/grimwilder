@@ -1,10 +1,10 @@
-# Run it: a new campaign from a library adventure (Adventure::Official#run!).
+# Run it: a new campaign from a library adventure (Adventure::Blueprint#run!).
 # Over the plan's limit on campaigns run, nothing is made and the page says why.
 class Adventures::Library::RunsController < ApplicationController
   require_authentication
 
   def create
-    adventure = Adventure::Official.find(params[:library_adventure_key])
+    adventure = Adventure::Library.find(params[:library_adventure_key])
     campaign = adventure.run!(gm: Current.identity)
     redirect_to campaign_path(campaign), notice: "#{adventure.title} is ready. Share the join link with your players."
   rescue ActiveRecord::RecordInvalid, ArgumentError => error

@@ -7,21 +7,22 @@
   <p class="page-header__lede">Adventures ready to run: read every scene, then run one with your table, or copy it to your adventures and make it your own.</p>
 </header>
 
-<%# Grimwilder's own adventures (Adventure::Official), each opening its page. %>
-<ul class="tool-grid__list campaign-list" aria-label="Adventures in the library">
-  <% @adventures.each do |adventure| %>
-    <li class="campaign-card">
-      <%= link_to library_adventure_path(adventure), class: "tool-card tool-card--ready campaign-card__link" do %>
-        <span class="campaign-card__role"><%= adventure.credit %></span>
-        <span class="tool-card__name"><%= adventure.title %></span>
-        <% if adventure.pitch %><span class="campaign-card__pitch"><%= adventure.pitch %></span><% end %>
-        <span class="campaign-card__standing">
-          <span class="campaign-card__fact"><%= pluralize(adventure.sessions.size, "session") %></span>
-          <span class="campaign-card__fact"><%= pluralize(adventure.scenes.size, "scene") %></span>
-          <% if adventure.players_label %><span class="campaign-card__fact"><%= adventure.players_label %></span><% end %>
-          <% unless adventure.starting_level.nil? %><span class="campaign-card__fact">starts at level <%= adventure.starting_level %></span><% end %>
-        </span>
-      <% end %>
-    </li>
+<%# Grimwilder's own adventures (Adventure::Official), then those GMs shared and an admin approved (PublishedAdventure.listed), newest first. %>
+<section class="library-section" aria-labelledby="library-official">
+  <h2 id="library-official" class="library-section__title">From Grimwilder</h2>
+  <ul class="tool-grid__list campaign-list" aria-labelledby="library-official">
+    <%= render "adventures/library/cards", adventures: @official, usage: @usage %>
+  </ul>
+</section>
+
+<section class="library-section" aria-labelledby="library-shared">
+  <h2 id="library-shared" class="library-section__title">Shared by GMs</h2>
+  <% if @shared.any? %>
+    <ul class="tool-grid__list campaign-list" aria-labelledby="library-shared">
+      <%= render "adventures/library/cards", adventures: @shared, usage: @usage %>
+    </ul>
+  <% else %>
+    <p class="empty">Nothing shared yet.</p>
   <% end %>
-</ul>
+  <p class="field__hint">Wrote one? Share it from its page in your adventures, under the <%= link_to "CC BY 4.0", PublishedAdventure::LICENCE_URL, rel: "license noopener", target: "_blank" %> licence.</p>
+</section>

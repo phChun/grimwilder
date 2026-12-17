@@ -55,7 +55,7 @@ class AdventuresController < ApplicationController
     end
 
     def load_index
-      @adventures = Current.identity.adventures.standalone.ordered.includes(:scene_collections, :scene_plans, :challenges, :pregens)
+      @adventures = Current.identity.adventures.standalone.ordered.includes(:scene_collections, :scene_plans, :challenges, :pregens, :publication)
     end
 
     # A campaign's copy takes its title and summary here; the rest of its

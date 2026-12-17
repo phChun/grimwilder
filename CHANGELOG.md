@@ -5,6 +5,11 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-17
 
+- **Level 0 no longer loses your overview**: choosing "starts at level 0" for an adventure or campaign turns on the Level 0 rule, instead of refusing the whole form. ([#141](https://github.com/phChun/grimwilder/pull/141))
+- **Toasts stand out**: failures are bolder and red with a warning icon, and stay until you close them; news has an ember edge. ([#141](https://github.com/phChun/grimwilder/pull/141))
+- **Credit on the campaign page**: a campaign run from a library adventure says where it came from, linked to its library page. ([#141](https://github.com/phChun/grimwilder/pull/141))
+- **Share your adventures**: send one of your adventures to the library under CC BY 4.0. Once an admin approves it, anyone can read, run or copy it, credited to you; send edits again whenever you like. Anyone signed in can report one that shouldn't be there. ([#141](https://github.com/phChun/grimwilder/pull/141))
+- **See how often an adventure is used**: library cards and pages show how many tables have run each adventure and how often it's been copied. ([#141](https://github.com/phChun/grimwilder/pull/141))
 - **The adventure library**: under Adventures, a library of ready-to-run adventures that anyone can read, signed in or not. Run one to start a campaign, or copy it to your adventures and make it your own. ([#140](https://github.com/phChun/grimwilder/pull/140))
 - **The Drowned Bell**: Grimwilder's starter adventure for 3–5 players, two sessions that teach Grimwild one rule per scene, with five ready-made characters starting at level 0. ([#140](https://github.com/phChun/grimwilder/pull/140))
 - **Spotlights**: give a planned scene a rule to show off, such as montages, pools or quarrels. While it's on, the GM table explains the rule in a few lines with the book's pages, and links straight to the montage, quarrel or story roll it's about. ([#139](https://github.com/phChun/grimwilder/pull/139))

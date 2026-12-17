@@ -5,5 +5,8 @@
   <%# The badge: how many are still waiting for an account (Interest.waiting). %>
   <% waiting = Interest.waiting.count %>
   <%= link_to admin_interests_path, class: "button button--ghost", "aria-current": (controller_name == "interests" ? "page" : nil) do %>Interested<% if waiting.positive? %> <span class="badge admin-badge admin-nav__count"><%= waiting %><span class="visually-hidden"> waiting</span></span><% end %><% end %>
+  <%# The badge: shared adventures waiting for review, plus open reports on listed ones. %>
+  <% to_review = PublishedAdventure.waiting.count + LibraryReport.open.count %>
+  <%= link_to admin_published_adventures_path, class: "button button--ghost", "aria-current": (controller_path.start_with?("admin/published_adventures") ? "page" : nil) do %>Library<% if to_review.positive? %> <span class="badge admin-badge admin-nav__count"><%= to_review %><span class="visually-hidden"> to review</span></span><% end %><% end %>
   <%= link_to "Campaigns", admin_campaigns_path, class: "button button--ghost", "aria-current": (current_page?(admin_campaigns_path) ? "page" : nil) %>
 </nav>
