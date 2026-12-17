@@ -1,4 +1,4 @@
-# A challenge planned in an adventure (pg. 101–102): a pool the party will
+# A challenge planned in an adventure (pg. 105): a pool the party will
 # face, with its write-up (ChallengeDetails: traits, moves, fail state). It
 # belongs to a scene, to place when that scene is on, or to the whole
 # adventure. On a campaign's copy, placing it makes the pool on the GM table

@@ -112,3 +112,107 @@ song_composition:
   Style: [chaotic, dire, fiery, gentle, haunting, playful, nostalgic, rousing, vicious, whimsical]
   Tune: [anthem, aria, ballad, chant, ditty, hymn, ode, requiem, rhapsody, serenade]
   Impact: [affection, awe, calm, despair, fear, fury, hope, joy, mockery, wonder]
+
+# Spotlights (ScenePlan#spotlight): the one rule a planned scene teaches. While
+# the scene is on, the GM table's scene notes show a "How this works" card with
+# the summary, its pages, and a link to the table's own action where there is
+# one (SpotlightsHelper). Our own words, checked against the CE pages.
+spotlights:
+  action_roll:
+    name: Action roll
+    pages: "11"
+    summary: >-
+      A player says what they want and how they go about it; the GM picks the stat, and they roll that many d6.
+      The highest die decides it: a 6 is perfect, 4–5 messy (it works, with trouble), 1–3 grim (it fails, with trouble).
+      Trouble is an impact move. Two or more 6s is a critical, which thorns can't touch and which earns a bonus.
+  vantage_thorns:
+    name: Vantage and thorns
+    pages: "12–14"
+    summary: >-
+      Vantage is what's plausible for this character right now: certain needs no roll, reasonable may add a thorn,
+      doubtful adds two or more, impossible can't be tried. Thorns are d8s added for what makes it hard;
+      each 7 or 8 cuts the result one step, down to disaster. Most rolls carry 0–2.
+  story_details:
+    name: Thread, tangles and spark
+    pages: "13, 26"
+    summary: >-
+      Players add to the story, not just their characters. Spend thread (2 a session) to state a detail that's true.
+      Bring in your own complication, a tangle, and take spark. Spend spark before any roll for +1d each;
+      you hold at most 2, and it carries over between sessions.
+  story_roll:
+    name: Story roll
+    pages: "17"
+    summary: >-
+      For luck or for what's true out in the world, rather than a character's skill: usually 2d,
+      1d for bad odds and 3d for good. Read the highest die as an answer from good to bad.
+      When it stands in for an action roll, it can bring trouble like one.
+  defense_roll:
+    name: Defense roll
+    pages: "15–16, 28"
+    summary: >-
+      When danger comes at a character that their own roll didn't cause, often when the GM spends suspense,
+      they roll a stat the GM picks to fit the danger. Perfect avoids it, messy softens it, grim takes it in full.
+      Marks are the light hits; a second mark on a stat becomes harm. Characters can step in to protect each other.
+  suspense:
+    name: Suspense
+    pages: "97"
+    summary: >-
+      The GM's tension, shown to everyone. Take it by skipping an impact move a roll would have prompted, or with some suspense moves.
+      Spend it at any time to make an impact move, or to drop 1d from a pool that dropped nothing.
+      The players feel they got off lucky, and wait for it to land.
+  pools:
+    name: Pools
+    pages: "19–20"
+    summary: >-
+      A pool of d6s tracks progress toward something: a task, a threat, a clock. Roll the whole pool and drop every 1–3;
+      at 0d it happens. If a task pool drops nothing, the player can push (take a mark to drop 1d anyway)
+      or pivot to a different effect. Bigger pools take only a few more rolls.
+  assists:
+    name: Assists
+    pages: "15"
+    summary: >-
+      Say how you help, then roll 1d alongside your ally's roll; your die counts toward the result,
+      but you share the trouble that comes of it. In a group effort one character rolls and the rest assist.
+      A setup from an earlier action gives +1d on the follow-up.
+  quarrel:
+    name: Quarrels and bonds
+    pages: "23–24"
+    summary: >-
+      Each character has a bond with each other one: how strong, and what kind.
+      When two characters are at odds and talk won't settle it, they quarrel: 2d each, the higher die wins,
+      and both take spark. Afterwards, see whether their bond has changed.
+  montage:
+    name: Montage
+    pages: "17"
+    summary: >-
+      To skim a stretch of time and still let the dice decide: each player says what they do and makes a 2d roll.
+      The best result is how it goes for the group; zoom back in on any striking result.
+      Scenes often close this way.
+  challenge:
+    name: Challenges
+    pages: "20, 105"
+    summary: >-
+      A challenge is something too big for one roll, tracked by a task pool. It can have traits (what makes it hard),
+      moves (trouble it makes), and a fail state, often a rival pool. Linked pools run in phases: the next starts
+      when the last runs out, and two linked 4d pools last about seven rolls.
+  session_start:
+    name: Starting a session
+    pages: "32"
+    summary: >-
+      Before every session after the first, players take spark and reset their thread and per-session talents.
+      The GM takes suspense and recaps the last session as a "Previously on…".
+      After each session everyone takes 1 XP, 2 for a standout session.
+  rest_downtime:
+    name: Rest and downtime
+    pages: "31–32"
+    summary: >-
+      A rest, any real break in the action, clears marks and harm. Downtime is a longer stretch:
+      a full heal, per-session talents reset, and the GM rolls the campaign pools.
+      XP builds toward levels; each level brings a new talent.
+  crucibles:
+    name: Crucibles
+    pages: "94"
+    summary: >-
+      When you need an idea fast, roll 2d6 on a crucible: each roll gives two results to read either way round.
+      Take the one that sparks something, put the two words together and make it fit the moment.
+      The GM crucible goes well with a story roll.
