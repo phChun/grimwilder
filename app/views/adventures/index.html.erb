@@ -1,0 +1,48 @@
+<% content_for :title, "Adventures" %>
+
+<header class="page-header">
+  <p class="eyebrow">Your plans</p>
+  <h1>Adventures</h1>
+  <p class="page-header__lede">Plan a game apart from any table: sessions of scenes, as thin or full as you like. Run it to start a campaign with the plan as its prep.</p>
+</header>
+
+<%# Your own adventures (Adventure.standalone; a campaign's copy is planned from its table), the most recently changed first, each opening the editor; the last card makes a new one. Each card's ⋯ copies or deletes. %>
+<ul class="tool-grid__list campaign-list" aria-label="Your adventures">
+  <% @adventures.each do |adventure| %>
+    <li class="campaign-card">
+      <%= link_to adventure_path(adventure), class: "tool-card tool-card--ready campaign-card__link" do %>
+        <% if adventure.credit %><span class="campaign-card__role"><%= adventure.credit %></span><% end %>
+        <span class="tool-card__name"><%= adventure.title %></span>
+        <% if adventure.summary %><span class="campaign-card__pitch"><%= adventure.summary.truncate(140, separator: " ") %></span><% end %>
+        <span class="campaign-card__standing">
+          <span class="campaign-card__fact"><%= pluralize(adventure.scene_collections.size, "session") %></span>
+          <span class="campaign-card__fact"><%= pluralize(adventure.scene_plans.size, "scene") %></span>
+          <% if adventure.players_label %><span class="campaign-card__fact"><%= adventure.players_label %></span><% end %>
+        </span>
+      <% end %>
+      <details id="<%= dom_id(adventure, :more) %>" class="campaign-card__more" data-controller="menu" data-action="toggle->menu#place">
+        <summary class="button campaign-card__toggle" aria-label="More for <%= adventure.title %>"><%= icon(:more, size: 18) %></summary>
+        <div class="campaign-card__menu" data-menu-target="panel">
+          <%= render "shared/popover_head", title: adventure.title %>
+          <%= button_to "Make a copy", adventure_copy_path(adventure), class: "button button--small", "aria-label": "Copy #{adventure.title}" %>
+          <%= button_to "Delete", adventure_path(adventure), method: :delete, class: "button button--small button--delete", "aria-label": "Delete #{adventure.title}", form: { data: { turbo_confirm: "Delete #{adventure.title}? Campaigns already running it keep their own copy." } } %>
+        </div>
+      </details>
+    </li>
+  <% end %>
+  <li>
+    <section id="adventure-new" class="tool-card add-card" aria-labelledby="adventure-new-title">
+      <h2 id="adventure-new-title" class="tool-card__name campaign-list__new-title">Create new adventure</h2>
+      <%= form_with model: @adventure, class: "stack" do |form| %>
+        <% if @adventure.errors.any? %>
+          <p class="form-error"><%= @adventure.errors.full_messages.to_sentence %></p>
+        <% end %>
+        <div class="field">
+          <%= form.label :title, "Title", class: "field__label" %>
+          <%= form.text_field :title, required: true, maxlength: Adventure::TITLE_LIMIT, placeholder: "The Drowned Bell", class: "field__input" %>
+        </div>
+        <%= form.submit "Start planning", class: "button button--primary" %>
+      <% end %>
+    </section>
+  </li>
+</ul>

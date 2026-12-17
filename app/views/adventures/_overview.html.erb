@@ -1,0 +1,107 @@
+<%# locals: (adventure:) %>
+<%# The adventure's overview, in one fold at the top of the editor: what it's about and the table it wants. Running it copies all of this onto the new campaign (Adventure::Running). A campaign's own copy takes only a title and summary: its pitch, rules and characters live in the campaign's settings. Starts open while the adventure has no summary. %>
+<% campaign = adventure.campaign %>
+<%= tag.details id: "overview", class: "card sheet-fold adventure-overview", open: adventure.summary.nil? || adventure.errors.any?, data: { details_memory_target: "section", section: "adventure-overview" } do %>
+  <summary class="gm-fold__summary">
+    <h2 class="card__title sheet-fold__title">Overview <small class="field__hint"><%= [ adventure.players_label, ("starts at level #{adventure.starting_level}" if adventure.starting_level), ("pre-gens only" if adventure.pregens_only?) ].compact.join(" · ") %></small></h2>
+    <%= icon(:chevron, size: 18) %>
+  </summary>
+  <%= form_with model: adventure, class: "stack settings-form adventure-overview__form" do |form| %>
+    <% if adventure.errors.any? %><p class="form-error"><%= adventure.errors.full_messages.to_sentence %></p><% end %>
+    <div class="field">
+      <%= form.label :title, "Title", class: "field__label" %>
+      <%= form.text_field :title, required: true, maxlength: Adventure::TITLE_LIMIT, autocomplete: "off", class: "field__input" %>
+    </div>
+    <div class="field">
+      <%= form.label :summary, "Summary", class: "field__label" %>
+      <%= form.text_area :summary, rows: 3, maxlength: Adventure::SUMMARY_LIMIT, placeholder: "What's going on, and how the party gets caught up in it.", class: "field__input" %>
+    </div>
+
+    <% if campaign %>
+      <p class="field__hint">The pitch, characters and optional rules are in <%= link_to "#{campaign.name}'s settings", edit_campaign_path(campaign) %>.</p>
+    <% else %>
+      <datalist id="group-arcs"><% Grimwild.arcs.values.flatten.each do |arc| %><option value="<%= title_case(arc) %>"></option><% end %></datalist>
+      <div class="field">
+        <%= form.label :pitch, "One-line pitch", class: "field__label" %>
+        <%= form.text_field :pitch, maxlength: 200, autocomplete: "off", placeholder: "A bell rings under the sea, and something walks out.", class: "field__input" %>
+      </div>
+      <fieldset class="fieldset">
+        <legend class="field__label">The party is <small>two concepts</small></legend>
+        <div class="two-up">
+          <% 2.times do |index| %>
+            <input type="text" name="adventure[party_is][]" value="<%= adventure.party_is[index] %>" maxlength="40" autocomplete="off" class="field__input" aria-label="Party concept <%= index + 1 %>" placeholder="<%= index.zero? ? "Escorts" : "Outsiders" %>">
+          <% end %>
+        </div>
+      </fieldset>
+      <div class="two-up">
+        <div class="field">
+          <%= form.label :party_never, "Never", class: "field__label" %>
+          <%= form.text_field :party_never, maxlength: 80, autocomplete: "off", placeholder: "Locals", class: "field__input" %>
+        </div>
+        <div class="field">
+          <%= form.label :group_arc, "Group arc", class: "field__label" %>
+          <%= form.text_field :group_arc, maxlength: 80, autocomplete: "off", list: "group-arcs", placeholder: type_or_select, class: "field__input" %>
+        </div>
+      </div>
+      <div class="field">
+        <%= form.label :setting, "Setting", class: "field__label" %>
+        <%= form.text_field :setting, maxlength: 80, autocomplete: "off", placeholder: "The salt fens", class: "field__input" %>
+      </div>
+
+      <div class="two-up">
+        <div class="field">
+          <%= form.label :players_min, "Fewest players", class: "field__label" %>
+          <%= form.select :players_min, [ [ "Any", "" ], *Adventure::PLAYERS.to_a ], {}, class: "field__input" %>
+        </div>
+        <div class="field">
+          <%= form.label :players_max, "Most players", class: "field__label" %>
+          <%= form.select :players_max, [ [ "Any", "" ], *Adventure::PLAYERS.to_a ], {}, class: "field__input" %>
+        </div>
+      </div>
+      <div class="field">
+        <%= form.label :starting_level, "Characters start at", class: "field__label" %>
+        <%= form.select :starting_level, [ [ "The player's choice", "" ], [ "Level 0 (with the Level 0 rule)", 0 ], *(1..Grimwild::MAX_LEVEL).map { [ "Level #{_1}", _1 ] } ], {}, class: "field__input" %>
+      </div>
+      <label class="check">
+        <%= form.check_box :pregens_only %>
+        <span><strong>Players pick from pre-gens.</strong> Running it, players don't make their own characters.</span>
+      </label>
+
+      <details class="fold">
+        <summary class="fold__summary"><span class="fold__title">Paths open <small class="field__hint"><%= adventure.allowed_paths.empty? ? "all" : adventure.allowed_paths.size %></small></span></summary>
+        <fieldset class="fieldset settings-form__paths">
+          <legend class="visually-hidden">Paths open</legend>
+          <input type="hidden" name="adventure[allowed_paths][]" value="">
+          <div class="settings-form__grid">
+            <% Grimwild.paths.each_key do |path| %>
+              <label class="check">
+                <%= check_box_tag "adventure[allowed_paths][]", path, adventure.path_allowed?(path), id: "adventure-path-#{path.parameterize}" %>
+                <%= path %>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      </details>
+
+      <details class="fold">
+        <summary class="fold__summary"><span class="fold__title">Optional rules <small class="field__hint"><%= adventure.optional_rules.size %> on</small></span></summary>
+        <input type="hidden" name="adventure[optional_rules][]" value="">
+        <% Campaign::OptionalRules::GROUPS.each do |group, rules| %>
+          <fieldset class="fieldset settings-form__group">
+            <legend class="field__label"><%= group %></legend>
+            <% rules.each do |rule| %>
+              <% rule_name, page, does = Campaign::OptionalRules::RULES.fetch(rule) %>
+              <label class="check settings-form__rule">
+                <%= check_box_tag "adventure[optional_rules][]", rule, adventure.optional_rule?(rule), id: "adventure-rule-#{rule}" %>
+                <span><strong><%= rule_name %></strong> <small>pg. <%= page %></small><br><span class="field__hint"><%= does %></span></span>
+              </label>
+            <% end %>
+          </fieldset>
+        <% end %>
+      </details>
+      <p class="field__hint">Running it, the new campaign starts with all of these.</p>
+    <% end %>
+
+    <%= form.submit "Save", class: "button button--primary" %>
+  <% end %>
+<% end %>

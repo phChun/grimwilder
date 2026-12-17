@@ -1,0 +1,8 @@
+<% content_for :title, "Edit #{@scene.title} · #{@adventure.title}" %>
+
+<header class="page-header">
+  <p class="eyebrow"><%= link_to @adventure.title, adventure_path(@adventure) %></p>
+  <h1><%= @scene.title %></h1>
+</header>
+
+<%= render "adventures/scenes/form", scene: @scene, adventure: @adventure, framed: true %>

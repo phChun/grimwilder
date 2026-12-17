@@ -1,0 +1,5 @@
+<%# locals: (adventure:, session:) %>
+<%# A card's Add a scene, in its own frame at the card's buttons: the form (scenes/new) takes its place, its session picked (none: unsorted), and Cancel brings the button back. %>
+<turbo-frame id="new_scene_plan_<%= session&.id || "unsorted" %>" class="scene-prep__add">
+  <a href="<%= new_adventure_scene_path(adventure, session: session&.id) %>" class="button button--small" aria-label="<%= session ? "Add a scene to #{session.title}" : "Add an unsorted scene" %>">Add a scene</a>
+</turbo-frame>

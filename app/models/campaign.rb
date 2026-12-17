@@ -15,8 +15,11 @@ class Campaign < ApplicationRecord
   before_destroy(prepend: true) { messages.handout.includes(image_attachment: :blob).each { _1.image.purge_later } }
   has_many :play_sessions, dependent: :destroy
   has_many :scenes
-  has_many :scene_plans, dependent: :delete_all
-  has_many :scene_collections, dependent: :delete_all
+  # Its prep: its own copy of an adventure (Adventure), made when it runs one
+  # or the first time its GM opens the plan.
+  has_one :adventure, dependent: :destroy
+  has_many :scene_plans, through: :adventure
+  has_many :scene_collections, through: :adventure
   has_one :schedule, class_name: "Campaign::Schedule", dependent: :destroy
   has_many :game_dates, dependent: :delete_all
   has_many :pools, dependent: :destroy
@@ -42,6 +45,11 @@ class Campaign < ApplicationRecord
     transaction do
       create!(name: name).tap { |campaign| campaign.memberships.create!(identity: gm, role: :gm) }
     end
+  end
+
+  # The campaign's plan, made (empty, titled like the campaign) if it has none yet.
+  def adventure!
+    adventure || create_adventure!(identity: gms.order("memberships.created_at").first, title: name)
   end
 
   def reset_join_code!

@@ -58,6 +58,11 @@ module ApplicationHelper
     [ "Characters", characters_path, controller_path == "characters" && action_name.in?(%w[ index new create ]) ]
   end
 
+  # After Characters: your adventures and the editor (a campaign's plan stays under its campaign's tabs).
+  def adventures_tab
+    [ "Adventures", adventures_path, controller_path.start_with?("adventures") && Current.campaign.nil? ]
+  end
+
   # After Characters, for admins only (Admin::BaseController): [label, path, current?].
   def admin_tab
     [ "Admin", admin_root_path, controller_path.start_with?("admin/") ] if Current.identity&.admin?

@@ -1,5 +1,5 @@
 <%# locals: (campaign:, gm:) %>
-<%# The campaign page's ⋯: where to go and what to do with the campaign. The GM gets settings, history, scene prep, archive and delete (each as in settings); a player gets history, their journal and leaving. %>
+<%# The campaign page's ⋯: where to go and what to do with the campaign. The GM gets settings, history, the plan, archive and delete (each as in settings); a player gets history, their journal and leaving. %>
 <details id="campaign-options" class="options-menu campaign-actions__end" data-controller="menu" data-action="toggle->menu#place">
   <summary class="button options-menu__toggle" aria-label="Options for <%= campaign.name %>"><%= icon(:more, size: 18) %></summary>
   <div class="options-menu__panel" data-menu-target="panel">
@@ -8,7 +8,7 @@
       <%= link_to "Campaign settings", edit_campaign_path(campaign), class: "button button--small" %>
       <%= link_to "History", campaign_play_sessions_path(campaign), class: "button button--small" %>
       <% unless campaign.archived? %>
-        <%= link_to "Scene prep", campaign_scene_plans_path(campaign), class: "button button--small" %>
+        <%= link_to "Plan", campaign_plan_path(campaign), class: "button button--small" %>
         <%= link_to "Journals", campaign_journals_path(campaign), class: "button button--small" %>
       <% end %>
       <% if campaign.archived? %>
