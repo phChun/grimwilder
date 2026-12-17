@@ -180,4 +180,24 @@ class AdventureTest < ActiveSupport::TestCase
     assert_not ScenePlan.exists?(adventure_id: plan.id)
     assert @bell.reload.scene_plans.any?
   end
+
+  test "an adventure is linear or open, its groups chapters either way, and copies and shares keep it" do
+    adventure = @tess.adventures.create!(title: "The Marsh")
+    assert_equal [ "linear", "chapter" ], [ adventure.flow, adventure.group_word ]
+    assert_not adventure.update(flow: "sideways")
+    adventure.update!(flow: "open")
+    assert_equal "chapter", adventure.group_word
+
+    village = adventure.scene_collections.create!(title: "The Village")
+    adventure.scene_plans.create!(title: "A midnight visitor", scene_collection: village)
+    adventure.scene_plans.create!(title: "Fog rolls in")
+    assert_equal [ [ nil, [ "Fog rolls in" ] ], [ village, [ "A midnight visitor" ] ] ], adventure.outline_sections.map { [ _1, _2.map(&:title) ] }
+
+    assert_equal "open", adventure.copy!(to: identities(:pip)).flow
+    blueprint = Adventure::Blueprint.new(adventure.snapshot, key: "x", author: "Tess")
+    assert_equal [ "open", [ "The Village" ], "2 scenes in 1 chapter" ], [ blueprint.flow, blueprint.groups.map(&:title), blueprint.scenes_label ]
+
+    older = Adventure::Blueprint.new({ "title" => "Old", "sessions" => [ { "title" => "Night one", "scenes" => [ { "title" => "The inn" } ] } ] }, key: "y", author: "Tess")
+    assert_equal [ "linear", [ "Night one" ], "1 scene in 1 chapter" ], [ older.flow, older.groups.map(&:title), older.scenes_label ], "older data's sessions: are its groups"
+  end
 end

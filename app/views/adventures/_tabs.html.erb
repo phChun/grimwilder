@@ -1,0 +1,17 @@
+<%# locals: (tabs:, label:) %>
+<%# An adventure's tabs, in the editor and the library: tabs are [name, url, count or nil, current?, kind (:group or :arrange, for their look)]. A row of links, folded into a select of the same tabs when they don't fit on one line, a phone's or a long list of chapters (plan_tabs_controller.js); without JavaScript the row wraps. %>
+<div class="adventure-tabs" data-controller="plan-tabs">
+  <nav class="adventure-tabs__links" aria-label="<%= label %>" data-plan-tabs-target="links">
+    <% tabs.each do |name, url, count, current, kind| %>
+      <a href="<%= url %>" class="<%= class_names("adventure-tabs__link", "adventure-tabs__link--group": kind == :group, "adventure-tabs__arrange": kind == :arrange) %>"<% if current %> aria-current="page"<% end %>><span class="adventure-tabs__name"><%= name %></span><% if count %> <span class="badge admin-badge adventure-tabs__count"><%= count %></span><% end %></a>
+    <% end %>
+  </nav>
+  <div class="adventure-tabs__picker">
+    <label class="visually-hidden" for="adventure_tab"><%= label %>: go to</label>
+    <select id="adventure_tab" class="field__input adventure-tabs__select" data-plan-tabs-target="select" data-action="change->plan-tabs#go">
+      <% tabs.each do |name, url, count, current| %>
+        <option value="<%= url %>"<% if current %> selected<% end %>><%= name %><%= " (#{count})" if count %></option>
+      <% end %>
+    </select>
+  </div>
+</div>

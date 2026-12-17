@@ -1,14 +1,14 @@
-# A deep copy of an adventure (sessions, scenes, challenges and pre-gens) for someone else to edit: from the library, a friend's, or the
+# A deep copy of an adventure (headings, scenes, challenges and pre-gens) for someone else to edit: from the library, a friend's, or the
 # campaign's own copy when one is run (Adventure::Running). The copy remembers
 # where it came from and credits it; nothing played is copied, so every scene
 # is ready to play again.
 module Adventure::Copying
   extend ActiveSupport::Concern
 
-  # What a copy takes from the original besides its sessions and scenes.
+  # What a copy takes from the original besides its headings and scenes.
   # A challenge's own columns; its scene is the copy's, and it's not placed.
   CHALLENGE_COPIED = %w[ name kind size phases hidden tick traits moves fail_state position ].freeze
-  COPIED = %w[ title summary pitch setting party_is party_never group_arc players_min players_max starting_level optional_rules allowed_paths pregens_only ].freeze
+  COPIED = %w[ title summary flow pitch setting party_is party_never group_arc players_min players_max starting_level optional_rules allowed_paths pregens_only ].freeze
 
   # to: who owns the copy. campaign: makes it that campaign's own.
   def copy!(to:, campaign: nil)
@@ -18,7 +18,7 @@ module Adventure::Copying
         [ collection.id, copy.scene_collections.create!(collection.attributes.slice(*%w[ title notes position ])) ]
       end
       scenes = scene_plans.ordered.to_h do |plan|
-        [ plan.id, copy.scene_plans.create!(plan.attributes.slice(*%w[ title notes story_question opening spotlight crucible_keys position ])
+        [ plan.id, copy.scene_plans.create!(plan.attributes.slice(*%w[ title notes story_question opening spotlight crucible_keys gm_moves position ])
           .merge(scene_collection: sessions[plan.scene_collection_id])) ]
       end
       challenges.ordered.each do |challenge|

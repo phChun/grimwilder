@@ -39,9 +39,22 @@ class AdventuresTest < ActionDispatch::IntegrationTest
     assert_select "h1", "The Drowned Bell"
     assert_select ".page-header .eyebrow a[href=?]", adventures_path
     assert_select "form[action=?] button", adventure_run_path(@bell), "Run it"
+    assert_equal [ "Overview", "Characters 0", "Chapters", "Salt and Fog 1" ], css_select(".adventure-tabs__link").map { _1.text.squish }
+    assert_select ".adventure-tabs__link[aria-current=page]", "Overview", "the overview is first, and opens first"
+    assert_select "[data-controller=plan-tabs] select#adventure_tab[data-action='change->plan-tabs#go']" do
+      assert_select "option", 4, "the same tabs, for when they don't fit on one line"
+      assert_select "option[selected][value=?]", adventure_path(@bell), "Overview"
+      assert_select "option[value=?]", adventure_path(@bell, group: @fog.id), "Salt and Fog (1)"
+    end
     assert_select "details#overview input[name='adventure[pitch]']"
-    assert_select "details#scene_collection_#{@fog.id}[open] .scene-plans__title", "The Rotten Bridge"
+    assert_select "details#overview input[type=radio][name='adventure[flow]'][value=linear][checked]"
     assert_select ".tabs__link[aria-current=page][href=?]", adventures_path
+
+    get adventure_path(@bell, group: @fog.id)
+    assert_select ".adventure-tabs__link[aria-current=page]", /Salt and Fog/
+    assert_select ".scene-group .eyebrow", "Chapter 1"
+    assert_select "#scene_group_title", "Salt and Fog"
+    assert_select ".scene-card .scene-card__title", "Scene 1: The Rotten Bridge"
 
     patch adventure_path(@bell), params: { adventure: { title: "The Bell", pitch: "Something walks out.", players_min: "3", players_max: "5",
       optional_rules: [ "", "level_zero" ], starting_level: "0", allowed_paths: [ "", "Fighter" ], pregens_only: "1", party_is: [ "Escorts", "" ] } }
@@ -106,9 +119,10 @@ class AdventuresTest < ActionDispatch::IntegrationTest
     bridge = @bell.scene_plans.sole
     sign_in_as @tess
 
-    get adventure_path(@bell)
+    get adventure_path(@bell, group: bridge.scene_collection_id || "none")
     assert_select "##{dom_id(bridge)} a[href=?]", new_adventure_challenge_path(@bell, scene: bridge.id), "Add a challenge"
-    assert_select "details#challenges a[href=?]", new_adventure_challenge_path(@bell), "Add a challenge"
+    get adventure_path(@bell, tab: "groups")
+    assert_select "#challenges a[href=?]", new_adventure_challenge_path(@bell), "Add a challenge"
 
     get new_adventure_challenge_path(@bell, scene: bridge.id)
     assert_select "form[action=?]", adventure_challenges_path(@bell) do
@@ -120,7 +134,7 @@ class AdventuresTest < ActionDispatch::IntegrationTest
     post adventure_challenges_path(@bell), params: { challenge: { name: "Bell-Warden", kind: "task", size: "4", phases_text: "4d Barnacled Shell + 4d The Tolling",
       scene_plan_id: bridge.id, traits: [ "Each toll rattles", "" ], moves: [ "Ring once more", "", "" ], fail_state: "Three tolls before dawn" } }
     warden = @bell.challenges.sole
-    assert_redirected_to adventure_path(@bell, anchor: dom_id(warden))
+    assert_redirected_to adventure_path(@bell, group: bridge.scene_collection_id || "none", anchor: dom_id(warden))
     assert_equal [ bridge, "4d Barnacled Shell + 4d The Tolling", [ "Each toll rattles" ] ], [ warden.scene_plan, warden.dice_label, warden.traits ]
 
     post adventure_challenges_path(@bell), params: { challenge: { name: "The Tide-Saint Stirs", kind: "campaign", size: "6", scene_plan_id: "" } }
@@ -131,10 +145,11 @@ class AdventuresTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select ".form-error", /Phases/
 
-    get adventure_path(@bell)
+    get adventure_path(@bell, group: bridge.scene_collection_id || "none")
     assert_select "##{dom_id(bridge)} ##{dom_id(warden)} .challenge-item__dice", "4d Barnacled Shell + 4d The Tolling"
     assert_select "##{dom_id(bridge)} ##{dom_id(warden)} .pool-card__challenge dd", "Three tolls before dawn"
-    assert_select "details#challenges ##{dom_id(saint)} .challenge-item__name", "The Tide-Saint Stirs"
+    get adventure_path(@bell, tab: "groups")
+    assert_select "#challenges ##{dom_id(saint)} .challenge-item__name", "The Tide-Saint Stirs"
 
     patch adventure_challenge_path(@bell, warden), params: { challenge: { scene_plan_id: "", size: "6", phases_text: "" } }
     assert_equal [ nil, 6, false ], warden.reload.then { [ _1.scene_plan, _1.size, _1.linked? ] }
@@ -147,7 +162,7 @@ class AdventuresTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the quick outline adds sessions and scenes" do
+  test "the quick outline adds headings and scenes" do
     sign_in_as @tess
 
     get edit_adventure_outline_path(@bell)
@@ -156,7 +171,7 @@ class AdventuresTest < ActionDispatch::IntegrationTest
     patch adventure_outline_path(@bell), params: { adventure: { outline: "# Salt and Fog\nThe Rotten Bridge\nSaltmere\n\n# The Bell Below\nThe Bell-Warden" } }
     assert_redirected_to adventure_path(@bell)
     follow_redirect!
-    assert_select ".toast__message", /Added 1 session and 2 scenes/
+    assert_select ".toast__message", /Added 1 chapter and 2 scenes/
 
     patch adventure_outline_path(@bell), params: { adventure: { outline: "The Rotten Bridge" } }
     follow_redirect!

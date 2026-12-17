@@ -19,7 +19,8 @@ starting_level: 0
 optional_rules: [level_zero]
 pregens_only: true
 
-sessions:
+flow: linear
+groups:
   - title: Salt and Fog
     notes: |-
       The party bring a cart of salt to Saltmere, and find out why no one else would.
@@ -28,6 +29,8 @@ sessions:
     scenes:
       - title: The Rotten Bridge
         spotlight: action_roll
+        gm_moves:
+          - { move: complicate_things, note: "The river surges, and a plank gives under the mule." }
         opening: >-
           The cart's back wheel is through the planks of the old bridge, the salt is shifting,
           and the river underneath is rising fast.
@@ -38,6 +41,8 @@ sessions:
           If anyone rolls two 6s, stop and show them the critical choices.
       - title: Fog on the Causeway
         spotlight: vantage_thorns
+        gm_moves:
+          - { move: foreshadow, note: "An oar knocks against wood, somewhere close." }
         opening: >-
           The causeway to Saltmere vanishes into fog an arm's length ahead. Somewhere close, an oar knocks against wood.
         notes: |-
@@ -60,6 +65,9 @@ sessions:
         crucible_keys: [settlements, buildings]
       - title: Low Tide
         spotlight: defense_roll
+        gm_moves:
+          - { move: foreshadow, note: "Under the water, the bell rings once." }
+          - { move: hit_hard, note: "A drowned hand closes on an ankle: a mark, or harm." }
         opening: >-
           Under the water, a bell rings once. The tide pulls back from the seawall, and something climbs out of the mud.
         notes: |-
@@ -70,6 +78,8 @@ sessions:
           Impact move idea: a drowned thing drags the cart toward the water, salt and all.
       - title: Shore the Seawall
         spotlight: pools
+        gm_moves:
+          - { move: build_up, note: "Before the first stone: what does each of them carry to the wall?" }
         opening: >-
           The seawall has a breach the width of a door, and the tide has turned. The whole village is carrying stones.
         notes: |-
@@ -95,6 +105,8 @@ sessions:
     scenes:
       - title: Ring It or Sink It
         spotlight: quarrel
+        gm_moves:
+          - { move: clue_in, note: "Cut to the chapel: something under the bell turns over in its sleep." }
         opening: >-
           Morning. Sister Abeline has found the old chapel's bell-rope in the inn's rafters, still knotted to a rotten beam.
         notes: |-
@@ -113,6 +125,9 @@ sessions:
         crucible_keys: [sites]
       - title: The Bell-Warden
         spotlight: challenge
+        gm_moves:
+          - { move: build_up, note: "The water in the nave starts to ripple in time with nothing." }
+          - { move: lock_down, note: "On the third toll the chapel floods: who gets out first?" }
         opening: >-
           The bell hangs in the chapel's flooded nave, and wrapped around it, crusted in barnacles, is the thing that rings it.
         notes: |-

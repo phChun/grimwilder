@@ -8,6 +8,8 @@ class PublishedAdventure < ApplicationRecord
   LICENCE = "CC BY 4.0".freeze
   LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/".freeze
   KEY_PREFIX = "shared-".freeze
+  NOTE_LIMIT = 300
+  DECISIONS = %w[ approve decline ].freeze
 
   belongs_to :identity
   belongs_to :adventure, optional: true
@@ -18,8 +20,17 @@ class PublishedAdventure < ApplicationRecord
   scope :newest_first, -> { order(approved_at: :desc, id: :desc) }
 
   def self.find_listed_by_key(key)
-    listed.find_by(id: key.to_s.delete_prefix(KEY_PREFIX)) if key.to_s.match?(/\A#{KEY_PREFIX}\d+\z/o)
+    listed.find_by_key(key)
   end
+
+  # By library key, whatever its state: an admin's view of one waiting or
+  # taken down.
+  def self.find_by_key(key)
+    find_by(id: key.to_s.delete_prefix(KEY_PREFIX)) if key.to_s.match?(/\A#{KEY_PREFIX}\d+\z/o)
+  end
+
+  # What admins have to look at (Admin › Library): a version waiting, or open reports.
+  scope :needing_a_look, -> { waiting.or(where(id: LibraryReport.open.select(:published_adventure_id))) }
 
   def key = "#{KEY_PREFIX}#{id}"
 
@@ -36,30 +47,54 @@ class PublishedAdventure < ApplicationRecord
 
   # Send the adventure as it is now for review. The listed one, if any, stays
   # until it's approved.
+  # Each send is the next version, its number kept in the snapshot.
   def submit!(snapshot)
-    update!(pending_data: snapshot, submitted_at: Time.current, review_note: nil, licence: LICENCE)
+    version = versions_count + 1
+    update!(pending_data: snapshot.merge("version" => version), versions_count: version, submitted_at: Time.current, review_note: nil, review_decision: nil, licence: LICENCE)
   end
 
-  # An admin lists what's waiting: it replaces the listed one, and a taken-down one comes back.
-  def approve!
+  # The listed version's number, and the waiting one's (nil when there's none).
+  def listed_version = data && Adventure::Blueprint.version_of(data)
+  def pending_version = pending_data && Adventure::Blueprint.version_of(pending_data)
+
+  # An admin's review of what's waiting (the review modal): "approve", with an
+  # optional comment for the author, or "decline", which needs one.
+  def review!(decision, note: nil)
+    case decision.to_s
+    when "approve" then approve!(note)
+    when "decline" then decline!(note)
+    else raise ArgumentError, "Approve or decline it."
+    end
+  end
+
+  # Lists what's waiting: it replaces the listed one, and a taken-down one comes back.
+  def approve!(note = nil)
     raise ArgumentError, "Nothing is waiting for review." unless waiting?
 
     transaction do
-      update!(data: pending_data, pending_data: nil, approved_at: Time.current, hidden_at: nil, review_note: nil)
+      update!(data: pending_data, pending_data: nil, approved_at: Time.current, hidden_at: nil, review_note: tidy_note(note), review_decision: "approved")
       reports.open.update_all(resolved_at: Time.current)
     end
   end
 
-  # An admin turns down what's waiting, with a note for the author.
+  # Turns down what's waiting, saying why for the author.
   def decline!(note)
-    update!(pending_data: nil, review_note: note.to_s.squish.first(300).presence)
+    raise ArgumentError, "Nothing is waiting for review." unless waiting?
+    raise ArgumentError, "Say why, for the author: a decline needs a comment." if tidy_note(note).nil?
+
+    update!(pending_data: nil, review_note: tidy_note(note), review_decision: "declined")
   end
+
+  def declined? = review_decision == "declined"
 
   # An admin takes a listed one down, closing its reports.
   def hide!(note = nil)
     transaction do
-      update!(hidden_at: Time.current, review_note: note.to_s.squish.first(300).presence)
+      update!(hidden_at: Time.current, review_note: tidy_note(note), review_decision: "hidden")
       reports.open.update_all(resolved_at: Time.current)
     end
   end
+
+  private
+    def tidy_note(note) = note.to_s.squish.first(NOTE_LIMIT).presence
 end

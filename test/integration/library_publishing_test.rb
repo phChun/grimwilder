@@ -9,7 +9,7 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
 
   test "an author shares under CC BY 4.0, an admin approves, and it's in the library for anyone to run" do
     sign_in_as @tess
-    get adventure_path(@mire)
+    get adventure_path(@mire, tab: "overview")
     assert_select "details#sharing" do
       assert_select ".sheet-fold__title small", "not shared"
       assert_select "input[type=checkbox][name=licence][required]"
@@ -33,17 +33,37 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
     get admin_root_path
     assert_select ".admin-nav a[href=?] .admin-nav__count", admin_published_adventures_path, "1 to review"
     get admin_published_adventures_path
-    assert_select "#library-waiting ~ .admin-review-list a[href=?]", admin_published_adventure_path(publication), "Mirefall"
-    get admin_published_adventure_path(publication)
-    assert_select ".library-adventure__scene .scene-plans__title", /The bridge/
-    post admin_published_adventure_approval_path(publication)
+    assert_select ".admin-review-list a[href=?]", library_adventure_path(publication.key), "Mirefall"
+    assert_select ".admin-review__chips .badge", "Version 1 waiting"
+
+    # Not listed yet: only admins can open its library page, which gives them the review.
+    get library_adventure_path(publication.key)
+    assert_select ".admin-library", /Version 1 is waiting for review/
+    assert_select ".library-adventure__actions a[data-turbo-frame=modal][href=?]", new_admin_published_adventure_review_path(publication), "Review"
+    assert_select ".library-adventure__actions a", { text: "Take down", count: 0 }, "nothing listed to take down"
+    assert_select ".library-adventure__actions form", 0, "nothing to run or copy until it's listed"
+    assert_equal [ "Overview", "Scenes 1", "Reports 0" ], css_select(".adventure-tabs__link").map { _1.text.squish }
+    get library_adventure_path(publication.key, chapter: "none")
+    assert_select ".library-adventure__scene .scene-card__title", /The bridge/
+
+    get new_admin_published_adventure_review_path(publication)
+    assert_select "turbo-frame#modal form[action=?][data-modal-stay]:not([data-turbo-frame])", admin_published_adventure_review_path(publication) do
+      assert_select "input[type=radio][name=decision][value=approve][checked]"
+      assert_select "input[type=radio][name=decision][value=decline]"
+      assert_select "textarea[name=note]"
+    end
+    post admin_published_adventure_review_path(publication), params: { decision: "approve", note: "Lovely bridge." }
+    assert_redirected_to library_adventure_path(publication.key)
     assert publication.reload.listed?
+    get admin_published_adventures_path
+    assert_select ".empty", "Nothing needs a look."
 
     sign_out
     get library_adventures_path
     assert_select "#library-shared ~ ul .campaign-card__role", "“Mirefall” by Tess (CC BY 4.0)"
     get library_adventure_path(publication.key)
     assert_select ".library-adventure__facts a[href=?]", PublishedAdventure::LICENCE_URL, "CC BY 4.0"
+    assert_select ".library-adventure__facts span", "version 1"
     assert_select ".library-adventure__facts", /Not run yet/
     assert_select "#report", 0, "signed out, no report"
 
@@ -74,15 +94,29 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
 
     sign_in_as @ada
     get admin_published_adventures_path
+    assert_select ".admin-review__chips .badge", "1 report"
+    get library_adventure_path(publication.key)
+    assert_select ".admin-library a[href=?]", library_adventure_path(publication.key, tab: "reports"), "1 open report"
+    assert_select ".library-adventure__actions a[data-turbo-frame=modal][href=?]", new_admin_published_adventure_listing_path(publication), "Take down"
+    assert_select ".library-adventure__actions form button", "Run it", "beside Run it and Copy"
+    assert_select ".library-adventure__actions .library-adventure__divider + a", "Take down"
+    get library_adventure_path(publication.key, tab: "reports")
+    assert_select ".adventure-tabs__link[aria-current=page]", "Reports 1"
     assert_select ".admin-review__reason", "It copies a published book."
+
+    get new_admin_published_adventure_listing_path(publication)
+    assert_select "turbo-frame#modal form[action=?][data-modal-stay] textarea[name=note]", admin_published_adventure_listing_path(publication)
     delete admin_published_adventure_listing_path(publication), params: { note: "Copies a published book." }
+    assert_redirected_to library_adventure_path(publication.key)
     assert_not publication.reload.listed?
     get library_adventure_path(publication.key)
-    assert_response :not_found
+    assert_select ".admin-library", /Taken down: Copies a published book/
     sign_out
+    get library_adventure_path(publication.key)
+    assert_response :not_found, "out of the library for everyone else"
 
     sign_in_as @tess
-    get adventure_path(@mire)
+    get adventure_path(@mire, tab: "overview")
     assert_select "details#sharing .form-error", /took it out of the library: Copies a published book/
   end
 
@@ -92,16 +126,22 @@ class LibraryPublishingTest < ActionDispatch::IntegrationTest
     sign_in_as @pip
     get admin_published_adventures_path
     assert_response :not_found
-    post admin_published_adventure_approval_path(publication)
+    post admin_published_adventure_review_path(publication), params: { decision: "approve" }
     assert_response :not_found
     sign_out
 
     sign_in_as @ada
-    delete admin_published_adventure_approval_path(publication), params: { note: "Add a second scene." }
+    post admin_published_adventure_review_path(publication), params: { decision: "decline", note: "  " }
+    assert_response :unprocessable_entity
+    assert_select "turbo-frame#modal .form-error[role=alert]", /a decline needs a comment/, "the refusal shows in the modal"
+    assert_select "turbo-frame#modal input[type=radio][name=decision][value=decline][checked]", 1, "keeping what was picked"
+    assert publication.reload.waiting?, "a decline with no comment changes nothing"
+    post admin_published_adventure_review_path(publication), params: { decision: "decline", note: "Add a second scene." }
+    assert_redirected_to admin_published_adventures_path, "never listed, so back to the list"
     sign_out
 
     sign_in_as @tess
-    get adventure_path(@mire)
+    get adventure_path(@mire, tab: "overview")
     assert_select "details#sharing .form-error", "Not approved: Add a second scene."
   end
 

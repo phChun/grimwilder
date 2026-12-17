@@ -1,38 +1,42 @@
-<%# locals: (scene:, adventure:, sessions:, challenges_by_scene:) %>
-<%# One scene still to play in the editor: what it is (its spotlight chip, its opening to read aloud, story roll, notes and crucibles), then Edit, Move (a menu of the other sessions) and Remove, then its challenges (Challenge) and Add a challenge. Scenes start from the GM table's Start scene. %>
-<li id="<%= dom_id(scene) %>" class="scene-plans__item">
-  <div class="scene-plans__main">
-    <strong class="scene-plans__title"><%= scene.title %></strong>
-    <% if (rule = scene.spotlight_rule) %><span class="chip chip--small chip--spotlight" title="pg. <%= rule["pages"] %>">Spotlight: <%= rule["name"] %></span><% end %>
-    <% if scene.opening %><p class="scene-plans__opening"><%= scene.opening %></p><% end %>
-    <% if scene.story_question %><span class="field__hint">Story roll: <%= scene.story_question %></span><% end %>
-    <% if scene.notes %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
-    <% if (crucibles = scene.crucibles).any? %>
-      <p class="scene-plans__crucibles"><span class="field__hint">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip" %> <% end %></p>
-    <% end %>
+<%# locals: (scene:, adventure:, number: nil, first: nil, last: nil, challenges: nil) %>
+<%# One scene in its group's list in the editor, always open, with ↑/↓ beside it (ScenePlan#move!, within the group): its number (a linear adventure's), title, spotlight, its opening to read aloud, story roll, notes, suggested GM moves, crucibles and challenges, then Edit, Add a challenge and Remove. Its group changes from Edit or the Chapters tab (adventures/_arrange). A scene played at the table (a campaign's copy) is marked with when, and only reads. Scenes start from the GM table's Start scene. %>
+<% challenges ||= [] %>
+<% rule = scene.spotlight_rule %>
+<% played = scene.played? %>
+<li id="<%= dom_id(scene) %>" class="scene-row">
+<div class="<%= class_names("card scene-card", "scene-card--played": played) %>">
+  <div class="scene-card__head">
+    <% if number %><span class="scene-card__number" aria-hidden="true"><%= number %></span><% end %>
+    <h3 class="scene-card__title"><% if number %><span class="visually-hidden">Scene <%= number %>: </span><% end %><%= scene.title %></h3>
   </div>
-  <div class="scene-plans__actions">
-    <%= link_to "Edit", edit_adventure_scene_path(adventure, scene), class: "button button--small" %>
-    <% if sessions.any? %>
-      <%# Move: a menu of the other sessions (or the unsorted scenes), each a button that sends only the session. %>
-      <details id="<%= dom_id(scene, :move) %>" class="scene-plans__move" data-controller="menu" data-action="toggle->menu#place turbo:submit-end->menu#closeOnSuccess">
-        <summary class="button button--small scene-plans__move-toggle" aria-label="Move <%= scene.title %>">Move</summary>
-        <div class="scene-plans__move-menu" data-menu-target="panel">
-          <%= render "shared/popover_head", title: "Move to" %>
-          <% [ *sessions, nil ].reject { _1&.id == scene.scene_collection_id }.each do |target| %>
-            <%= button_to (target ? target.title : "Unsorted scenes"), adventure_scene_path(adventure, scene), method: :patch, params: { scene_plan: { scene_collection_id: target&.id.to_s } }, class: "button button--small button--ghost" %>
-          <% end %>
-        </div>
-      </details>
-    <% end %>
-    <%= button_to "Remove", adventure_scene_path(adventure, scene), method: :delete, class: "button button--small button--danger", form: { data: { turbo_confirm: (challenges_by_scene[scene.id] ? "Remove #{scene.title} and its challenges?" : "Remove #{scene.title}?") } } %>
-  </div>
-  <div class="scene-plans__challenges">
-    <% if (challenges = challenges_by_scene[scene.id]) %>
-      <ul class="challenge-list" aria-label="Challenges in <%= scene.title %>">
-        <%= render partial: "adventures/challenges/challenge", collection: challenges, as: :challenge, locals: { adventure: adventure } %>
-      </ul>
-    <% end %>
-    <a href="<%= new_adventure_challenge_path(adventure, scene: scene.id) %>" class="button button--small button--ghost" aria-label="Add a challenge to <%= scene.title %>">Add a challenge</a>
+  <% if played || rule %>
+    <p class="scene-card__chips">
+      <% if played %><span class="chip chip--small scene-card__played">Played · <%= scene.scene.heading %></span><% end %>
+      <% if rule %><span class="chip chip--small chip--spotlight" title="pg. <%= rule["pages"] %>">Spotlight: <%= rule["name"] %></span><% end %>
+    </p>
+  <% end %>
+  <% if scene.opening %><p class="scene-plans__opening"><span class="scene-card__label">Read aloud:</span> <%= scene.opening %></p><% end %>
+  <% if scene.story_question %><p class="field__hint">Story roll: <%= scene.story_question %></p><% end %>
+  <% if scene.notes %><p class="scene-plans__notes"><%= scene.notes %></p><% end %>
+  <%= render "shared/gm_moves", moves: scene.gm_moves %>
+  <% if (crucibles = scene.crucibles).any? %>
+    <p class="scene-plans__crucibles"><span class="field__hint">Crucibles:</span> <% crucibles.each do |crucible| %><%= link_to crucible.name, crucible_path(crucible.key), class: "chip" %> <% end %></p>
+  <% end %>
+  <% if challenges.any? %>
+    <ul class="challenge-list" aria-label="Challenges in <%= scene.title %>">
+      <%= render partial: "adventures/challenges/challenge", collection: challenges, as: :challenge, locals: { adventure: adventure } %>
+    </ul>
+  <% end %>
+  <% unless played %>
+    <div class="scene-card__foot scene-plans__actions">
+      <%= link_to "Edit", edit_adventure_scene_path(adventure, scene), class: "button button--small", "aria-label": "Edit #{scene.title}" %>
+      <a href="<%= new_adventure_challenge_path(adventure, scene: scene.id) %>" class="button button--small button--ghost" aria-label="Add a challenge to <%= scene.title %>">Add a challenge</a>
+      <%= button_to "Remove", adventure_scene_path(adventure, scene), method: :delete, class: "button button--small button--ghost button--danger", "aria-label": "Remove #{scene.title}", form: { data: { turbo_confirm: (challenges.any? ? "Remove #{scene.title} and its challenges?" : "Remove #{scene.title}?") } } %>
+    </div>
+  <% end %>
+</div>
+  <div class="scene-row__moves">
+    <%= button_to adventure_scene_move_path(adventure, scene), params: { direction: "up", return_to: "group" }, class: "button button--small button--ghost scene-row__move", disabled: first, "aria-label": "Move #{scene.title} earlier" do %><%= icon(:arrow_up, size: 16) %><% end %>
+    <%= button_to adventure_scene_move_path(adventure, scene), params: { direction: "down", return_to: "group" }, class: "button button--small button--ghost scene-row__move", disabled: last, "aria-label": "Move #{scene.title} later" do %><%= icon(:arrow_down, size: 16) %><% end %>
   </div>
 </li>

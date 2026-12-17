@@ -23,6 +23,17 @@ export default class extends Controller {
     if (event.detail.success && !event.target.closest("[data-modal-stay]")) this.close()
   }
 
+  // A form that submits within the modal (no data-turbo-frame="_top", and
+  // data-modal-stay) shows its errors there; once it saves, its redirect is a
+  // page with no modal frame, which becomes the whole page, as a _top form's
+  // would, and the modal closes.
+  missing(event) {
+    if (event.target !== this.frameTarget) return
+    event.preventDefault()
+    this.close()
+    event.detail.visit(event.detail.response)
+  }
+
   close() {
     if (this.element.open) this.element.close()
   }

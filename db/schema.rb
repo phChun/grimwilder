@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_17_110000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -60,6 +60,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.boolean "pregens_only", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "flow", default: "linear", null: false
     t.index ["campaign_id"], name: "index_adventures_on_campaign_id", unique: true
     t.index ["identity_id"], name: "index_adventures_on_identity_id"
     t.index ["source_adventure_id"], name: "index_adventures_on_source_adventure_id"
@@ -422,6 +423,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.string "review_note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "review_decision"
+    t.integer "versions_count", default: 0, null: false
     t.index ["adventure_id"], name: "index_published_adventures_on_adventure_id", unique: true
     t.index ["identity_id"], name: "index_published_adventures_on_identity_id"
   end
@@ -512,6 +515,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_090000) do
     t.text "opening"
     t.string "spotlight"
     t.json "crucible_keys", default: [], null: false
+    t.json "gm_moves", default: [], null: false
     t.index ["adventure_id"], name: "index_scene_plans_on_adventure_id"
     t.index ["scene_collection_id"], name: "index_scene_plans_on_scene_collection_id"
     t.index ["scene_id"], name: "index_scene_plans_on_scene_id"

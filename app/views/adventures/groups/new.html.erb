@@ -1,0 +1,10 @@
+<% content_for :title, "New #{@adventure.group_word} · #{@adventure.title}" %>
+
+<%# From the editor's last tab, Add a chapter: a page; saving opens the new group's tab. %>
+<header class="page-header">
+  <p class="eyebrow"><%= link_to @adventure.title, adventure_path(@adventure) %></p>
+  <h1>New <%= @adventure.group_word %></h1>
+  <p class="page-header__lede"><%= @adventure.linear? ? "A chapter of the story: its scenes come one after another, and the next chapter follows." : "Scenes that belong together: a place, a faction, a thread of the story." %></p>
+</header>
+
+<%= render "adventures/groups/form", group: @group, adventure: @adventure, framed: true, cancel_url: adventure_path(@adventure) %>

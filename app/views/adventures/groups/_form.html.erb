@@ -1,0 +1,19 @@
+<%# locals: (group:, adventure:, framed: nil, cancel_url: nil) %>
+<%# A group of scenes (SceneCollection), a tab in the editor: a chapter of a linear adventure, a heading of an open one (a place, a faction); its title, and notes for the GM, shown at the table while one of its scenes is on. framed: its own panel (the edit page). With cancel_url, Cancel sits beside the button. %>
+<% id = "scene_collection_#{group.id || "new"}" %>
+<% word = adventure.group_word %>
+<%= form_with model: group, url: group.new_record? ? adventure_groups_path(adventure) : adventure_group_path(adventure, group), class: class_names("stack scene-plan-form", "panel": framed), data: { turbo_frame: "_top" } do |form| %>
+  <% if group.errors.any? %><p class="form-error"><%= group.errors.full_messages.to_sentence %></p><% end %>
+  <div class="field">
+    <%= form.label :title, "Title", class: "field__label", for: "#{id}_title" %>
+    <%= form.text_field :title, id: "#{id}_title", required: true, maxlength: 120, autocomplete: "off", placeholder: (adventure.linear? ? "Salt and Fog" : "The Village"), class: "field__input" %>
+  </div>
+  <div class="field">
+    <%= form.label :notes, class: "field__label", for: "#{id}_notes" do %>Notes <small>(optional)</small><% end %>
+    <%= form.text_area :notes, id: "#{id}_notes", rows: 3, maxlength: 2000, placeholder: (adventure.linear? ? "Where it starts, what's at stake, how it might end…" : "Who's here, what they want, what's hidden…"), class: "field__input" %>
+  </div>
+  <div class="scene-plan-form__actions">
+    <%= form.submit group.new_record? ? "Add #{word}" : "Save", class: "button button--primary" %>
+    <% if cancel_url %><%= link_to "Cancel", cancel_url, class: "button" %><% end %>
+  </div>
+<% end %>

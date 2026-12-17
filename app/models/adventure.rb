@@ -1,11 +1,13 @@
-# An adventure: the plan for a game, apart from any table. Sessions of scenes
-# (SceneCollection, shown as a session; ScenePlan, a scene), written in the
-# Adventures section. A campaign is the table that runs one: running an
+# An adventure: the plan for a game, apart from any table. Scenes (ScenePlan),
+# optionally under headings (chapters: SceneCollection; in an open one, headings like a place or faction),
+# written in the Adventures section. Its flow says how they go: linear, in a
+# loose order (numbered, the next suggested), or open, scenes that could
+# happen in any order. Sessions are the table's (PlaySession), never the plan's. A campaign is the table that runs one: running an
 # adventure copies it into the campaign (Adventure::Running), and that copy,
 # the campaign's own (campaign_id set), is the campaign's prep, edited in the
 # same editor by its GMs. Edits to the original never reach a game in play.
 #
-# A plan can be as thin as sessions with scene titles (Adventure::Outline):
+# A plan can be as thin as a list of scene titles (Adventure::Outline):
 # everything but titles is optional.
 class Adventure < ApplicationRecord
   include Copying, Running, Outline, Publishing
@@ -13,6 +15,10 @@ class Adventure < ApplicationRecord
   TITLE_LIMIT = 120
   SUMMARY_LIMIT = 2000
   PLAYERS = 1..8
+  FLOWS = {
+    "linear" => "Scenes in a loose order, numbered, one after another",
+    "open" => "Scenes that could happen, in any order, as the players choose"
+  }.freeze
 
   belongs_to :identity, optional: true # nil only for a campaign's copy whose owner's account was removed
   belongs_to :campaign, optional: true
@@ -28,6 +34,7 @@ class Adventure < ApplicationRecord
   normalizes :summary, :pitch, with: ->(value) { value.strip.presence }
 
   validates :identity, presence: true, unless: :campaign_id?
+  validates :flow, inclusion: { in: FLOWS.keys }
   validates :title, presence: true, length: { maximum: TITLE_LIMIT }
   validates :summary, length: { maximum: SUMMARY_LIMIT }
   validates :pitch, length: { maximum: 200 }
@@ -99,7 +106,27 @@ class Adventure < ApplicationRecord
     end
   end
 
-  # Scenes in no session: "Unsorted scenes" in the editor.
+  def linear?
+    flow == "linear"
+  end
+
+  # What its groups of scenes (SceneCollection) are called, in either flow:
+  # "Chapter 1: The Earthquake" in a linear one, "The Village" in an open one.
+  def group_word
+    "chapter"
+  end
+
+  # The outline, in order: the scenes under no heading, then each heading's
+  # (SceneCollection), as [collection or nil, scenes] pairs. played: false
+  # leaves out the scenes already played at a table.
+  def outline_sections(played: true)
+    plans = scene_plans.ordered.includes(:scene, :challenges).to_a
+    plans = plans.reject(&:played?) unless played
+    by_collection = plans.group_by(&:scene_collection_id)
+    [ [ nil, by_collection.fetch(nil, []) ], *scene_collections.ordered.map { [ _1, by_collection.fetch(_1.id, []) ] } ]
+  end
+
+  # Scenes under no heading (still to play), first in the outline.
   def unsorted_scenes
     scene_plans.unplayed.loose.ordered
   end

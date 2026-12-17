@@ -7,8 +7,8 @@ class Adventures::OutlinesController < ApplicationController
   end
 
   def update
-    sessions, scenes = @adventure.apply_outline!(params.expect(adventure: [ :outline ])[:outline])
-    added = [ (helpers.pluralize(sessions, "session") if sessions.positive?), (helpers.pluralize(scenes, "scene") if scenes.positive?) ].compact
+    groups, scenes = @adventure.apply_outline!(params.expect(adventure: [ :outline ])[:outline])
+    added = [ (helpers.pluralize(groups, @adventure.group_word) if groups.positive?), (helpers.pluralize(scenes, "scene") if scenes.positive?) ].compact
     redirect_to adventure_path(@adventure), notice: added.any? ? "Added #{added.to_sentence}." : "Nothing new to add."
   end
 end

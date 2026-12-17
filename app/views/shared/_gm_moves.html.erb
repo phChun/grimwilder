@@ -1,0 +1,16 @@
+<%# locals: (moves:, title: nil) %>
+<%# A scene's suggested GM moves (ScenePlan#gm_moves, or a library scene's): each move as a purple chip (suspense's colour; impact moves outlined, suspense moves filled), what it does on hover and in the list for screen readers, then the note on how it plays here. %>
+<% rows = Array(moves).filter_map { |row| (move = Grimwild.gm_move(row["move"])) && [ move, row["note"] ] } %>
+<% if rows.any? %>
+  <div class="gm-moves">
+    <span class="gm-moves__title"><%= title || "GM moves" %>:</span>
+    <ul class="gm-moves__list">
+      <% rows.each do |move, note| %>
+        <li class="gm-moves__item">
+          <span class="<%= class_names("chip chip--small chip--gm-move", "chip--gm-move-impact": move["kind"] == "impact") %>" title="<%= move["summary"] %> (pg. <%= move["page"] %>)"><%= move["name"] %><span class="visually-hidden">, <%= move["kind"] %> move: <%= move["summary"] %></span></span>
+          <% if note %><span class="gm-moves__note"><%= note %></span><% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

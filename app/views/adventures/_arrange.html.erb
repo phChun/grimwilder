@@ -1,0 +1,72 @@
+<%# locals: (adventure:, sections:, groups:, challenges:) %>
+<%# The editor's Chapters tab: how the plan is arranged. Each group (SceneCollection; its order is the tabs' order) with ↑/↓, Edit and Remove, and its scenes, each with ↑/↓ within the group (ScenePlan#move!) and a Move to menu for another group; then the scenes in no group, Add a chapter, and the campaign's pools: the challenges for the whole adventure (Challenge.adventure_wide). %>
+<% word = adventure.group_word %>
+<section class="arrange" aria-labelledby="arrange_title">
+  <h2 id="arrange_title" class="visually-hidden">Chapters</h2>
+  <p class="field__hint arrange__hint"><%= adventure.linear? ? "Chapters run in this order, and so do their tabs; the scenes in each, one after another." : "The order of the tabs. In an open adventure, chapters are just headings (a place, a faction), and scenes happen in any order." %></p>
+
+  <% sections.each do |group, scenes| %>
+    <% next if group.nil? && scenes.empty? && groups.any? %>
+    <div class="card arrange__group" id="<%= group ? dom_id(group, :arrange) : "arrange_none" %>">
+      <div class="arrange__group-head">
+        <h3 class="arrange__group-title">
+          <%= group ? group.title : (groups.empty? ? "Scenes" : "Other scenes") %>
+          <small class="field__hint"><%= pluralize(scenes.size, "scene") %></small>
+        </h3>
+        <% if group %>
+          <% at = groups.index(group) %>
+          <div class="arrange__controls">
+            <%= button_to adventure_group_move_path(adventure, group), params: { direction: "up" }, class: "button button--small button--ghost arrange__move", disabled: at.zero?, "aria-label": "Move #{group.title} earlier" do %><%= icon(:arrow_up, size: 16) %><% end %>
+            <%= button_to adventure_group_move_path(adventure, group), params: { direction: "down" }, class: "button button--small button--ghost arrange__move", disabled: at == groups.size - 1, "aria-label": "Move #{group.title} later" do %><%= icon(:arrow_down, size: 16) %><% end %>
+            <a href="<%= edit_adventure_group_path(adventure, group) %>" class="button button--small button--ghost" aria-label="Edit <%= group.title %>">Edit</a>
+            <%= button_to "Remove", adventure_group_path(adventure, group), method: :delete, class: "button button--small button--ghost button--danger", "aria-label": "Remove #{group.title}", form: { data: { turbo_confirm: "Remove #{group.title}? Its scenes stay in the plan, in no #{word}." } } %>
+          </div>
+        <% end %>
+      </div>
+      <% if scenes.any? %>
+        <ol class="arrange__scenes">
+          <% scenes.each_with_index do |scene, index| %>
+            <li class="<%= class_names("arrange__scene", "arrange__scene--played": scene.played?) %>" id="<%= dom_id(scene, :arrange) %>">
+              <span class="arrange__scene-title"><%= scene.title %><% if scene.played? %> <small class="field__hint">played</small><% end %></span>
+              <div class="arrange__controls">
+                <%= button_to adventure_scene_move_path(adventure, scene), params: { direction: "up" }, class: "button button--small button--ghost arrange__move", disabled: index.zero?, "aria-label": "Move #{scene.title} earlier" do %><%= icon(:arrow_up, size: 16) %><% end %>
+                <%= button_to adventure_scene_move_path(adventure, scene), params: { direction: "down" }, class: "button button--small button--ghost arrange__move", disabled: index == scenes.size - 1, "aria-label": "Move #{scene.title} later" do %><%= icon(:arrow_down, size: 16) %><% end %>
+                <% targets = [ *groups, nil ].reject { _1&.id == scene.scene_collection_id } %>
+                <% if groups.any? %>
+                  <details class="options-menu" id="<%= dom_id(scene, :move_to) %>" data-controller="menu" data-action="toggle->menu#place">
+                    <summary class="button button--small button--ghost options-menu__toggle arrange__move-to" aria-label="Move <%= scene.title %> to another <%= word %>">Move to</summary>
+                    <div class="options-menu__panel" data-menu-target="panel">
+                      <%= render "shared/popover_head", title: "Move to" %>
+                      <% targets.each do |target| %>
+                        <%= button_to (target ? target.title : "No #{word}"), adventure_scene_path(adventure, scene), method: :patch, params: { scene_plan: { scene_collection_id: target&.id.to_s }, return_to: "groups" }, class: "button button--small button--ghost" %>
+                      <% end %>
+                    </div>
+                  </details>
+                <% end %>
+              </div>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="field__hint">No scenes yet. <%= link_to "Add one", plan_path(adventure, group || :none) %>.</p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= link_to new_adventure_group_path(adventure), class: "card add-card add-card--link arrange__add" do %>
+    <span class="card__title">Add a <%= word %></span>
+    <span class="field__hint"><%= adventure.linear? ? "A chapter of the story, after the others." : "Scenes that belong together: a place, a faction, a thread." %></span>
+  <% end %>
+</section>
+
+<%# The campaign's pools: challenges for the whole adventure. Campaign ones go on the table, hidden, when it's run; at a table, the rest wait in the GM table's Ready to place. %>
+<section id="challenges" class="card stack" aria-labelledby="challenges_title">
+  <h2 id="challenges_title" class="card__title">Pools for the whole campaign <small class="field__hint"><%= pluralize(challenges.size, "challenge") %></small></h2>
+  <p class="field__hint">Long clocks and threats that outlast any scene, like a campaign pool rolled in downtime.<%= " Running the adventure puts campaign ones on the table, hidden." if adventure.standalone? %></p>
+  <% if challenges.any? %>
+    <ul class="challenge-list">
+      <%= render partial: "adventures/challenges/challenge", collection: challenges, as: :challenge, locals: { adventure: adventure } %>
+    </ul>
+  <% end %>
+  <div><%= link_to "Add a challenge", new_adventure_challenge_path(adventure), class: "button button--small" %></div>
+</section>

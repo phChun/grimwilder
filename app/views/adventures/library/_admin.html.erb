@@ -1,0 +1,20 @@
+<%# locals: (publication:, reviewing:, reports:) %>
+<%# Admins only, on a shared adventure's library page: where it stands, and what to do. Waiting for review: which version this is (the waiting one, or version=listed). Taken down: why. Open reports point to the Reports tab. Review and Take down sit with the page's other buttons. %>
+<aside class="admin-library" aria-label="Admin">
+  <p class="admin-library__status">
+    <span class="badge admin-badge">Admin</span>
+    <% if publication.waiting? %>
+      <% if reviewing %>
+        Version <%= publication.pending_version %> is waiting for review, sent <%= time_ago_in_words(publication.submitted_at) %> ago by <%= publication.identity.display_name %>. You're reading it.
+        <% if publication.listed? %><%= link_to "Read version #{publication.listed_version}, the listed one", library_adventure_path(publication.key, version: "listed") %>.<% end %>
+      <% else %>
+        You're reading version <%= publication.listed_version %>, the listed one. Version <%= publication.pending_version %> is waiting: <%= link_to "read it", library_adventure_path(publication.key) %>.
+      <% end %>
+    <% elsif publication.hidden? %>
+      Taken down<%= ": #{publication.review_note}" if publication.review_note %>.
+    <% else %>
+      Version <%= publication.listed_version %> listed<%= " since #{l(publication.approved_at.to_date, format: :long)}" if publication.approved_at %>.
+    <% end %>
+    <% if reports.any? %><%= link_to pluralize(reports.size, "open report"), library_adventure_path(publication.key, tab: "reports") %>.<% end %>
+  </p>
+</aside>

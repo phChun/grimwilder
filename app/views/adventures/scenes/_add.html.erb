@@ -1,5 +1,8 @@
-<%# locals: (adventure:, session:) %>
-<%# A card's Add a scene, in its own frame at the card's buttons: the form (scenes/new) takes its place, its session picked (none: unsorted), and Cancel brings the button back. %>
-<turbo-frame id="new_scene_plan_<%= session&.id || "unsorted" %>" class="scene-prep__add">
-  <a href="<%= new_adventure_scene_path(adventure, session: session&.id) %>" class="button button--small" aria-label="<%= session ? "Add a scene to #{session.title}" : "Add an unsorted scene" %>">Add a scene</a>
+<%# locals: (adventure:, group:) %>
+<%# The dashed Add a scene card at the end of a group's scenes (or of those in none), in its own frame: the form (scenes/new) takes its place, its group picked, and Cancel brings the card back. %>
+<turbo-frame id="new_scene_plan_<%= group&.id || "top" %>" class="scene-prep__add">
+  <a href="<%= new_adventure_scene_path(adventure, group: group&.id) %>" class="card add-card add-card--link scene-cards__new" aria-label="<%= group ? "Add a scene to #{group.title}" : "Add a scene" %>">
+    <span class="card__title">Add a scene</span>
+    <span class="field__hint">A title is enough; the rest can wait.</span>
+  </a>
 </turbo-frame>

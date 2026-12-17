@@ -27,7 +27,7 @@ class PublishedAdventureTest < ActiveSupport::TestCase
 
     copy = blueprint.copy!(to: @pip)
     assert_equal [ "The Toll" ], copy.scene_collections.map(&:title)
-    assert_equal [ "The bridge", "A loose end" ], copy.scene_plans.ordered.map(&:title)
+    assert_equal [ "A loose end", "The bridge" ], copy.scene_plans.ordered.map(&:title), "the outline's order: scenes under no heading first"
     assert_equal [ "The bridge" ], copy.scene_plans.where.not(scene_collection_id: nil).map(&:title)
     assert_equal [ "pools", [ "dangers" ], "The planks give way." ], copy.scene_plans.find_by!(title: "The bridge").then { [ _1.spotlight, _1.crucible_keys, _1.opening ] }
     assert_equal "4d Rising + 2d Over", copy.challenges.find_by!(name: "The Flood").dice_label
@@ -47,10 +47,29 @@ class PublishedAdventureTest < ActiveSupport::TestCase
     assert_equal "Mirefall, Revised", Adventure::Library.find(publication.key).title
   end
 
-  test "declined, it isn't listed, and the author sees why" do
+  test "a review approves, with an optional comment, or declines, which needs one, and the author sees why" do
     publication = @mire.publish!(by: @tess)
-    publication.decline!("It needs more than one session.")
-    assert_equal [ false, false, "It needs more than one session." ], [ publication.waiting?, publication.listed?, publication.review_note ]
+    assert_raises(ArgumentError) { publication.review!("decline", note: " ") }
+    assert_raises(ArgumentError) { publication.review!("shrug") }
+    assert publication.reload.waiting?
+
+    publication.review!("decline", note: "It needs more than one scene.")
+    assert_equal [ false, false, true, "It needs more than one scene." ], [ publication.waiting?, publication.listed?, publication.declined?, publication.review_note ]
+
+    assert_equal [ nil, 1 ], [ publication.pending_version, publication.versions_count ]
+    @mire.publish!(by: @tess)
+    assert_equal [ nil, nil ], publication.reload.then { [ _1.review_note, _1.review_decision ] }, "sending it again clears the last review"
+    assert_equal 2, publication.pending_version, "each send is the next version, declined ones included"
+    publication.review!("approve", note: "Lovely.")
+    assert_equal [ true, false, "Lovely.", "approved" ], [ publication.listed?, publication.declined?, publication.review_note, publication.review_decision ]
+
+    # Declining an update keeps the listed version, and tells the author it's declined, not approved.
+    @mire.publish!(by: @tess)
+    assert_equal [ 2, 3 ], publication.reload.then { [ _1.listed_version, _1.pending_version ] }
+    assert_equal 2, Adventure::Library.find(publication.key).version
+    assert_nil Adventure::Official.find("drowned_bell").version, "the official ones aren't numbered"
+    publication.reload.review!("decline", note: "Keep the old ending.")
+    assert_equal [ true, true ], [ publication.listed?, publication.declined? ]
   end
 
   test "only its owner shares a standalone adventure with a summary and a scene" do

@@ -1,0 +1,38 @@
+<%# locals: (character:, adventure:) %>
+<%# A ready-made character of a library adventure, from its data (a Character attribute hash, Adventure::Blueprint#pregens): who they are and their whole sheet, to read before running or approving it. Without a level, the adventure's starting level (the official YAML's, made as new characters). %>
+<% level = character["level"] || adventure.starting_level || 1 %>
+<% stats = Grimwild::STATS.map { |stat| [ stat, character[stat] ] }.select { _2 } %>
+<% talents = Array(character["talent_keys"]).filter_map { Talent.find_by_key(_1) } %>
+<% backgrounds = Array(character["backgrounds"]) %>
+<li class="card library-character">
+  <div class="library-character__head">
+    <h3 class="library-character__name"><%= character["name"] %></h3>
+    <span class="field__hint"><%= character["path_title"].presence || character["path"] %> <%= level %></span>
+  </div>
+  <% if stats.any? %>
+    <p class="library-character__stats"><% stats.each do |stat, value| %><span class="library-character__stat"><%= title_case(stat) %> <strong><%= value %></strong></span><% end %></p>
+  <% end %>
+  <dl class="library-adventure__overview library-character__sheet">
+    <% if backgrounds.any? %>
+      <div><dt>Backgrounds</dt><dd><%= safe_join(backgrounds.map { |background| [ background["name"], (" (#{Array(background["wises"]).to_sentence})" if Array(background["wises"]).any?) ].compact.join }, "; ") %></dd></div>
+    <% end %>
+    <% if Array(character["traits"]).any? %>
+      <div><dt>Traits</dt><dd><%= Array(character["traits"]).map { title_case(_1) }.to_sentence %><% if character["not_trait"].present? %>, but not <%= character["not_trait"] %><% end %></dd></div>
+    <% end %>
+    <% if Array(character["desires"]).any? %>
+      <div><dt>Desires</dt><dd><%= Array(character["desires"]).map { title_case(_1) }.to_sentence %><% if character["not_desire"].present? %>, but not <%= character["not_desire"] %><% end %></dd></div>
+    <% end %>
+    <% if talents.any? %>
+      <div><dt>Talents</dt><dd><ul class="library-character__talents"><% talents.each do |talent| %><li><strong><%= talent.name %></strong>: <%= talent.summary %></li><% end %></ul></dd></div>
+    <% end %>
+    <% if Array(character["features"]).any? %><div><dt>Look</dt><dd><%= Array(character["features"]).join(", ") %></dd></div><% end %>
+    <% if character["weapons"].present? %><div><dt>Weapons</dt><dd><%= character["weapons"] %></dd></div><% end %>
+    <% if Array(character["items"]).any? %><div><dt>Items</dt><dd><%= Array(character["items"]).map { _1["name"] }.to_sentence %></dd></div><% end %>
+    <% if Array(character["arcana"]).any? %><div><dt>Arcana</dt><dd><%= Array(character["arcana"]).map { _1["name"] }.to_sentence %></dd></div><% end %>
+    <% if Array(character["arcs"]).any? %><div><dt>Arcs</dt><dd><%= Array(character["arcs"]).map { title_case(_1) }.to_sentence %></dd></div><% end %>
+    <% if Array(character["bonds"]).any? %>
+      <div><dt>Bonds</dt><dd><ul class="library-character__talents"><% Array(character["bonds"]).each do |bond| %><li><%= bond["to"] %>: <%= bond["bond"] %></li><% end %></ul></dd></div>
+    <% end %>
+  </dl>
+  <% if character["notes"].present? %><p class="scene-plans__notes"><%= character["notes"] %></p><% end %>
+</li>

@@ -5,6 +5,14 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-17
 
+- **Version numbers on shared adventures**: each time an author sends their adventure to the library it's the next version, shown on its library page, in the review and on the author's sharing card, so it's clear what changed hands. ([#142](https://github.com/phChun/grimwilder/pull/142))
+- **Characters in full in the library**: a library adventure's Characters tab, and the admin review, show each one's stats, backgrounds and wises, traits, desires, talents, look, gear, arcs and bonds. ([#142](https://github.com/phChun/grimwilder/pull/142))
+- **Modal errors stay in the modal**: a review that can't be sent says why in the modal, instead of reloading the page behind it. ([#142](https://github.com/phChun/grimwilder/pull/142))
+- **Reviewing shared adventures on their library page**: admins review a waiting version in one modal (approve, with an optional comment, or decline, which needs one), take an adventure down from a modal, and read its reports in a Reports tab. Admin › Library lists only what needs a look. ([#142](https://github.com/phChun/grimwilder/pull/142))
+- **Linear or open adventures**: an adventure's scenes run in a loose order, numbered, or are scenes that could happen in any order. Plans are in chapters, not sessions, since a session at the table can cover any number of scenes. ([#142](https://github.com/phChun/grimwilder/pull/142))
+- **The adventure editor in tabs**: Overview, Characters, Chapters (the order of everything, and the campaign's pools), then a tab for each chapter, with its scenes as cards you move up and down. On a phone the tabs become a menu. ([#142](https://github.com/phChun/grimwilder/pull/142))
+- **Library adventures in tabs**: each library adventure reads in the same tabs, a chapter at a time. ([#142](https://github.com/phChun/grimwilder/pull/142))
+- **Suggested GM moves**: give a planned scene up to three GM moves to reach for, like Foreshadow or Hit Hard, with a note on how each plays there. They show in purple in the plan, in the library, and at the GM table while the scene is on. *The Drowned Bell* suggests a few. ([#142](https://github.com/phChun/grimwilder/pull/142))
 - **Level 0 no longer loses your overview**: choosing "starts at level 0" for an adventure or campaign turns on the Level 0 rule, instead of refusing the whole form. ([#141](https://github.com/phChun/grimwilder/pull/141))
 - **Toasts stand out**: failures are bolder and red with a warning icon, and stay until you close them; news has an ember edge. ([#141](https://github.com/phChun/grimwilder/pull/141))
 - **Credit on the campaign page**: a campaign run from a library adventure says where it came from, linked to its library page. ([#141](https://github.com/phChun/grimwilder/pull/141))
