@@ -1,0 +1,33 @@
+<%# locals: (record:, scope:, id:) %>
+<%# From the bestiary, at the top of the challenge and pool forms: choosing a monster (and a tier) fills in the form's name, dice, type, traits and moves in the browser, all still editable (bestiary_picker_controller.js on the form, which marks those fields as its targets). Only the monster's key is saved, as a link (monster_key); the tier only sets the dice. %>
+<fieldset class="fieldset bestiary-picker">
+  <legend class="field__label">From the bestiary <small>(optional)</small></legend>
+  <div class="two-up">
+    <div class="field">
+      <label class="field__label" for="<%= id %>_monster">Monster</label>
+      <select id="<%= id %>_monster" name="<%= scope %>[monster_key]" class="field__input" data-bestiary-picker-target="monster" data-action="change->bestiary-picker#pick">
+        <option value="">None</option>
+        <% Monster.grouped.each do |heading, monsters| %>
+          <optgroup label="<%= heading %>">
+            <% monsters.each do |monster| %>
+              <option value="<%= monster.key %>"<% if record.monster_key == monster.key %> selected<% end %>><%= monster.name %></option>
+            <% end %>
+          </optgroup>
+        <% end %>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label" for="<%= id %>_tier">Tier</label>
+      <select id="<%= id %>_tier" class="field__input" data-bestiary-picker-target="tier" data-action="change->bestiary-picker#tier">
+        <% Monster::Tier.all.each do |tier| %>
+          <option value="<%= tier.key %>" data-dice="<%= tier.dice %>"<% if tier.key == "tough" %> selected<% end %>><%= tier.name %>: <%= tier.dice %>d</option>
+        <% end %>
+      </select>
+    </div>
+  </div>
+  <fieldset class="bestiary-picker__traits" data-bestiary-picker-target="traits" hidden>
+    <legend class="field__label">Traits to use <small>(up to <%= ChallengeDetails::TRAIT_COUNT %>)</small></legend>
+    <div class="bestiary-picker__checks" data-bestiary-picker-target="checks"></div>
+  </fieldset>
+  <p class="field__hint">Fills in the name, dice, traits and moves below; change any of them before saving. A tier's dice are the book's examples, not rules: a boss is often linked phases, like 8d Body + 4d Wings. <%= link_to "Browse the bestiary", monsters_path, target: "_blank", rel: "noopener" %></p>
+</fieldset>

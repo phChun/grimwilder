@@ -1,8 +1,9 @@
 # One of the combat kit's four enemy tiers (pg. 110; config/monster_roles.yml):
 # mook, tough, elite and boss, each with the book's examples of how big a pool
-# that foe makes ("4d goblins (a bunch)"). Examples, not rules.
+# that foe makes ("4d goblins (a bunch)"), and the dice the bestiary picker
+# starts one at. Examples, not rules.
 class Monster::Tier
-  attr_reader :key, :name, :blurb, :examples
+  attr_reader :key, :name, :blurb, :examples, :dice
 
   class << self
     def all
@@ -21,7 +22,7 @@ class Monster::Tier
       end
   end
 
-  def initialize(key:, name:, blurb:, examples:)
-    @key, @name, @blurb, @examples = key, name, blurb, examples
+  def initialize(key:, name:, blurb:, examples:, dice:)
+    @key, @name, @blurb, @examples, @dice = key, name, blurb, examples, dice
   end
 end

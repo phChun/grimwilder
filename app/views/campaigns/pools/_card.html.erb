@@ -20,6 +20,26 @@
 
   <%# Its write-up (ChallengeDetails): this card is on the GM table only, so players never see it. %>
   <%= render "shared/challenge_details", record: pool %>
+  <%# Made from a bestiary monster (monster_key): its goals, senses and role's suspense table, for the GM to play it by. Nothing for a key monsters.yml no longer has. %>
+  <% if (monster = pool.monster) %>
+    <details class="fold pool-card__monster">
+      <summary class="fold__summary"><span class="fold__title"><%= monster.name %> <small><%= monster.role.name %></small></span></summary>
+      <dl class="pool-card__challenge">
+        <dt>Goals</dt>
+        <dd><%= monster.wants %></dd>
+        <dd><%= monster.doesnt_want %></dd>
+        <% Monster::SENSES.each do |sense| %>
+          <dt><%= sense.capitalize %></dt>
+          <dd><%= monster.sensories.fetch(sense) %></dd>
+        <% end %>
+      </dl>
+      <p class="pool-card__monster-when"><%= monster.role.suspense.when %></p>
+      <ol class="monster-role__suspense">
+        <% monster.role.suspense.rows.each do |row| %><li><%= row %></li><% end %>
+      </ol>
+      <p><%= link_to "#{monster.name} in the bestiary", monster_path(monster), target: "_blank", rel: "noopener" %></p>
+    </details>
+  <% end %>
 
   <% if pool.depleted? %>
     <p class="pool-card__outcome"><%= restock ? "All gone." : pool.outcome %></p>

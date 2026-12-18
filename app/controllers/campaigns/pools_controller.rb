@@ -43,6 +43,6 @@ class Campaigns::PoolsController < ApplicationController
     end
 
     def pool_params
-      params.expect(pool: [ :name, :kind, :starting_size, :phases_text, :hidden, :tick, *CHALLENGE ])
+      params.expect(pool: [ :name, :kind, :starting_size, :phases_text, :hidden, :tick, :monster_key, *CHALLENGE ])
     end
 end

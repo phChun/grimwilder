@@ -6,21 +6,27 @@
 # Hand-transcribed from the book's text layer; each role's suspense table was
 # matched to its role by content, since the page layout scrambles their order.
 
+# dice: the pool the bestiary picker starts a foe of this tier at, from the
+# book's examples (a bunch of mooks is 4d; a boss often a linked 8d+4d).
 tiers:
   - key: mook
     name: Mook
+    dice: 4
     blurb: Mostly set dressing, especially alone. One action roll can take out several at once, though a large group can be treated as a task pool.
     examples: ["drunken patrons (a few)", "4d goblins (a bunch)", "annoying imp (one)"]
   - key: tough
     name: Tough
+    dice: 4
     blurb: A typical, fairly dangerous enemy. One action roll can take one of them out of the scene, while a small group can be treated as a task pool.
     examples: ["lizardfolk warrior (one)", "4d bandits (a few)", "8d zombies (a lot)"]
   - key: elite
     name: Elite
+    dice: 6
     blurb: A dangerous foe with strong scene presence, often leading a group of lesser enemies. Typically a challenge themselves.
     examples: ["6d | minotaur (one)", "4d | treant (one)", "6d | pirate captain (one)"]
   - key: boss
     name: Boss
+    dice: 8
     blurb: Grand foes that command the scene. Powerful, often acting as a large or linked challenge alone.
     examples: ["8d+4d | lich (one)", "4d+4d+6d+8d | dragon (one)", "8d | high devil (one)"]
 

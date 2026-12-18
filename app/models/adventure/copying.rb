@@ -7,7 +7,7 @@ module Adventure::Copying
 
   # What a copy takes from the original besides its headings and scenes.
   # A challenge's own columns; its scene is the copy's, and it's not placed.
-  CHALLENGE_COPIED = %w[ name kind size phases hidden tick traits moves fail_state position ].freeze
+  CHALLENGE_COPIED = %w[ name kind size phases hidden tick traits moves fail_state monster_key position ].freeze
   COPIED = %w[ title summary flow pitch setting party_is party_never group_arc players_min players_max starting_level optional_rules allowed_paths pregens_only ].freeze
 
   # to: who owns the copy. campaign: makes it that campaign's own.

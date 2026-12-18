@@ -10,6 +10,12 @@ class MonstersController < ApplicationController
   def show
     @monster = Monster.find(params[:id])
     @role = @monster.role
+
+    respond_to do |format|
+      format.html
+      # For the challenge and pool forms' From the bestiary (bestiary_picker_controller.js).
+      format.json { render json: { key: @monster.key, name: @monster.name, traits: @monster.traits, moves: @monster.moves } }
+    end
   end
 
   def roles
