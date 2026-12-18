@@ -1,0 +1,41 @@
+<% content_for :title, "Bestiary" %>
+<% content_for :description, "All #{Monster.all.size} monsters from Grimwild: Community Edition: traits, moves, goals and senses for each, with the combat kit's roles and tiers. Free, no account needed." %>
+
+<header class="page-header">
+  <p class="eyebrow">Reference</p>
+  <h1>Bestiary</h1>
+  <p class="page-header__lede">Every monster in the book, each with what it can do, what it wants and how it shows itself. The book gives no tiers: pick one to fit your scene, using its <%= link_to "roles and tiers", roles_monsters_path %>.</p>
+</header>
+
+<div class="crucible-catalog" data-controller="catalog-filter" data-catalog-filter-noun-value="monsters">
+  <div class="crucible-catalog__tools monster-catalog__tools">
+    <input type="search" class="field__input crucible-catalog__search" placeholder="Search monsters: names, moves, swamp, fire…" autocomplete="off" aria-label="Search monsters" data-catalog-filter-target="query" data-action="input->catalog-filter#filter">
+    <label class="visually-hidden" for="monster-role">Role</label>
+    <select id="monster-role" class="field__input monster-catalog__role" data-catalog-filter-target="facet" data-action="change->catalog-filter#filter">
+      <option value="">Any role</option>
+      <% @roles.each do |role| %>
+        <option value="<%= role.key %>"><%= role.name %></option>
+      <% end %>
+    </select>
+    <p class="field__hint" data-catalog-filter-target="count" aria-live="polite"></p>
+  </div>
+
+  <% @groups.each do |heading, monsters| %>
+    <section class="crucible-group" data-catalog-filter-target="group" aria-labelledby="group-<%= heading.parameterize %>">
+      <h2 id="group-<%= heading.parameterize %>" class="section-title"><%= heading %></h2>
+      <ul class="tool-grid__list">
+        <% monsters.each do |monster| %>
+          <li data-catalog-filter-target="item" data-search="<%= monster.search_text %>" data-facet="<%= monster.role_key %>">
+            <%= link_to monster_path(monster), class: "tool-card tool-card--ready monster-card" do %>
+              <span class="tool-card__name"><%= monster.name %></span>
+              <span class="tool-card__desc monster-card__details"><%= monster.details %></span>
+              <small><%= monster.role.name %> · pg. <%= monster.page %></small>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <p class="crucible-catalog__empty" data-catalog-filter-target="empty" hidden>No monsters match. Try fewer words, or any role.</p>
+</div>

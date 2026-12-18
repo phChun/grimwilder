@@ -832,6 +832,43 @@ form.button_to, .button_to { margin: 0; }
 .crucible-catalog .tool-grid__list > li[hidden] { display: none; }
 .tool-card small { margin-top: auto; }
 
+/* ---------- Bestiary ---------- */
+
+.crucible-group__aside { margin-left: var(--space-2); font-family: var(--font-body); font-size: 0.95rem; font-weight: 400; }
+.monster-catalog__tools { grid-template-columns: minmax(0, 32rem) minmax(0, 12rem); justify-content: start; }
+.monster-catalog__tools > .field__hint { grid-column: 1 / -1; }
+@media (max-width: 40rem) { .monster-catalog__tools { grid-template-columns: 1fr; } }
+.monster-card__details { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
+
+.monster__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; color: var(--dim); }
+.monster__meta .chip { color: var(--ember); border-color: var(--ember); text-decoration: none; cursor: pointer; }
+.monster__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+.monster-block { display: grid; align-content: start; gap: var(--space-2); }
+.monster-block__title { margin: 0; font-size: 0.8rem; font-family: var(--font-body); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.monster-block__title:not(:first-child) { margin-top: var(--space-3); }
+.monster-block__list { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--space-1); font-size: 1.05rem; }
+.monster-block__list li::marker { color: var(--ember); }
+.monster-block__list--plain { padding-left: 0; list-style: none; font-size: 1rem; }
+.monster__palette { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.monster__colour { cursor: default; }
+.monster-scene { border-color: var(--ember); }
+.monster-scene p { margin: 0; }
+.monster-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); margin: 0; }
+.monster-facts dt { color: var(--dim); font-size: 0.9rem; }
+.monster-facts dd { margin: 0; }
+.monster__table { margin-bottom: var(--space-6); }
+.monster-role { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.monster-role__blurb { margin: 0; color: var(--muted); max-width: var(--measure); }
+.monster-role__when { margin: var(--space-2) 0 0; font-size: 1rem; font-family: var(--font-body); font-weight: 600; }
+.monster-role__suspense { margin: 0; padding-left: 1.6rem; display: grid; gap: var(--space-1); }
+.monster-role__suspense li::marker { font-family: var(--font-dice); color: var(--ember); }
+.monster__more { color: var(--dim); }
+.monster-tiers { margin-bottom: var(--space-6); }
+.monster-tier { flex: 1; display: grid; align-content: start; gap: var(--space-2); }
+.monster-tier p { margin: 0; }
+.monster-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--space-4); }
+.monster-roles .monster-role { margin: 0; }
+
 .crucible__roller { display: grid; gap: var(--space-4); margin-bottom: var(--space-6); }
 .crucible__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .crucible__hint { margin: 0; color: var(--dim); }

@@ -184,6 +184,13 @@
           <span class="tool-card__desc">Every path's talents, plus background, heritage and legacy talents, with a one-line gist of each.</span>
         <% end %>
       </li>
+      <li>
+        <%= link_to monsters_path, class: "tool-card tool-card--ready" do %>
+          <span class="tool-card__glyph" aria-hidden="true"><%= Monster.all.size %></span>
+          <span class="tool-card__name">Bestiary</span>
+          <span class="tool-card__desc">The book's monsters: traits, moves, goals and senses, with the combat kit's roles and tiers.</span>
+        <% end %>
+      </li>
     </ul>
   </section>
 

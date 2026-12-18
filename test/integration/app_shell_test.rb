@@ -12,7 +12,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     assert_select ".app-header .reset-notice", 0
     assert_select ".tabs__link", text: "All campaigns", count: 0
     assert_select ".site-footer__tools a", "Crucibles"
-    assert_select "nav.tabs[aria-label=Main] .tabs__link", 3, "signed out, the toolkit's links on their own"
+    assert_select "nav.tabs[aria-label=Main] .tabs__link", 4, "signed out, the toolkit's links on their own"
     assert_select "nav.tabs[aria-label=Main] .tabs__link", text: "Characters", count: 0
     assert_select "details.tab-menu", 0
     assert_select ".site-footer__tools a", text: "Characters", count: 0
@@ -23,12 +23,12 @@ class AppShellTest < ActionDispatch::IntegrationTest
     assert_select "#tools-heading", "Free tools"
     assert_select ".home-cta__actions a.button--primary[href=?]", campaigns_path(anchor: "campaign-new"), "Start a campaign"
     assert_select ".tool-card[href=?]", talents_path
-    assert_select ".tool-card", 3, "just the free tools"
+    assert_select ".tool-card", 4, "just the free tools"
 
     sign_in_as identities(:pip)
     get root_path
     assert_select ".home-cta__actions a[href=?]", characters_path
-    assert_select ".tool-card", 3
+    assert_select ".tool-card", 4
   end
 
   test "signed in, every page has All campaigns, Characters, Adventures and the Tools menu" do
@@ -38,7 +38,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     assert_select "nav.tabs > .tabs__link:first-child[href=?]", campaigns_path, "All campaigns"
     assert_select "nav.tabs details.tab-menu" do
       assert_select "summary.tabs__link", "Tools"
-      assert_equal [ roll_path, crucibles_path, talents_path ], css_select(".tab-menu__menu a").map { _1["href"] }
+      assert_equal [ roll_path, crucibles_path, talents_path, monsters_path ], css_select(".tab-menu__menu a").map { _1["href"] }
       assert_select ".popover__head", 0, "no title or close: the tab and a click outside close it"
     end
     assert_select ".tabs__divider", 0, "no campaign, no divider"
@@ -71,7 +71,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     assert_equal row, menu, "the same links, in the same order"
     assert_equal campaign_path(@campaign), row.first, "the campaign's tabs come first"
     assert_select ".nav-menu details.nav-menu__fold:not([open]) > summary", "Tools"
-    assert_select ".nav-menu details.nav-menu__fold a.nav-menu__link--sub", 3
+    assert_select ".nav-menu details.nav-menu__fold a.nav-menu__link--sub", 4
     assert_select ".nav-menu .nav-menu__divider", 1
     assert_select ".nav-menu .nav-menu__link[aria-current=page]", @campaign.name
     assert_select ".nav-menu .nav-menu__links--account a[href=?]", profile_path, /Account · Gwen/

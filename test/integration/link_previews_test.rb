@@ -23,7 +23,7 @@ class LinkPreviewsTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:description'][content=?]", "Run by #{campaign.gms.first.display_name}. Join to sit at this Grimwild table as a player."
   end
 
-  test "the sitemap lists the public pages and every crucible" do
+  test "the sitemap lists the public pages, every crucible and every monster" do
     get sitemap_path
     assert_response :success
     assert_equal "application/xml", response.media_type
@@ -33,7 +33,8 @@ class LinkPreviewsTest < ActionDispatch::IntegrationTest
     assert_includes locs, crucible_url("potion")
     assert_includes locs, library_adventures_url
     assert_includes locs, library_adventure_url("drowned_bell")
-    assert_equal Crucible.all.size + Adventure::Library.all.size + 5, locs.size
+    assert_includes locs, monster_url("basilisk")
+    assert_equal Crucible.all.size + Monster.all.size + Adventure::Library.all.size + 7, locs.size
     assert locs.none? { _1.include?("/campaigns") }
   end
 

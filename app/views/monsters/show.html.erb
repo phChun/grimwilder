@@ -1,0 +1,65 @@
+<% content_for :title, @monster.name %>
+<% content_for :description, "#{@monster.details} The #{@monster.name} from Grimwild's bestiary: traits, moves, goals and senses." %>
+
+<article class="monster">
+  <header class="page-header">
+    <p class="eyebrow"><%= link_to "Bestiary", monsters_path %><% if @monster.category %> · <%= Monster::CATEGORIES.fetch(@monster.category) %><% end %></p>
+    <h1><%= @monster.name %></h1>
+    <p class="page-header__lede"><%= @monster.details %></p>
+    <p class="monster__meta"><%= link_to @role.name, roles_monsters_path(anchor: "role-#{@role.key}"), class: "chip chip--small" %> <small>pg. <%= @monster.page %></small></p>
+  </header>
+
+  <div class="monster__grid">
+    <section class="card monster-block" aria-labelledby="monster-traits">
+      <h2 class="monster-block__title" id="monster-traits">Traits</h2>
+      <ul class="monster-block__list">
+        <% @monster.traits.each do |trait| %><li><%= trait %></li><% end %>
+      </ul>
+      <h2 class="monster-block__title" id="monster-moves">Moves</h2>
+      <ul class="monster-block__list">
+        <% @monster.moves.each do |move| %><li><%= move %></li><% end %>
+      </ul>
+    </section>
+
+    <section class="card monster-block" aria-labelledby="monster-goals">
+      <h2 class="monster-block__title" id="monster-goals">Goals</h2>
+      <ul class="monster-block__list monster-block__list--plain">
+        <li><%= @monster.wants %></li>
+        <li><%= @monster.doesnt_want %></li>
+      </ul>
+      <h2 class="monster-block__title">Palette</h2>
+      <p class="monster__palette"><% @monster.palette.each do |colour| %><span class="chip chip--small monster__colour"><%= colour %></span> <% end %></p>
+    </section>
+
+    <section class="card monster-block" aria-labelledby="monster-senses">
+      <h2 class="monster-block__title" id="monster-senses">Senses</h2>
+      <dl class="monster-facts">
+        <% Monster::SENSES.each do |sense| %>
+          <dt><%= sense.capitalize %></dt>
+          <dd><%= @monster.sensories.fetch(sense) %></dd>
+        <% end %>
+      </dl>
+    </section>
+
+    <% if @monster.scene %>
+      <section class="card monster-block monster-scene" aria-labelledby="monster-scene">
+        <h2 class="monster-block__title" id="monster-scene"><%= @monster.scene_title %></h2>
+        <p><%= @monster.scene %></p>
+      </section>
+    <% end %>
+  </div>
+
+  <section class="monster__table" aria-labelledby="monster-table">
+    <h2 class="section-title" id="monster-table"><%= @monster.table %></h2>
+    <% if (crucible = @monster.crucible) %>
+      <%= turbo_frame_tag "crucible", src: crucible_path(crucible, embed: 1), loading: "lazy" do %>
+        <p class="crucible__hint">Loading <%= @monster.table %>…</p>
+      <% end %>
+    <% else %>
+      <p class="field__hint">This table is on pg. <%= @monster.page %> of the book; it isn't in Grimwilder's crucibles yet.</p>
+    <% end %>
+  </section>
+
+  <%= render "monsters/role", role: @role, heading: "As a #{@role.name.downcase}" %>
+  <p class="monster__more"><%= link_to "All roles and tiers", roles_monsters_path %> · <%= link_to "Back to the bestiary", monsters_path %></p>
+</article>

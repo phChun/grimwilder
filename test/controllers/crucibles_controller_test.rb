@@ -10,8 +10,8 @@ class CruciblesControllerTest < ActionDispatch::IntegrationTest
 
   test "index can be searched by name, blurb or any word a crucible rolls" do
     get crucibles_path
-    assert_select "[data-controller=crucible-filter] input[type=search][data-crucible-filter-target=query]"
-    assert_select "li[data-crucible-filter-target=item]", Crucible.all.size
+    assert_select "[data-controller=catalog-filter] input[type=search][data-catalog-filter-target=query]"
+    assert_select "li[data-catalog-filter-target=item]", Crucible.all.size
     assert_select "li[data-search*='lucrative rumor'] a[href=?]", crucible_path("treasure")
   end
 
@@ -48,7 +48,7 @@ class CruciblesControllerTest < ActionDispatch::IntegrationTest
 
   test "the monster tables are listed under Monsters and roll with one die" do
     get crucibles_path
-    assert_select "h2", "Monsters"
+    assert_select "h2", /\AMonsters/
 
     get crucible_path("monster_cyclopean_curses")
     assert_response :success

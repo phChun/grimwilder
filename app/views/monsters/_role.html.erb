@@ -1,0 +1,19 @@
+<%# locals: (role:, heading: nil) %>
+<%# A combat-kit role (Monster::Role, pg. 110–112): its blurb, two strengths and a weakness, its three moves, and the d6 table of what it does with suspense. On a monster's page and the roles page. %>
+<% heading ||= role.name %>
+<section class="card monster-role" id="role-<%= role.key %>" aria-labelledby="role-<%= role.key %>-title">
+  <h2 class="monster-block__title" id="role-<%= role.key %>-title"><%= heading %></h2>
+  <p class="monster-role__blurb"><%= role.blurb %></p>
+  <dl class="monster-facts">
+    <dt>Strengths</dt>
+    <dd><%= role.strengths.map { title_case(_1) }.to_sentence %></dd>
+    <dt>Weakness</dt>
+    <dd><%= title_case(role.weakness) %></dd>
+    <dt>Moves</dt>
+    <dd><%= role.moves.to_sentence %></dd>
+  </dl>
+  <h3 class="monster-role__when"><%= role.suspense.when %></h3>
+  <ol class="monster-role__suspense">
+    <% role.suspense.rows.each do |row| %><li><%= row %></li><% end %>
+  </ol>
+</section>
