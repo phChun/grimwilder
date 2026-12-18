@@ -1,6 +1,5 @@
 # Everything the GM table (campaigns#show) shows: who's at the table, pools,
-# the table feed (log and chat), and the crucibles. Pool actions that fail validation
-# show the table again, so they load it too.
+# the table feed (log and chat), and the crucibles.
 module CampaignTable
   private
     def load_table
@@ -11,7 +10,6 @@ module CampaignTable
       @pools = Current.campaign.pools.shared.visible_to(Current.membership).includes(:last_rolled_by).ordered
       @talent_pools = Current.campaign.pools.talent.includes(:last_rolled_by).ordered.group_by(&:character_id)
       @goal_pools = Current.campaign.expanded_downtime? ? Current.campaign.pools.where(goal: true).ordered.group_by(&:character_id) : {}
-      @pool ||= Current.campaign.pools.new(starting_size: 4)
       @feed = TableFeed.new(Current.campaign, Current.membership)
       @crucible_groups = Crucible.grouped
       @session = Current.campaign.current_session

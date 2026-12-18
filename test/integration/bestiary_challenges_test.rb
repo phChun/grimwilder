@@ -13,7 +13,7 @@ class BestiaryChallengesTest < ActionDispatch::IntegrationTest
   test "a monster's block as JSON, for the picker" do
     get monster_path("basilisk", format: :json)
     assert_response :success
-    assert_equal({ "key" => "basilisk", "name" => "Basilisk", "traits" => [ "Sluggish stealth", "Spiny hide", "Keen sense of smell" ], "moves" => [ "Petrifying gaze", "Bite & thrash", "Slink away" ] }, response.parsed_body)
+    assert_equal({ "key" => "basilisk", "name" => "Basilisk", "role" => "lurker", "traits" => [ "Sluggish stealth", "Spiny hide", "Keen sense of smell" ], "moves" => [ "Petrifying gaze", "Bite & thrash", "Slink away" ] }, response.parsed_body)
   end
 
   test "the challenge form has From the bestiary, and saves the monster's key with the challenge" do
@@ -60,7 +60,7 @@ class BestiaryChallengesTest < ActionDispatch::IntegrationTest
 
   test "the GM adds a pool from the bestiary; its card shows the monster's goals, senses and role to the GM" do
     sign_in_as identities(:gwen)
-    get campaign_table_path(@campaign)
+    get new_campaign_pool_path(@campaign)
     assert_select "form.pool-form[data-controller=bestiary-picker] select[name='pool[monster_key]']"
     assert_select "form.pool-form input[name='pool[starting_size]'][data-bestiary-picker-target=size]"
 
@@ -93,5 +93,51 @@ class BestiaryChallengesTest < ActionDispatch::IntegrationTest
     assert_no_match "pool-card__monster", response.body
     get character_path(characters(:tibbs))
     assert_no_match "Wants to protect its territory", response.body
+  end
+
+  test "with no monster, a tier and a role build the foe: the role's options carry its strengths, weakness and moves" do
+    sign_in_as @tess
+    get new_adventure_challenge_path(@bell)
+    assert_select "select[name='challenge[role_key]'][data-bestiary-picker-target=role]" do
+      assert_select "option", Monster::Role.all.size + 1
+      assert_select "option[value=brute][data-weakness=impulsive][data-strengths=?][data-moves=?]", [ "unstoppable force", "towering resilience" ].to_json, [ "Wild smash", "Mad dash", "Wreak havoc" ].to_json, "Brute"
+    end
+
+    post adventure_challenges_path(@bell), params: { challenge: { monster_key: "", role_key: "brute", name: "Goblin raiders", kind: "task", size: "4",
+      traits: [ "Unstoppable force", "Towering resilience" ], moves: [ "Wild smash", "Mad dash", "Wreak havoc" ] } }
+    challenge = @bell.challenges.find_by!(name: "Goblin raiders")
+    assert_equal [ nil, "brute", "Brute" ], [ challenge.monster_key, challenge.role_key, challenge.role.name ]
+
+    get edit_adventure_challenge_path(@bell, challenge)
+    assert_select "select[name='challenge[role_key]'] option[selected][value=brute]"
+  end
+
+  test "a challenge's role is its own, else its monster's usual one; the key goes with copies and placing" do
+    assert_equal "Lurker", @bell.challenges.create!(name: "Basilisk", size: 4, monster_key: "basilisk").role.name
+    assert_equal "Brute", @bell.challenges.create!(name: "Basilisk", size: 4, monster_key: "basilisk", role_key: "brute").role.name
+    assert_nil @bell.challenges.create!(name: "Mystery", size: 4, role_key: "juggler").role
+
+    @bell.challenges.delete_all
+    @bell.challenges.create!(name: "Bandits", size: 4, scene_plan: @bridge, role_key: "marksman")
+    assert_equal "marksman", @bell.copy!(to: identities(:pip)).challenges.sole.role_key
+    assert_equal "marksman", @bell.snapshot["scenes"].sole["challenges"].sole["role_key"]
+    assert_equal "marksman", @bell.run!(gm: @tess).adventure.challenges.sole.place!.role_key
+  end
+
+  test "a pool built from a role alone shows its strengths, weakness and suspense table to the GM" do
+    sign_in_as identities(:gwen)
+    post campaign_pools_path(@campaign), params: { pool: { monster_key: "", role_key: "marksman", name: "Bandit archers", kind: "task", starting_size: 4 } }
+    pool = @campaign.pools.find_by!(name: "Bandit archers")
+    assert_equal "marksman", pool.role_key
+
+    follow_redirect!
+    assert_select "##{dom_id(pool)} .pool-card__monster" do
+      assert_select "summary", "Marksman"
+      assert_select "dd", "Lethal Precision and Exceptional Range"
+      assert_select "dd", "Panics Close Up"
+      assert_select ".pool-card__monster-when", "When under pressure, it…"
+      assert_select ".monster-role__suspense li", 6
+      assert_select "a[href=?]", roles_monsters_path(anchor: "role-marksman")
+    end
   end
 end

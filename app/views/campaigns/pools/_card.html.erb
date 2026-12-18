@@ -20,24 +20,38 @@
 
   <%# Its write-up (ChallengeDetails): this card is on the GM table only, so players never see it. %>
   <%= render "shared/challenge_details", record: pool %>
-  <%# Made from a bestiary monster (monster_key): its goals, senses and role's suspense table, for the GM to play it by. Nothing for a key monsters.yml no longer has. %>
-  <% if (monster = pool.monster) %>
+  <%# Made from a bestiary monster (monster_key) or a combat-kit role (role_key, a foe like goblins): the monster's goals and senses, and the role's strengths and suspense table, for the GM to play it by. Nothing for keys the YAML no longer has. %>
+  <% monster = pool.monster %>
+  <% role = pool.role %>
+  <% if monster || role %>
     <details class="fold pool-card__monster">
-      <summary class="fold__summary"><span class="fold__title"><%= monster.name %> <small><%= monster.role.name %></small></span></summary>
+      <summary class="fold__summary"><span class="fold__title"><%= monster ? monster.name : role.name %><% if monster && role %> <small><%= role.name %></small><% end %></span></summary>
       <dl class="pool-card__challenge">
-        <dt>Goals</dt>
-        <dd><%= monster.wants %></dd>
-        <dd><%= monster.doesnt_want %></dd>
-        <% Monster::SENSES.each do |sense| %>
-          <dt><%= sense.capitalize %></dt>
-          <dd><%= monster.sensories.fetch(sense) %></dd>
+        <% if monster %>
+          <dt>Goals</dt>
+          <dd><%= monster.wants %></dd>
+          <dd><%= monster.doesnt_want %></dd>
+          <% Monster::SENSES.each do |sense| %>
+            <dt><%= sense.capitalize %></dt>
+            <dd><%= monster.sensories.fetch(sense) %></dd>
+          <% end %>
+        <% else %>
+          <dt>Strengths</dt>
+          <dd><%= role.strengths.map { title_case(_1) }.to_sentence %></dd>
+          <dt>Weakness</dt>
+          <dd><%= title_case(role.weakness) %></dd>
         <% end %>
       </dl>
-      <p class="pool-card__monster-when"><%= monster.role.suspense.when %></p>
-      <ol class="monster-role__suspense">
-        <% monster.role.suspense.rows.each do |row| %><li><%= row %></li><% end %>
-      </ol>
-      <p><%= link_to "#{monster.name} in the bestiary", monster_path(monster), target: "_blank", rel: "noopener" %></p>
+      <% if role %>
+        <p class="pool-card__monster-when"><%= role.suspense.when %></p>
+        <ol class="monster-role__suspense">
+          <% role.suspense.rows.each do |row| %><li><%= row %></li><% end %>
+        </ol>
+      <% end %>
+      <p>
+        <% if monster %><%= link_to "#{monster.name} in the bestiary", monster_path(monster), target: "_blank", rel: "noopener" %><% end %>
+        <% if role && !monster %><%= link_to "The #{role.name.downcase} role", roles_monsters_path(anchor: "role-#{role.key}"), target: "_blank", rel: "noopener" %><% end %>
+      </p>
     </details>
   <% end %>
 

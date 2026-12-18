@@ -1,8 +1,8 @@
 <%# locals: (record:, scope:, id:) %>
-<%# From the bestiary, at the top of the challenge and pool forms: choosing a monster (and a tier) fills in the form's name, dice, type, traits and moves in the browser, all still editable (bestiary_picker_controller.js on the form, which marks those fields as its targets). Only the monster's key is saved, as a link (monster_key); the tier only sets the dice. %>
+<%# From the bestiary, at the top of the challenge and pool forms: choosing a monster, or with none a role, and a tier fills in the form's name, dice, type, traits and moves in the browser, all still editable (bestiary_picker_controller.js on the form, which marks those fields as its targets). The monster's and role's keys are saved, as links (monster_key, role_key); the tier only sets the dice. %>
 <fieldset class="fieldset bestiary-picker">
   <legend class="field__label">From the bestiary <small>(optional)</small></legend>
-  <div class="two-up">
+  <div class="bestiary-picker__selects">
     <div class="field">
       <label class="field__label" for="<%= id %>_monster">Monster</label>
       <select id="<%= id %>_monster" name="<%= scope %>[monster_key]" class="field__input" data-bestiary-picker-target="monster" data-action="change->bestiary-picker#pick">
@@ -13,6 +13,15 @@
               <option value="<%= monster.key %>"<% if record.monster_key == monster.key %> selected<% end %>><%= monster.name %></option>
             <% end %>
           </optgroup>
+        <% end %>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label" for="<%= id %>_role">Role</label>
+      <select id="<%= id %>_role" name="<%= scope %>[role_key]" class="field__input" data-bestiary-picker-target="role" data-action="change->bestiary-picker#roleChanged">
+        <option value="">None</option>
+        <% Monster::Role.all.each do |role| %>
+          <option value="<%= role.key %>" data-strengths="<%= role.strengths.to_json %>" data-weakness="<%= role.weakness %>" data-moves="<%= role.moves.to_json %>"<% if record.role_key == role.key %> selected<% end %>><%= role.name %></option>
         <% end %>
       </select>
     </div>
@@ -29,5 +38,5 @@
     <legend class="field__label">Traits to use <small>(up to <%= ChallengeDetails::TRAIT_COUNT %>)</small></legend>
     <div class="bestiary-picker__checks" data-bestiary-picker-target="checks"></div>
   </fieldset>
-  <p class="field__hint">Fills in the name, dice, traits and moves below; change any of them before saving. A tier's dice are the book's examples, not rules: a boss is often linked phases, like 8d Body + 4d Wings. <%= link_to "Browse the bestiary", monsters_path, target: "_blank", rel: "noopener" %></p>
+  <p class="field__hint">A monster fills in the fields below. For goblins or bandits, choose just a role and a tier. <%= link_to "Browse the bestiary", monsters_path, target: "_blank", rel: "noopener" %></p>
 </fieldset>

@@ -18,6 +18,10 @@ class Monster::Role
       all.find { |role| role.key == key.to_s } || raise(ActiveRecord::RecordNotFound, "No role #{key.inspect}")
     end
 
+    def find_by(key)
+      all.find { |role| role.key == key.to_s } if key.present?
+    end
+
     private
       def load_all
         YAML.load_file(Rails.root.join("config/monster_roles.yml")).fetch("roles").map { |attributes| new(**attributes.symbolize_keys) }

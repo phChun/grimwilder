@@ -23,6 +23,20 @@ class Pool < ApplicationRecord
     "campaign" => "Campaign: long-term, downtime"
   }.freeze
 
+  # The kinds the New pool menu offers a tick pool for (optional rule, pg. 178):
+  # clocks. A resource or power pool is there to be rolled.
+  TICKABLE = %w[ task pressure timer campaign ].freeze
+
+  # Each kind's example name on the New pool form.
+  EXAMPLES = {
+    "task" => "Shore the Wall",
+    "pressure" => "Reinforcements arrive",
+    "timer" => "The tide turns",
+    "resource" => "Torches",
+    "power" => "Storm Crown",
+    "campaign" => "The saint stirs"
+  }.freeze
+
   OUTCOMES = {
     "task" => "Done.",
     "pressure" => "It arrives.",

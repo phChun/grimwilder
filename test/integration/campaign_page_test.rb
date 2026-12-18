@@ -198,15 +198,42 @@ class CampaignPageTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test "a new pool that doesn't save shows the GM table again, form open" do
+  test "New pool is a menu of the kinds, each opening its own form in the modal; one that doesn't save shows its error there" do
     sign_in_as identities(:gwen)
 
-    post campaign_pools_path(@campaign), params: { pool: { name: "", starting_size: 4 } }
-    assert_response :unprocessable_entity
-    assert_select "details#pool-new[open] .form-error", /Name can't be blank/
-    assert_select "details#pool-new[data-controller=menu][data-action~='turbo:submit-end->menu#closeOnSuccess'] [data-menu-target=panel]"
+    get campaign_table_path(@campaign)
+    assert_select "details#pool-new[data-controller=menu] .pool-new__panel[data-menu-target=panel]" do
+      assert_select "a.pool-new__kind[data-turbo-frame=modal][data-action='menu#close']", Pool::KINDS.size
+      assert_select "a[href=?]", new_campaign_pool_path(@campaign, kind: "timer"), /Timer\s*Events unfolding in the background/
+    end
     assert_select "details.pool-card__more[data-controller=menu] .pool-card__menu[data-menu-target=panel]", minimum: 1
-    assert_select "#pools .pool-card", 3
+
+    get new_campaign_pool_path(@campaign, kind: "task")
+    assert_select "turbo-frame#modal h1", "New task pool"
+    assert_select "turbo-frame#modal form.pool-form.pool-form--task[data-modal-submit][data-controller=bestiary-picker]" do
+      assert_select "input[type=hidden][name='pool[kind]'][value=task]"
+      assert_select "input[name='pool[starting_size]'][value='4']"
+      assert_select "[data-controller=size-presets] input[type=radio][data-size-presets-target=preset]", 4
+      assert_select "input[name='pool[phases_text]']"
+      assert_select "input[name='pool[traits][]']", ChallengeDetails::TRAIT_COUNT
+      assert_select "input[name='pool[tick]'][type=checkbox]"
+    end
+
+    get new_campaign_pool_path(@campaign, kind: "resource")
+    assert_select "turbo-frame#modal h1", "New resource pool"
+    assert_select "turbo-frame#modal form.pool-form" do
+      assert_select "input[type=hidden][name='pool[kind]'][value=resource]"
+      assert_select "input[name='pool[name]'][placeholder=Torches]"
+      assert_select "[data-controller=bestiary-picker], input[name='pool[traits][]'], input[name='pool[phases_text]'], input[name='pool[tick]'][type=checkbox]", 0
+    end
+
+    get new_campaign_pool_path(@campaign, kind: "nonsense")
+    assert_select "turbo-frame#modal h1", "New task pool"
+
+    post campaign_pools_path(@campaign), params: { pool: { name: "", kind: "timer", starting_size: 4 } }
+    assert_response :unprocessable_entity
+    assert_select "turbo-frame#modal h1", "New timer pool"
+    assert_select "turbo-frame#modal .form-error", /Name can't be blank/
   end
 
   test "a crucible embeds in the table's frame" do

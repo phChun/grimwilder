@@ -1,0 +1,11 @@
+<% content_for :title, "New #{@pool.kind} pool · #{Current.campaign.name}" %>
+
+<%# A new pool of the kind picked from the GM table's New pool menu, in the modal (shared/_frame_modal). %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= Current.campaign.name %></p>
+    <h1>New <%= @pool.kind %> pool</h1>
+    <p class="page-header__lede"><%= Pool::KINDS.fetch(@pool.kind) %>. Roll it and drop every 1–3; at 0d it happens (pg. 19).</p>
+  </header>
+  <%= render "campaigns/pools/form", pool: @pool %>
+<% end %>
