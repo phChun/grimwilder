@@ -58,13 +58,18 @@
     <% if (modal_url = flash[:open_modal]).present? %><div hidden data-controller="modal-opener" data-modal-opener-url-value="<%= modal_url %>"></div><% end %>
 
     <footer class="site-footer">
-      <nav aria-label="Toolkit">
-        <ul class="site-footer__tools">
-          <% toolkit_nav.select { _1[:ready] }.each do |item| %>
-            <li><%= link_to item[:label], public_send(item[:path]) %></li>
-          <% end %>
-        </ul>
-      </nav>
+      <div class="site-footer__start">
+        <nav aria-label="Toolkit">
+          <ul class="site-footer__tools">
+            <% toolkit_nav.select { _1[:ready] }.each do |item| %>
+              <li><%= link_to item[:label], public_send(item[:path]) %></li>
+            <% end %>
+          </ul>
+        </nav>
+        <% if authenticated? %>
+          <p class="site-footer__feedback">For feedback or issues, <%= link_to "open a GitHub issue", ApplicationHelper::ISSUES_URL, target: "_blank", rel: "noopener" %>.</p>
+        <% end %>
+      </div>
       <p>
         Grimwilder is an unofficial fan toolkit. Rules from
         <cite>Grimwild: <%= Grimwild::EDITION %></cite>, based on <cite>Grimwild</cite> by J.&nbsp;D.&nbsp;Maxwell (Oddity Press),

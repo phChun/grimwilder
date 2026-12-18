@@ -670,6 +670,8 @@ turbo-cable-stream-source { display: none; }
   .site-footer p { text-align: right; }
 }
 .site-footer a { color: inherit; }
+/* Signed in, a line under the toolkit's links on where to send feedback. */
+.site-footer .site-footer__feedback { text-align: left; }
 
 .site-footer__tools {
   display: flex;

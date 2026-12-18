@@ -16,6 +16,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     assert_select "nav.tabs[aria-label=Main] .tabs__link", text: "Characters", count: 0
     assert_select "details.tab-menu", 0
     assert_select ".site-footer__tools a", text: "Characters", count: 0
+    assert_select ".site-footer__feedback", 0, "signed out, no feedback line"
   end
 
   test "the home page's free tools need no account, and signed in the hero leads to your things" do
@@ -54,6 +55,9 @@ class AppShellTest < ActionDispatch::IntegrationTest
     get characters_path
     assert_select ".tabs__link[aria-current=page]", "Characters"
     assert_select ".site-footer__tools a", text: "Characters", count: 0
+    assert_select ".site-footer__feedback", /\AFor feedback or issues, open a GitHub issue\.\z/ do
+      assert_select "a[href=?][target=_blank][rel=noopener]", ApplicationHelper::ISSUES_URL, "open a GitHub issue"
+    end
   end
 
   test "an admin's Admin tab comes before Tools" do

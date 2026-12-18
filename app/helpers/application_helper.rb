@@ -23,6 +23,10 @@ module ApplicationHelper
   # campaign, and always listed in the footer. `ready: false` items render as
   # "soon". Characters and campaigns need an account, so they aren't here: the
   # header adds a Characters tab once you're signed in (characters_tab).
+  # Where people signed in report a bug or ask for something: the open-source
+  # repo's issues, linked from the footer.
+  ISSUES_URL = "https://github.com/phChun/grimwilder/issues".freeze
+
   TOOLKIT_NAV = [
     { label: "Roll", path: :roll_path, ready: true },
     { label: "Crucibles", path: :crucibles_path, ready: true },
