@@ -1,6 +1,7 @@
 # Monsters from Grimwild: Community Edition, Chapter 5 (pg. 146–172).
 # Text CC0; based on Grimwild by J. D. Maxwell, Oddity Press, CC BY 4.0.
 #
+# Read by Monster (test/models/monster_test.rb checks every block).
 # Extracted from the book's text layer by script (docs/design/monsters/), so
 # check a block against the page before relying on it. Each block: role,
 # palette, details, traits (✱), moves (◉), goals (wants / doesn't want),
@@ -123,7 +124,7 @@
   - crustacean brown
   - deep yellow
   - swamp green
-  details: "Enormous, lobster-like aberrations with a mouth\x02ful of tentacles. They are drawn to magic\
+  details: "Enormous, lobster-like aberrations with a mouthful of tentacles. They are drawn to magic\
     \ and hoard the relics they find in their cluttered lairs."
   traits:
   - Hardened shell
@@ -240,7 +241,6 @@
   - Burning whip
   - Crackling sword
   - Booming teleport
-  - Hell to pay
   goals:
   - Wants to bask in its own greatness.
   - Doesn’t want its absolute control to waver, even for a second.
@@ -249,6 +249,7 @@
     sounds: whip cracks, crackling lightning, guttural chanting
     smells: overwhelming brimstone, smothering ash
   table: Death throes
+  scene_title: Hell to pay
   scene: The balor emerges from the shattered summoning circle as the cathedral erupts in flames around
     it. Those who disturbed it lie dead and now the capital will feel its fury.
 - key: vrock
@@ -529,7 +530,7 @@
   - feathery white
   - earthy brown
   - stormy gray
-  details: "Vast raptors with massive wingspans and razor\x02sharp talons. They soar from high cliffs\
+  details: "Vast raptors with massive wingspans and razor-sharp talons. They soar from high cliffs\
     \ and dive with deadly precision and perfect timing to bring down prey."
   traits:
   - Keen eyesight
@@ -661,7 +662,7 @@
   palette:
   - neutral gray
   details: "Shapeshifting figures with gray, featureless skin. They can perfectly mimic any humanoid,\
-    \ infil\x02trating societies to achieve their own mysterious goals."
+    \ infiltrating societies to achieve their own mysterious goals."
   traits:
   - Shapechanger
   - Mindreader
@@ -768,7 +769,7 @@
   - wavecrest white
   - seafoam green
   details: "Fluid, amorphous entities resembling a wave or torrent. They represent the relentless and\
-    \ ever\x02changing nature of water, adaptable and hard to contain."
+    \ ever-changing nature of water, adaptable and hard to contain."
   traits:
   - Turbulent shape
   - Rushing flow
@@ -931,7 +932,7 @@
   - autumn tawny
   - grassy green
   details: "Merry, goat-legged tricksters with a love for wine, music, and revelry. They invite wanderers\
-    \ into their revelry, at times with a sense of malicious\x02ness."
+    \ into their revelry, at times with a sense of maliciousness."
   traits:
   - Revelrous spirit
   - Enchanting tunes
@@ -1012,7 +1013,7 @@
   - translucent blue
   - pale lime
   details: "Transparent, jelly-like masses big enough to fill the dungeon halls they slide through. They\
-    \ engulf any\x02thing they touch and dissolve it with acidic digestion."
+    \ engulf anything they touch and dissolve it with acidic digestion."
   traits:
   - Nearly invisible
   - Very slow
@@ -1303,7 +1304,7 @@
   - midnight blue
   - shadow black
   - deep purple
-  details: "Sinister figures that embody nightmares, manipu\x02lating dreams to terrorize mortals. They're\
+  details: "Sinister figures that embody nightmares, manipulating dreams to terrorize mortals. They're\
     \ devious and deal in dark bargains."
   traits:
   - Was in your dreams
@@ -1542,8 +1543,7 @@
   - abyssal indigo
   - bioluminescent cyan
   - mottled ink black
-  details: "It’s a being older than language, stirring in deep slumber. Immense, alien, and beyond compre\x02\
-    hension, it uses its vast intelligence to bend the world to its will."
+  details: "It’s a being older than language, stirring in deep slumber. Immense, alien, and beyond comprehension, it uses its vast intelligence to bend the world to its will."
   traits:
   - Ancient intelligence
   - Endless tentacles
