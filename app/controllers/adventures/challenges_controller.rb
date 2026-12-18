@@ -42,7 +42,7 @@ class Adventures::ChallengesController < ApplicationController
     end
 
     def challenge_params
-      params.expect(challenge: [ :name, :kind, :size, :phases_text, :hidden, :tick, :fail_state, :scene_plan_id, traits: [], moves: [] ]).tap do |permitted|
+      params.expect(challenge: [ :name, :kind, :size, :phases_text, :hidden, :tick, :fail_state, :monster_key, :scene_plan_id, traits: [], moves: [] ]).tap do |permitted|
         permitted[:scene_plan] = @adventure.scene_plans.find_by(id: permitted.delete(:scene_plan_id)) if permitted.key?(:scene_plan_id)
       end
     end

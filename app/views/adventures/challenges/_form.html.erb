@@ -1,20 +1,21 @@
 <%# locals: (challenge:, adventure:) %>
-<%# A planned challenge (Challenge): the pool it becomes (name, type, dice or linked phases, hidden, tick) and its write-up (shared/_challenge_fields), for a scene or the whole adventure. Its own page, framed in a panel. %>
+<%# A planned challenge (Challenge): the pool it becomes (name, type, dice or linked phases, hidden, tick) and its write-up (shared/_challenge_fields), optionally filled in from a bestiary monster (shared/_bestiary_picker), for a scene or the whole adventure. Its own page, framed in a panel. %>
 <% id = "challenge_#{challenge.id || "new"}" %>
-<%= form_with model: challenge, url: challenge.new_record? ? adventure_challenges_path(adventure) : adventure_challenge_path(adventure, challenge), class: "stack panel challenge-form" do |form| %>
+<%= form_with model: challenge, url: challenge.new_record? ? adventure_challenges_path(adventure) : adventure_challenge_path(adventure, challenge), class: "stack panel challenge-form", data: { controller: "bestiary-picker", bestiary_picker_url_value: monster_path("__key__", format: :json) } do |form| %>
   <% if challenge.errors.any? %><p class="form-error"><%= challenge.errors.full_messages.to_sentence %></p><% end %>
+  <%= render "shared/bestiary_picker", record: challenge, scope: "challenge", id: id %>
   <div class="field">
     <%= form.label :name, "Name", class: "field__label", for: "#{id}_name" %>
-    <%= form.text_field :name, id: "#{id}_name", required: true, maxlength: Challenge::NAME_LIMIT, autocomplete: "off", autofocus: challenge.new_record?, placeholder: "Shore the Wall", class: "field__input" %>
+    <%= form.text_field :name, id: "#{id}_name", required: true, maxlength: Challenge::NAME_LIMIT, autocomplete: "off", autofocus: challenge.new_record?, placeholder: "Shore the Wall", class: "field__input", data: { bestiary_picker_target: "name" } %>
   </div>
   <div class="two-up">
     <div class="field">
       <%= form.label :kind, "Type", class: "field__label", for: "#{id}_kind" %>
-      <%= form.select :kind, Pool::LABELS.invert, {}, id: "#{id}_kind", class: "field__input" %>
+      <%= form.select :kind, Pool::LABELS.invert, {}, id: "#{id}_kind", class: "field__input", data: { bestiary_picker_target: "kind" } %>
     </div>
     <div class="field">
       <%= form.label :size, "Dice", class: "field__label", for: "#{id}_size" %>
-      <%= form.number_field :size, id: "#{id}_size", min: 1, max: Pool::MAX_SIZE, step: 1, inputmode: "numeric", class: "field__input" %>
+      <%= form.number_field :size, id: "#{id}_size", min: 1, max: Pool::MAX_SIZE, step: 1, inputmode: "numeric", class: "field__input", data: { bestiary_picker_target: "size" } %>
     </div>
   </div>
   <div class="field">

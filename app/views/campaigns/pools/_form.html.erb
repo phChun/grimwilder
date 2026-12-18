@@ -1,19 +1,21 @@
 <%# locals: (pool:) %>
 <%# herb:slots client %>
 <%# herb:state (new_size: 4) %>
-<%= form_with model: [ Current.campaign, pool ], class: "stack pool-form" do |form| %>
+<%= form_with model: [ Current.campaign, pool ], class: "stack pool-form", data: { controller: "bestiary-picker", bestiary_picker_url_value: monster_path("__key__", format: :json) } do |form| %>
   <% if pool.errors.any? %>
     <p class="form-error"><%= pool.errors.full_messages.to_sentence %></p>
   <% end %>
 
+  <%= render "shared/bestiary_picker", record: pool, scope: "pool", id: "new_pool" %>
+
   <div class="field">
     <%= form.label :name, "Name", class: "field__label" %>
-    <%= form.text_field :name, required: true, maxlength: 80, autocomplete: "off", placeholder: "Lookouts spot you", class: "field__input" %>
+    <%= form.text_field :name, required: true, maxlength: 80, autocomplete: "off", placeholder: "Lookouts spot you", class: "field__input", data: { bestiary_picker_target: "name" } %>
   </div>
 
   <div class="field">
     <%= form.label :kind, "Type", class: "field__label" %>
-    <%= form.select :kind, Pool::LABELS.invert, {}, class: "field__input" %>
+    <%= form.select :kind, Pool::LABELS.invert, {}, class: "field__input", data: { bestiary_picker_target: "kind" } %>
   </div>
 
   <div class="field">
@@ -28,7 +30,7 @@
         <label class="segmented__option"><input type="radio" name="pool_size_preset" value="8" checked="<%= new_size == 8 %>" data-herb-set="change->new_size=8"><span class="segmented__text">8d <small>long</small></span></label>
       </fieldset>
       <label class="visually-hidden" for="pool_starting_size">Dice</label>
-      <input type="number" id="pool_starting_size" name="pool[starting_size]" class="field__input size-picker__input" min="1" max="<%= Pool::MAX_SIZE %>" step="1" required autocomplete="off" value="<%= new_size %>" data-herb-set="new_size=$value">
+      <input type="number" id="pool_starting_size" name="pool[starting_size]" class="field__input size-picker__input" min="1" max="<%= Pool::MAX_SIZE %>" step="1" required autocomplete="off" value="<%= new_size %>" data-herb-set="new_size=$value" data-bestiary-picker-target="size">
     </div>
     <p class="field__hint">Or any size up to <%= Pool::MAX_SIZE %>d. Bigger pools take only a little longer to clear.</p>
   </div>
@@ -39,7 +41,7 @@
     <p class="field__hint">Optional. Only the current phase rolls; the next unlocks at 0d. Replaces the dice above.</p>
   </div>
 
-  <details class="fold pool-form__challenge"<% if pool.challenge? %> open<% end %>>
+  <details class="fold pool-form__challenge"<% if pool.challenge? || pool.monster_key %> open<% end %> data-bestiary-picker-target="details">
     <summary class="fold__summary"><span class="fold__title">Challenge details</span></summary>
     <p class="field__hint">Optional, and only GMs see them (pg. 101).</p>
     <%= render "shared/challenge_fields", record: pool, scope: "pool", id: "new_pool" %>

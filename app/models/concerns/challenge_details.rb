@@ -3,7 +3,8 @@
 # (what happens if the pool runs out against the party). All optional, set by
 # the GM, and shown only to GMs for now; the book says players should usually
 # know the fail state, so a "show it" box may follow. On a Pool at the table,
-# and on a Challenge planned in an adventure, which becomes one.
+# and on a Challenge planned in an adventure, which becomes one. Either can
+# come from a bestiary monster (monster_key; the forms' From the bestiary).
 module ChallengeDetails
   extend ActiveSupport::Concern
 
@@ -15,6 +16,13 @@ module ChallengeDetails
 
   included do
     normalizes :fail_state, with: ->(value) { value.to_s.squish.first(FAIL_STATE_LIMIT).presence }
+    normalizes :monster_key, with: ->(value) { value.to_s.strip.presence }
+  end
+
+  # The bestiary monster it was made from (monster_key), or nil, also for a key
+  # monsters.yml no longer has. Only a link: its traits and moves are its own.
+  def monster
+    Monster.find_by(monster_key)
   end
 
   def traits=(value)

@@ -57,7 +57,7 @@ class Challenge < ApplicationRecord
   end
 
   def to_pool_attributes
-    { name: name, kind: kind, starting_size: size, hidden: hidden, tick: tick, phases: phases, traits: traits, moves: moves, fail_state: fail_state }
+    { name: name, kind: kind, starting_size: size, hidden: hidden, tick: tick, phases: phases, traits: traits, moves: moves, fail_state: fail_state, monster_key: monster_key }
   end
 
   # Makes the pool on the campaign's table, once. hidden: true hides it

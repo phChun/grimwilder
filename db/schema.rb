@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_17_140000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_18_100000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -154,6 +154,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_140000) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "monster_key"
     t.index ["adventure_id"], name: "index_challenges_on_adventure_id"
     t.index ["pool_id"], name: "index_challenges_on_pool_id"
     t.index ["scene_plan_id"], name: "index_challenges_on_scene_plan_id"
@@ -405,6 +406,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_140000) do
     t.json "traits", default: [], null: false
     t.json "moves", default: [], null: false
     t.string "fail_state"
+    t.string "monster_key"
     t.index ["arcanum_id"], name: "index_pools_on_arcanum_id", unique: true
     t.index ["campaign_id"], name: "index_pools_on_campaign_id"
     t.index ["character_id", "use_key"], name: "index_pools_on_character_id_and_use_key", unique: true, where: "made_by_talent = 0"
