@@ -1,0 +1,31 @@
+<% content_for :title, "Roles and tiers" %>
+<% content_for :description, "Grimwild's combat kit: the four enemy tiers, from mooks to bosses, and the ten roles, each with strengths, a weakness, moves and what it does with suspense." %>
+
+<header class="page-header">
+  <p class="eyebrow"><%= link_to "Bestiary", monsters_path %></p>
+  <h1>Roles and tiers</h1>
+  <p class="page-header__lede">A tier and a role are all a foe needs (pg. 110). The tier says how big a threat it is, the role how it fights. Goblins, bandits and other folk need nothing more; a monster names its usual role.</p>
+</header>
+
+<section class="monster-tiers" aria-labelledby="tiers">
+  <h2 class="section-title" id="tiers">Tiers</h2>
+  <ul class="tool-grid__list">
+    <% @tiers.each do |tier| %>
+      <li>
+        <div class="card monster-tier" id="tier-<%= tier.key %>">
+          <h3 class="monster-block__title"><%= tier.name %></h3>
+          <p><%= tier.blurb %></p>
+          <p class="field__hint">For example: <%= tier.examples.to_sentence %></p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <p class="field__hint">Pool sizes are the book's examples, not rules.</p>
+</section>
+
+<section aria-labelledby="roles">
+  <h2 class="section-title" id="roles">Roles</h2>
+  <div class="monster-roles">
+    <%= render partial: "monsters/role", collection: @roles, as: :role %>
+  </div>
+</section>

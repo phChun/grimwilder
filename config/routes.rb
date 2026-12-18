@@ -9,6 +9,9 @@ Rails.application.routes.draw do
   # Play toolkit (public)
   resource :roll, only: :show
   resources :crucibles, only: %i[ index show ]
+  resources :monsters, only: %i[ index show ], path: "bestiary" do
+    get :roles, on: :collection
+  end
   resources :talents, only: :index
 
   resources :characters do

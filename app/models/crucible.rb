@@ -93,7 +93,7 @@ class Crucible
     GROUPS.fetch(group)
   end
 
-  # Everything the crucibles list's search looks through (crucible_filter_controller.js).
+  # Everything the crucibles list's search looks through (catalog_filter_controller.js).
   def search_text
     [ name, blurb, group_name, *tables.flat_map { [ _1.name, *_1.columns, *_1.rows.flatten ] } ].uniq.join(" ").downcase
   end

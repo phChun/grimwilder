@@ -26,7 +26,8 @@ module ApplicationHelper
   TOOLKIT_NAV = [
     { label: "Roll", path: :roll_path, ready: true },
     { label: "Crucibles", path: :crucibles_path, ready: true },
-    { label: "Talents", path: :talents_path, ready: true }
+    { label: "Talents", path: :talents_path, ready: true },
+    { label: "Bestiary", path: :monsters_path, ready: true }
   ].freeze
 
   def toolkit_nav
