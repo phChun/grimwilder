@@ -3,6 +3,10 @@
 What changed in Grimwilder, one entry per merged pull request, grouped by the day it merged (UTC), newest first.
 
 
+## 2026-12-18
+
+- **The Drowned Bell, rewritten as a tutorial**: the first session teaches the essentials one scene at a time, starting with a setup scene; the second goes deeper. Each scene is a step-by-step script for the GM: what it teaches, what to read out to explain the rule, which button to press, examples, what to do if the table gets stuck, and when to move on. Each chapter ends with a cheat sheet. The five characters start at level 1 with every choice made, and each has a secret. ([#150](https://github.com/phChun/grimwilder/pull/150))
+
 ## 2026-12-17
 
 - **GM moves at the table**: a GM move button on the GM table picks one of the book's eight moves and puts it in the table's log, with a note. Build Up gives everyone here spark and the GM suspense; Clue In and Resolve give the GM suspense. A scene's suggested moves open it with the move picked. Players see moves unless the GM hides one. ([#149](https://github.com/phChun/grimwilder/pull/149))

@@ -12,8 +12,8 @@ class LibraryTest < ActionDispatch::IntegrationTest
     get library_adventure_path("drowned_bell")
     assert_response :success
     assert_select "meta[name=description][content^=?]", "In the fen village of Saltmere"
-    assert_select ".library-adventure__facts", /Linear: 9 scenes in 2 chapters/
-    assert_equal [ "Overview", "Characters 5", "Salt and Fog 5", "The Bell Below 4" ], css_select(".adventure-tabs__link").map { _1.text.squish }
+    assert_select ".library-adventure__facts", /Linear: 12 scenes in 2 chapters/
+    assert_equal [ "Overview", "Characters 5", "Salt and Fog 6", "The Bell Below 6" ], css_select(".adventure-tabs__link").map { _1.text.squish }
     assert_select ".adventure-tabs__link[aria-current=page]", "Overview"
     assert_select ".library-adventure__overview dd", /Linear: in a loose order/
     assert_select ".challenge-item__head strong", "The Tide-Saint Stirs"
@@ -22,14 +22,14 @@ class LibraryTest < ActionDispatch::IntegrationTest
     get library_adventure_path("drowned_bell", chapter: 1)
     assert_select ".adventure-tabs__link[aria-current=page]", /Salt and Fog/
     assert_select ".scene-group__heading .eyebrow", "Chapter 1"
-    assert_select ".library-adventure__scene", 5
+    assert_select ".library-adventure__scene", 6
     assert_select ".library-adventure__scene .gm-moves__note", "Under the water, the bell rings once."
 
     get library_adventure_path("drowned_bell", chapter: 2)
-    assert_select ".library-adventure__scene", 4
-    assert_select ".library-adventure__scene .scene-card__title", /\AScene 6: /, "numbers run on through the chapters"
+    assert_select ".library-adventure__scene", 6
+    assert_select ".library-adventure__scene .scene-card__title", /\AScene 7: /, "numbers run on through the chapters"
     assert_select ".library-adventure__scene .chip--spotlight", "Spotlight: Montage"
-    assert_select ".library-adventure__scene .scene-plans__notes", /The Cleric wants the bell rung/, "GM notes are open to read"
+    assert_select ".library-adventure__scene .scene-plans__notes", /Abeline wants it rung, Garrick wants it sunk/, "GM notes are open to read"
     assert_select ".challenge-item__head", /The Bell-Warden\s*4d Barnacled Shell \+ 4d The Tolling · Task pool/
 
     get library_adventure_path("drowned_bell", tab: "characters")
@@ -39,6 +39,7 @@ class LibraryTest < ActionDispatch::IntegrationTest
       assert_match(/Brawn\s*3/, garrick.text)
       assert_match(/Warrior \(battle plans, improvised weapons, and seawalls\)/, garrick.text)
       assert_match(/Bulwark:/, garrick.text, "talents with our summaries")
+      assert_match(/Secret, for whoever plays them: Your brother rang the bell/, garrick.text)
       assert_match(/Wisp Callow: tense annoyance/, garrick.text)
     end
     assert_select ".library-adventure__actions a[href=?]", new_session_path, "Sign in to run it"

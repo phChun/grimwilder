@@ -65,16 +65,24 @@ class AdventureOfficialTest < ActiveSupport::TestCase
     end
   end
 
-  test "The Drowned Bell: level 0 characters with real sheets, a linked challenge and a hidden campaign clock" do
+  test "The Drowned Bell: complete level 1 characters with their picks made and a secret each, two chapters, a linked challenge and a hidden campaign clock" do
     copy = Adventure::Library.find("drowned_bell").copy!(to: @gm)
 
-    assert_equal [ 0, [ "level_zero" ], true, 3, 5 ], [ copy.starting_level, copy.optional_rules, copy.pregens_only?, copy.players_min, copy.players_max ]
+    assert_equal [ 1, [], true, 3, 5 ], [ copy.starting_level, copy.optional_rules, copy.pregens_only?, copy.players_min, copy.players_max ]
     assert_equal [ "Salt and Fog", "The Bell Below" ], copy.scene_collections.ordered.map(&:title)
+    assert_equal [ 6, 6 ], copy.scene_collections.ordered.map { _1.scene_plans.count }
+    copy.scene_plans.where.not(title: "Before the Bridge").each { |plan| assert plan.spotlight_rule, "#{plan.title} teaches a rule" }
     garrick = copy.pregens.find_by!(name: "Garrick Thole")
-    assert_equal [ 0, true, 7, [ "bulwark" ] ], [ garrick.level, garrick.level_zero?, Grimwild::STATS.sum { garrick.stat(_1) }, garrick.talent_keys ]
+    assert_equal [ 1, 8, [ "bulwark" ], 0 ], [ garrick.level, Grimwild::STATS.sum { garrick.stat(_1) }, garrick.talent_keys, garrick.talents_to_choose ]
+    assert_equal [ "a broad, scarred back", "a carter's whip on his belt", "salt in his beard" ], garrick.features, "a quoted comma stays in its feature"
     assert_equal [ "Warrior", "Commoner" ], garrick.backgrounds.map { _1["name"] }
     assert_includes garrick.bonds, { "to" => "Wisp Callow", "bond" => "tense annoyance" }
-    assert_equal [ "a broad, scarred back", "a carter's whip on his belt", "salt in his beard" ], garrick.features, "a quoted comma stays in its feature"
+    copy.pregens.each do |character|
+      assert character.secret.present?, "#{character.name} has a secret"
+      character.talent_entries.flat_map { |talent| Array(talent.try(:choices)) }.each do |choice|
+        assert_equal character.choice_slots(choice), character.picks_for(choice).size, "#{character.name}: #{choice.label} all picked"
+      end
+    end
     warden = copy.challenges.find_by!(name: "The Bell-Warden")
     assert_equal [ "4d Barnacled Shell + 4d The Tolling", "The Bell-Warden" ], [ warden.dice_label, warden.scene_plan.title ]
     assert copy.challenges.adventure_wide.find_by!(name: "The Tide-Saint Stirs").hidden?
@@ -90,7 +98,7 @@ class AdventureOfficialTest < ActiveSupport::TestCase
     assert_equal [ official.title, official.credit, "drowned_bell", false ], [ campaign.name, campaign.adventure.credit, campaign.adventure.source_key, campaign.players_make_characters? ]
     assert_equal official.pregens.map { _1["name"] }.sort, campaign.characters.up_for_grabs.map(&:name).sort
     assert campaign.pools.find_by!(name: "The Tide-Saint Stirs").hidden?
-    assert_equal 0, campaign.starting_level
+    assert_equal 1, campaign.starting_level
   end
 
   test "over the plan's limit, running builds nothing" do
