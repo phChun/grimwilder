@@ -21,7 +21,7 @@
 class Adventure::Blueprint
   SETTINGS = Adventure::Copying::COPIED
   SCENE = %w[ title opening notes story_question spotlight crucible_keys gm_moves ].freeze
-  CHALLENGE = %w[ name kind size phases hidden tick traits moves fail_state monster_key ].freeze
+  CHALLENGE = %w[ name kind size phases hidden tick traits moves fail_state monster_key role_key ].freeze
   ITEM = %w[ name description counted quantity ].freeze
   ARCANUM_SKIPPED = %w[ id character_id created_at updated_at used_at rolled_touchstones lock_ready ].freeze
 

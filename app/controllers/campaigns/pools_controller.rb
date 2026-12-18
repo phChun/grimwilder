@@ -3,7 +3,7 @@
 # visible ones; the GM creates, renames, hides and deletes them, and writes
 # up their challenge details.
 class Campaigns::PoolsController < ApplicationController
-  include CampaignScoped, CampaignTable
+  include CampaignScoped
   before_action :refuse_when_on_hold
 
   before_action :require_gm, except: :index
@@ -16,14 +16,18 @@ class Campaigns::PoolsController < ApplicationController
     back_to_table(anchor: "pools")
   end
 
+  # In the modal, for the kind picked from the GM table's New pool menu.
+  def new
+    @pool = Current.campaign.pools.new(kind: Pool::KINDS.key?(params[:kind]) ? params[:kind] : "task", starting_size: 4)
+  end
+
   def create
     @pool = Current.campaign.pools.new(pool_params)
 
     if @pool.save
       back_to_table(anchor: helpers.dom_id(@pool))
     else
-      load_table
-      render "campaigns/tables/show", status: :unprocessable_entity
+      render :new, status: :unprocessable_entity
     end
   end
 
@@ -43,6 +47,6 @@ class Campaigns::PoolsController < ApplicationController
     end
 
     def pool_params
-      params.expect(pool: [ :name, :kind, :starting_size, :phases_text, :hidden, :tick, :monster_key, *CHALLENGE ])
+      params.expect(pool: [ :name, :kind, :starting_size, :phases_text, :hidden, :tick, :monster_key, :role_key, *CHALLENGE ])
     end
 end

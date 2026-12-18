@@ -161,10 +161,19 @@
     <section id="pools" class="gm-section" aria-labelledby="pools-title">
       <div class="gm-section__head">
         <h2 id="pools-title" class="gm-section__title">Pools</h2>
-        <%= tag.details id: "pool-new", class: "pool-new", open: @pool.errors.any?, data: { controller: "menu", action: "toggle->menu#place turbo:submit-end->menu#closeOnSuccess" } do %>
-          <summary class="button pool-new__toggle">+ New pool</summary>
-          <div class="pool-new__panel card" data-menu-target="panel"><%= render "shared/popover_head", title: "New pool" %><%= render "campaigns/pools/form", pool: @pool %></div>
-        <% end %>
+        <%# New pool: a menu of the kinds, each opening its own form in the modal. %>
+        <details id="pool-new" class="options-menu pool-new" data-controller="menu" data-action="toggle->menu#place">
+          <summary class="button pool-new__toggle">New pool</summary>
+          <div class="options-menu__panel pool-new__panel" data-menu-target="panel">
+            <%= render "shared/popover_head", title: "New pool" %>
+            <% Pool::KINDS.each do |kind, description| %>
+              <%= link_to new_campaign_pool_path(campaign, kind: kind), class: "pool-new__kind", data: { turbo_frame: "modal", action: "menu#close" } do %>
+                <strong><%= kind.capitalize %></strong>
+                <small><%= description %></small>
+              <% end %>
+            <% end %>
+          </div>
+        </details>
       </div>
       <% if @pools.any? %>
         <div class="pool-grid">

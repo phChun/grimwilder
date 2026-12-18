@@ -190,7 +190,7 @@ Rails.application.routes.draw do
       resource :reset, only: :create # the GM clears sessions and the roll log
       resource :downtime, only: %i[ new create ]
 
-      resources :pools, only: %i[ index create update destroy ] do
+      resources :pools, only: %i[ index new create update destroy ] do
         scope module: :pools do
           resource :roll, only: :create
           resource :push, only: :create

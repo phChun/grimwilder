@@ -1,61 +1,65 @@
 <%# locals: (pool:) %>
-<%# herb:slots client %>
-<%# herb:state (new_size: 4) %>
-<%= form_with model: [ Current.campaign, pool ], class: "stack pool-form", data: { controller: "bestiary-picker", bestiary_picker_url_value: monster_path("__key__", format: :json) } do |form| %>
+<%# A new pool of one kind, in the modal (campaigns/pools/new), picked from the GM table's New pool menu. A task pool, the one a foe or challenge is, gets From the bestiary across the top and its settings beside its challenge details (ChallengeDetails, GM eyes only); the other kinds are just a name, dice and the boxes that fit them (a write-up can still be added from a pool card's ⋯). Submits within the modal, so errors show there. %>
+<% task = pool.task? %>
+<%= form_with model: [ Current.campaign, pool ], class: class_names("stack pool-form", "pool-form--task": task), data: { modal_submit: true, controller: ("bestiary-picker" if task), bestiary_picker_url_value: (monster_path("__key__", format: :json) if task) } do |form| %>
   <% if pool.errors.any? %>
-    <p class="form-error"><%= pool.errors.full_messages.to_sentence %></p>
+    <p class="form-error" role="alert"><%= pool.errors.full_messages.to_sentence %></p>
+  <% end %>
+  <%= form.hidden_field :kind %>
+
+  <% if task %>
+    <%= render "shared/bestiary_picker", record: pool, scope: "pool", id: "new_pool" %>
   <% end %>
 
-  <%= render "shared/bestiary_picker", record: pool, scope: "pool", id: "new_pool" %>
+  <div class="pool-form__columns">
+    <div class="stack pool-form__main">
+      <div class="field">
+        <%= form.label :name, "Name", class: "field__label" %>
+        <%= form.text_field :name, required: true, maxlength: 80, autocomplete: "off", autofocus: !task, placeholder: Pool::EXAMPLES.fetch(pool.kind), class: "field__input", data: { bestiary_picker_target: "name" } %>
+      </div>
 
-  <div class="field">
-    <%= form.label :name, "Name", class: "field__label" %>
-    <%= form.text_field :name, required: true, maxlength: 80, autocomplete: "off", placeholder: "Lookouts spot you", class: "field__input", data: { bestiary_picker_target: "name" } %>
-  </div>
+      <div class="field">
+        <label class="field__label" for="pool_starting_size">Dice</label>
+        <div class="size-picker" data-controller="size-presets">
+          <fieldset class="segmented segmented--auto size-picker__presets">
+            <legend class="visually-hidden">Common sizes</legend>
+            <% [ [ 2, "short" ], [ 4, "medium" ], [ 6, nil ], [ 8, "long" ] ].each do |size, word| %>
+              <label class="segmented__option"><input type="radio" name="pool_size_preset" value="<%= size %>" data-size-presets-target="preset" data-action="change->size-presets#pick"><span class="segmented__text"><%= size %>d<% if word %> <small><%= word %></small><% end %></span></label>
+            <% end %>
+          </fieldset>
+          <input type="number" id="pool_starting_size" name="pool[starting_size]" class="field__input size-picker__input" min="1" max="<%= Pool::MAX_SIZE %>" step="1" required autocomplete="off" value="<%= pool.starting_size %>" aria-label="Dice" data-size-presets-target="input" data-bestiary-picker-target="size" data-action="input->size-presets#sync">
+        </div>
+        <p class="field__hint">Or any size up to <%= Pool::MAX_SIZE %>d. Bigger pools take only a little longer to clear.</p>
+      </div>
 
-  <div class="field">
-    <%= form.label :kind, "Type", class: "field__label" %>
-    <%= form.select :kind, Pool::LABELS.invert, {}, class: "field__input", data: { bestiary_picker_target: "kind" } %>
-  </div>
+      <% if task %>
+        <div class="field">
+          <%= form.label :phases_text, class: "field__label" do %>Linked phases <small>(optional)</small><% end %>
+          <%= form.text_field :phases_text, maxlength: 200, autocomplete: "off", placeholder: "4d Claws + 4d Tail + 4d Body", class: "field__input" %>
+          <p class="field__hint">For a boss: only the current phase rolls; the next unlocks at 0d. Replaces the dice above.</p>
+        </div>
+      <% end %>
 
-  <div class="field">
-    <label class="field__label" for="pool_starting_size">Dice</label>
-    <%# The presets are radios bound to new_size, so the chosen one shows like any button group, and typing a size lights its preset. Written out, not looped: herb:state compares only against literals. %>
-    <div class="size-picker">
-      <fieldset class="segmented segmented--auto size-picker__presets">
-        <legend class="visually-hidden">Common sizes</legend>
-        <label class="segmented__option"><input type="radio" name="pool_size_preset" value="2" checked="<%= new_size == 2 %>" data-herb-set="change->new_size=2"><span class="segmented__text">2d <small>short</small></span></label>
-        <label class="segmented__option"><input type="radio" name="pool_size_preset" value="4" checked="<%= new_size == 4 %>" data-herb-set="change->new_size=4"><span class="segmented__text">4d <small>medium</small></span></label>
-        <label class="segmented__option"><input type="radio" name="pool_size_preset" value="6" checked="<%= new_size == 6 %>" data-herb-set="change->new_size=6"><span class="segmented__text">6d</span></label>
-        <label class="segmented__option"><input type="radio" name="pool_size_preset" value="8" checked="<%= new_size == 8 %>" data-herb-set="change->new_size=8"><span class="segmented__text">8d <small>long</small></span></label>
-      </fieldset>
-      <label class="visually-hidden" for="pool_starting_size">Dice</label>
-      <input type="number" id="pool_starting_size" name="pool[starting_size]" class="field__input size-picker__input" min="1" max="<%= Pool::MAX_SIZE %>" step="1" required autocomplete="off" value="<%= new_size %>" data-herb-set="new_size=$value" data-bestiary-picker-target="size">
+      <% if Pool::TICKABLE.include?(pool.kind) %>
+        <label class="check">
+          <%= form.check_box :tick %>
+          Tick pool: drops exactly 1d each time, never rolled (optional rule, pg. 178)
+        </label>
+      <% end %>
+
+      <label class="check">
+        <%= form.check_box :hidden %>
+        Hide from players
+      </label>
     </div>
-    <p class="field__hint">Or any size up to <%= Pool::MAX_SIZE %>d. Bigger pools take only a little longer to clear.</p>
+
+    <% if task %>
+      <fieldset class="fieldset pool-form__challenge">
+        <legend class="field__label">Challenge details <small>(optional, only GMs see them, pg. 101)</small></legend>
+        <%= render "shared/challenge_fields", record: pool, scope: "pool", id: "new_pool" %>
+      </fieldset>
+    <% end %>
   </div>
-
-  <div class="field">
-    <%= form.label :phases_text, "Linked phases", class: "field__label" %>
-    <%= form.text_field :phases_text, maxlength: 200, autocomplete: "off", placeholder: "4d Claws + 4d Tail + 4d Body", class: "field__input" %>
-    <p class="field__hint">Optional. Only the current phase rolls; the next unlocks at 0d. Replaces the dice above.</p>
-  </div>
-
-  <details class="fold pool-form__challenge"<% if pool.challenge? || pool.monster_key %> open<% end %> data-bestiary-picker-target="details">
-    <summary class="fold__summary"><span class="fold__title">Challenge details</span></summary>
-    <p class="field__hint">Optional, and only GMs see them (pg. 101).</p>
-    <%= render "shared/challenge_fields", record: pool, scope: "pool", id: "new_pool" %>
-  </details>
-
-  <label class="check">
-    <%= form.check_box :tick %>
-    Tick pool: drops exactly 1d each time, never rolled (optional rule, pg. 178)
-  </label>
-
-  <label class="check">
-    <%= form.check_box :hidden %>
-    Hide from players
-  </label>
 
   <%= form.submit "Add pool", class: "button button--primary" %>
 <% end %>
