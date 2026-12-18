@@ -29,7 +29,7 @@ class LibraryTest < ActionDispatch::IntegrationTest
     assert_select ".library-adventure__scene", 6
     assert_select ".library-adventure__scene .scene-card__title", /\AScene 7: /, "numbers run on through the chapters"
     assert_select ".library-adventure__scene .chip--spotlight", "Spotlight: Montage"
-    assert_select ".library-adventure__scene .scene-plans__notes", /Abeline wants the bell rung/, "GM notes are open to read"
+    assert_select ".library-adventure__scene .scene-plans__notes", /Abeline wants it rung, Garrick wants it sunk/, "GM notes are open to read"
     assert_select ".challenge-item__head", /The Bell-Warden\s*4d Barnacled Shell \+ 4d The Tolling · Task pool/
 
     get library_adventure_path("drowned_bell", tab: "characters")
