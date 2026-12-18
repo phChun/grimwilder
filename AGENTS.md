@@ -217,6 +217,10 @@ Two pure implementations (no DOM, no DB, randomness injected): `app/javascript/g
 
 Data in `config/crucibles.yml` (97 crucibles, 152 tables), read by a plain `Crucible` class (`Crucible::Table` Data objects; reloaded each request outside production). Tables may be 6×6, narrower (`Crucible::WIDTHS`) or d8 (`Table#d8?`). Rolling is client-side and public (`crucible_controller.js`). When adding tables, check cell boundaries against the source; `test/models/crucible_test.rb` enforces shape and spot-checks hand-transcribed tables. The CE text is the source from now on; heritage, eldritch mutations and monster crucibles still come from Preview 6.
 
+## Monsters
+
+Data in `config/monsters.yml` (90 blocks, CE Chapter 5, pg. 146–172) and `config/monster_roles.yml` (the combat kit's 4 tiers and 10 roles, pg. 110–112), read by plain classes like `Crucible`: `Monster` (`all`, `find`, `find_by` (nil for an unknown or blank key), `grouped`: the book's categories first, then the rest by letter), `Monster::Role` (strengths, weakness, moves, a d6 suspense table) and `Monster::Tier` (the book's pool-size examples, not rules). Extracted by script from the PDF's text layer (`docs/design/monsters/`, gitignored): check a block against the page before trusting it. Palettes are three colour words, or one phrase (Doppelganger, Mephit); only the Balor has a `scene`. `test/models/monster_test.rb` checks every block and guards against the PDF's U+0002 hyphenation marks. The plan for the bestiary pages and monsters as challenges is `docs/design/monsters/BRIEF.md`.
+
 ## Characters
 
 - Owned by an identity, optionally seated in one of the owner's campaigns (`Character::Seating`). Owners edit; members of that campaign read; others get 404 (`Character.visible_to`). **`tended_by?`** (owner or the campaign's GM) may change harm, marks, conditions, talent uses, choices and re-skins; GM changes are logged and refresh the owner's sheet.

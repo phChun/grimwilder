@@ -15,5 +15,5 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 The license above covers Grimwilder's code. It doesn't cover:
 
-- ***Grimwild*** by J. D. Maxwell (Oddity Press), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the Community Edition text is CC0. The rules text in `config/talents.yml`, `config/crucibles.yml` and `config/grimwild.yml` stays under those licenses. Grimwilder is unofficial and isn't endorsed by Oddity Press.
+- ***Grimwild*** by J. D. Maxwell (Oddity Press), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the Community Edition text is CC0. The rules text in `config/talents.yml`, `config/crucibles.yml`, `config/grimwild.yml`, `config/monsters.yml` and `config/monster_roles.yml` stays under those licenses. Grimwilder is unofficial and isn't endorsed by Oddity Press.
 - **Fonts** in `app/assets/fonts` (Spectral and IBM Plex), under the SIL Open Font License; their license texts sit beside them.
