@@ -52,15 +52,15 @@ class ChatBarToolsTest < ActionDispatch::IntegrationTest
   test "the bar has the journal and the dice for everyone, and the GM's dock has Share a file and Poll" do
     sign_in_as @pip
     get campaign_path(@campaign)
-    assert_select ".table-rail__tools button[data-action='chat-bar#toggleJournals']", /Journal/
-    assert_select ".table-rail__tools a[href=?][data-turbo-frame=modal]", new_campaign_custom_roll_path(@campaign)
+    assert_select ".table-rail__dock button[data-action='chat-bar#toggleJournals']", /Journal/
+    assert_select ".table-rail__dock a[href=?][data-turbo-frame=modal]", new_campaign_custom_roll_path(@campaign)
     assert_select ".table-rail__tool--gm", 0
     assert_select ".table-rail__drawer turbo-frame#journal_drawer[data-src=?]", campaign_journal_drawer_path(@campaign)
 
     sign_out
     sign_in_as @gwen
     get campaign_table_path(@campaign)
-    assert_select ".table-rail__tools button", /Journals/
+    assert_select ".table-rail__dock button", /Journals/
     assert_select ".table-rail__dock a.table-rail__tool--gm[href=?][data-turbo-frame=modal]", new_campaign_handout_path(@campaign)
     assert_select ".table-rail__dock a.table-rail__tool--gm[href=?][data-turbo-frame=modal]", new_campaign_question_path(@campaign)
   end

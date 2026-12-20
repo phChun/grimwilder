@@ -11,27 +11,15 @@
 <%# On a phone the rail drops below the page: a button to jump down to it, shown only while it's stacked below and out of view (chat_jump_controller.js). %>
 <a href="#<%= prefix %>_rail" class="chat-jump" hidden data-controller="chat-jump" data-chat-jump-rail-value="<%= prefix %>_rail"><%= icon(:message, size: 18) %> Chat</a>
 <section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence chat-bar" data-presence-campaign-value="<%= campaign.id %>" data-chat-bar-key-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render turbo:morph@document->chat-bar#apply feed:unread->chat-bar#unread chat-bar:toggled->feed#opened chat-bar:ready->feed#renderUnread chat-bar:thread->feed#choose feed:filtered->chat-bar#filtered" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
-  <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom, folded to this bar (chat_bar_controller.js). CSS hides it everywhere else. %>
+  <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom of the window as one bar (chat_bar_controller.js): this button, then Show and its faces, suspense and the dock, which CSS lifts out of the head and the feed into the bar's row. Opened, only the lines and the composer join it, above. CSS hides this button everywhere else. %>
   <% filters = feed_filters(campaign, membership, speakers) %>
   <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
-    <%# The journal drawer and the dice: in the bar and in the open chat's dock. %>
-  <% tools = capture do %>
-    <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" title="<%= gm ? "The players' journals" : "Your journal" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
-    <% if campaign.playable? %>
-      <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", title: "Roll any dice, read like a story roll", data: { turbo_frame: "modal" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
-    <% end %>
-  <% end %>
-  <div class="table-rail__bar">
-    <button type="button" class="table-rail__bar-main" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#open">
-      <%= icon(:message, size: 20) %>
-      <span class="table-rail__bar-title">The table</span>
-      <span class="table-rail__bar-count" hidden data-chat-bar-target="count"></span>
-      <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
-    </button>
-    <%= render "campaigns/thread_faces", threads: threads %>
-    <span class="table-rail__tools"><%= tools %></span>
-    <button type="button" class="table-rail__bar-open" aria-label="Open the table chat" data-action="chat-bar#open"><%= icon(:chevron, size: 18) %></button>
-  </div>
+  <button type="button" class="table-rail__bar" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#toggle">
+    <%= icon(:message, size: 20) %>
+    <span class="table-rail__bar-title">The table</span>
+    <span class="table-rail__bar-count" hidden data-chat-bar-target="count"></span>
+    <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
+  </button>
   <div class="table-rail__head">
     <div class="table-rail__titles">
       <h2 id="<%= prefix %>_title" class="table-rail__title">The table</h2>
@@ -44,15 +32,18 @@
         <span class="<%= class_names("avatar", "avatar--gm": member.gm?) %>" role="img" aria-label="<%= member.identity.display_name %>" data-label="<%= member.identity.display_name %>" data-presence-identity="<%= member.identity_id %>" data-presence-name="<%= member.identity.display_name %>"><%= initial(member.identity.display_name) %></span>
       <% end %>
     </span>
-    <%# Compact layout only: pin keeps the chat open and moves the page up out of its way; fold puts it back in the bar. %>
+    <%# Compact layout only, in the bar: the GM's Share a file and Poll, the journal drawer, the dice, then pin (keeps the chat open and moves the page up out of its way) and open or fold. %>
     <span class="table-rail__dock">
       <% if gm && !campaign.archived? %>
         <%= link_to new_campaign_handout_path(campaign), class: "table-rail__tool table-rail__tool--gm", title: "Share a handout image with the table", data: { turbo_frame: "modal" } do %><%= icon(:image, size: 18) %><span class="table-rail__tool-text">Share a file</span><% end %>
         <%= link_to new_campaign_question_path(campaign), class: "table-rail__tool table-rail__tool--gm", title: "Ask the players something; only you see the answers", data: { turbo_frame: "modal" } do %><%= icon(:poll, size: 18) %><span class="table-rail__tool-text">Poll</span><% end %>
       <% end %>
-      <%= tools %>
+      <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" title="<%= gm ? "The players' journals" : "Your journal" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
+      <% if campaign.playable? %>
+        <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", title: "Roll any dice, read like a story roll", data: { turbo_frame: "modal" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
+      <% end %>
       <button type="button" class="table-rail__dock-button" aria-pressed="false" aria-label="Pin the chat open" title="Pin the chat open" data-chat-bar-target="pin" data-action="chat-bar#togglePin"><%= icon(:pin, size: 18) %></button>
-      <button type="button" class="table-rail__dock-button" aria-label="Fold the chat away" title="Fold the chat away" data-action="chat-bar#fold"><%= icon(:chevron, size: 18) %></button>
+      <button type="button" class="table-rail__dock-button table-rail__toggle" aria-label="Open the table chat" title="Open the table chat" data-chat-bar-target="toggle" data-action="chat-bar#toggle"><%= icon(:chevron, size: 18) %></button>
     </span>
   </div>
 

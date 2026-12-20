@@ -52,19 +52,19 @@ class CompactChatBarTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "body[data-layout=compact]"
       assert_select ".table-rail[data-controller~=chat-bar][data-chat-bar-key-value=?]", campaign.id.to_s do
-        assert_select ".table-rail__bar button.table-rail__bar-main[data-action='chat-bar#open']"
+        assert_select "button.table-rail__bar[data-action='chat-bar#toggle']"
+        assert_select ".table-rail__dock button.table-rail__toggle[data-action='chat-bar#toggle']"
         assert_select ".table-rail__dock button[data-action='chat-bar#togglePin'][aria-pressed=false]"
       end
     end
   end
 
-  test "each private conversation has a face in the bar and beside Show" do
+  test "each private conversation has a face beside Show, which the docked bar shows" do
     sign_in_as identities(:pip)
     get campaign_path(campaigns(:bramblewood))
 
-    assert_select ".table-rail__bar .thread-face[data-thread='private-gm'][aria-label=?]", "Private with the GM"
-    assert_select ".feed__filter .thread-faces--show .thread-face[data-thread='private-gm']"
-    faces = css_select(".table-rail__bar .thread-face").map { it["data-thread"] }
+    assert_select ".feed__filter .thread-faces--show .thread-face[data-thread='private-gm'][aria-label=?]", "Private with the GM"
+    faces = css_select(".feed__filter .thread-face").map { it["data-thread"] }
     options = css_select(".feed__filter-select option").map { it["value"] }.grep(/\Aprivate-/)
     assert_equal options, faces, "a face for every conversation in Show, in its order"
   end

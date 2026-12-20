@@ -2338,34 +2338,54 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .table-rail .feed__scroller { flex: 1 1 auto; min-height: 10rem; max-height: none; }
 .gm-view__side { display: flex; flex-direction: column; gap: var(--space-3); }
 
-/* The Compact layout's bar and dock controls (application.css places the rail; chat_bar_controller.js
-   opens and pins it). Hidden unless the rail is docked along the bottom. */
+/* The Compact layout's bar (application.css fixes the rail along the bottom; chat_bar_controller.js
+   opens and pins it). Docked, the rail is a grid whose bottom row is the bar: its button, then Show
+   (out of the feed), suspense and the dock (out of the head), which display: contents lets the grid
+   place. Opened, the lines and the composer fill the rows above, the whole width; the head's title
+   and faces aren't shown (the conversations' faces beside Show carry presence). Hidden unless docked. */
 .table-rail__bar,
 .table-rail__dock,
 .table-rail__drawer { display: none; }
 @media (min-width: 64rem) {
-  body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) > :not(.table-rail__bar, .table-rail__drawer) { display: none; }
+  body[data-layout=compact] .fluid .table-rail { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: minmax(0, 1fr) auto var(--chat-bar); column-gap: var(--space-4); padding-right: var(--space-4); }
+  body[data-layout=compact] .fluid .table-rail > :is(.table-rail__head, .feed) { display: contents; }
+  body[data-layout=compact] .fluid .table-rail :is(.table-rail__titles, .avatars) { display: none; }
+  body[data-layout=compact] .fluid .table-rail > .table-rail__bar { display: flex; grid-area: 3 / 1; }
+  body[data-layout=compact] .fluid .table-rail .feed__filter { grid-area: 3 / 2; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail .feed__filter-select { width: 15rem; }
+  body[data-layout=compact] .fluid .table-rail .suspense-meter { grid-area: 3 / 3; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail__dock { display: flex; grid-area: 3 / 4; align-self: center; gap: var(--space-2); }
+  body[data-layout=compact] .fluid .table-rail .feed__scroller { grid-area: 1 / 1 / 2 / -1; min-height: 0; padding: 12px var(--space-5) 0; margin-right: calc(-1 * var(--space-4)); }
+  body[data-layout=compact] .fluid .table-rail .feed__new { grid-area: 1 / 1 / 2 / -1; }
+  body[data-layout=compact] .fluid .table-rail > :is(.composer, .table-rail__archived) { grid-area: 2 / 1 / 3 / -1; margin-right: calc(-1 * var(--space-4)); padding-inline: var(--space-5); border-bottom: 1px solid var(--line-soft); }
+  body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) :is(.feed__scroller, .feed__new, .composer, .table-rail__archived) { display: none; }
+  /* The composer on one line: the box grows as you type, Send beside it, the hints left out (Shift+Enter still works). */
+  body[data-layout=compact] .fluid .table-rail > .composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: var(--space-3); }
+  body[data-layout=compact] .fluid .table-rail > .composer > :not(.composer__input, .composer__row) { grid-column: 1 / -1; }
+  body[data-layout=compact] .fluid .table-rail .composer__input { min-height: var(--tap); max-height: 9rem; resize: none; }
+  body[data-layout=compact] .fluid .table-rail .composer__hint { display: none; }
+  body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__bar-latest { visibility: hidden; }
   body[data-layout=compact] .fluid .table-rail__drawer:not([hidden]) { display: flex; }
-  body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) > .table-rail__bar { display: flex; }
-  body[data-layout=compact] .fluid .table-rail__dock { display: flex; gap: var(--space-1); }
+  body[data-layout=compact] .fluid .table-rail__toggle .icon { transform: rotate(180deg); }
+  body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__toggle .icon { transform: none; }
   /* The docked chat runs the window's width: lines and rolls take at most 60% of it, yours on the right, so they stay easy to read. Scene dividers and game events keep the full width. */
   body[data-layout=compact] .fluid .table-rail .feed__items > :is(.chat-line, .feed-item--dice) { max-width: 60%; }
   body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line--mine { align-self: flex-end; width: 100%; }
 }
-.table-rail__bar { flex: 1; align-items: center; gap: var(--space-3); padding: 0 var(--space-4) 0 0; }
-.table-rail__bar-main { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; height: 100%; padding: 0 var(--space-3) 0 var(--space-5); border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.table-rail__bar-main > .icon { flex: none; color: var(--ember); }
-.table-rail__bar-main:hover { background: var(--surface); }
-.table-rail__bar-main:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+/* Short of a wide screen, the tools are icons alone (their titles name them; the words stay for screen readers). */
+@media (min-width: 64rem) and (max-width: 90rem) {
+  body[data-layout=compact] .table-rail__tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body[data-layout=compact] .table-rail__tool { padding: 0; width: var(--tap); justify-content: center; }
+}
+.table-rail__bar { flex: 1; align-items: center; gap: var(--space-3); min-width: 0; height: 100%; padding: 0 var(--space-3) 0 var(--space-5); border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.table-rail__bar > .icon { flex: none; color: var(--ember); }
+.table-rail__bar:hover { background: var(--surface); }
+.table-rail__bar:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 .table-rail__bar-title { flex: none; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
 .table-rail__bar-count { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--ember); color: var(--ember-ink); font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; }
 .table-rail__bar-latest { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--text-soft); }
-.table-rail__bar-open { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); cursor: pointer; }
-.table-rail__bar-open:hover { background: var(--surface-2); color: var(--text); }
-.table-rail__bar-open .icon { transform: rotate(180deg); }
 
-/* The bar's tools (Journal, Dice; the GM's Share a file and Poll in the dock): an icon and a word. */
-.table-rail__tools { display: flex; flex: none; gap: var(--space-2); padding-left: var(--space-3); border-left: 1px solid var(--line); }
+/* The bar's tools (the GM's Share a file and Poll, Journal, Dice): an icon and a word. */
 .table-rail__tool { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .table-rail__tool:hover { background: var(--surface-2); color: var(--text); }
 .table-rail__tool[aria-expanded=true] { border-color: var(--ember); background: var(--ember-soft); color: var(--ember); }
@@ -2383,8 +2403,8 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .journal-drawer__pages { padding: var(--space-2) 0 var(--space-3); }
 .journal-drawer__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 
-/* Private conversations as faces (campaigns/_thread_faces): in the bar, and beside Show while the chat is docked. */
-.thread-faces { display: flex; flex: none; align-items: center; gap: var(--space-2); padding-left: var(--space-3); border-left: 1px solid var(--line); }
+/* Private conversations as faces (campaigns/_thread_faces), beside Show while the chat is docked in the bar. */
+.thread-faces { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 .thread-faces--show { display: none; }
 @media (min-width: 64rem) {
   body[data-layout=compact] .fluid .table-rail .thread-faces--show { display: flex; }
