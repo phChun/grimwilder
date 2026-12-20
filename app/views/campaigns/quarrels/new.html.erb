@@ -1,5 +1,7 @@
 <% content_for :title, "Quarrel · #{Current.campaign.name}" %>
 
+<%# Its own page, or a modal (shared/_frame_modal) from the Compact layout's scene bar; the form targets _top. %>
+<%= turbo_frame_tag "modal" do %>
 <header class="page-header">
   <p class="eyebrow"><%= link_to Current.campaign.name, campaign_path(Current.campaign) %></p>
   <h1>Quarrel</h1>
@@ -10,3 +12,4 @@
 </header>
 
 <%= render "campaigns/quarrels/form", characters: @characters, classes: "panel" %>
+<% end %>

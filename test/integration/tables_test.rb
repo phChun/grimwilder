@@ -38,17 +38,17 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select "#rolls form[action=?]", campaign_quarrels_path(@campaign)
     assert_select ".scene-bar__actions a[href=?]", new_campaign_play_session_ending_path(@campaign, session), "End session"
 
-    assert_select ".scene-bar__actions > .tally--suspense:first-child[aria-label=?]", "Suspense, players can see it"
+    assert_select ".scene-bar__actions .scene-bar__group--suspense > .tally--suspense[aria-label=?]", "Suspense, players can see it"
     assert_select "#table .tally--suspense", 0, "suspense sits with the session controls, not the party"
     assert_select ".tally--suspense .pips", 0, "just the count"
     assert_select ".tally--suspense .tally__count", "0 suspense left" # session 1 adds none
     assert_select ".tally--suspense button[aria-label=?][disabled]", "Spend 1 suspense (prompts an impact move)", text: "−"
     assert_select ".tally--suspense button[aria-label=?]", "Gain 1 suspense", text: "+"
     assert_select "aside.gm-view__side > .table-rail + section#kept_crucibles.side-card[data-turbo-permanent][hidden]", 1, "under the chat, as on the campaign page"
-    assert_select ".scene-bar__actions > *:nth-child(2)[href=?][data-turbo-frame=modal]", new_campaign_gm_move_path(@campaign), "GM move"
-    assert_select ".scene-bar__actions > *:nth-child(3)", "Cut to new scene"
-    assert_select ".scene-bar__actions > *:nth-child(4)", "Edit Adventure"
-    assert_select ".scene-bar__actions > *:nth-child(5)", "End session"
+    # Suspense, then GM move, the scene, the session (CSS puts suspense first; Compact groups and divides them).
+    assert_select ".scene-bar__group--moves > a.button--ghost[href=?][data-turbo-frame=modal]", new_campaign_gm_move_path(@campaign), "GM move"
+    assert_select ".scene-bar__group--moves > a", 1, "the roll buttons are Compact's"
+    assert_equal [ "Cut to new scene", "Edit Adventure", "End session" ], css_select(".scene-bar__group--scene > a").map { it.text.strip }
     assert_select "a", { text: "Copy for an AI", count: 0 }
 
     assert_select ".party-card a[href=?]", character_path(characters(:tibbs)), characters(:tibbs).name
@@ -381,5 +381,27 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     post adventure_scenes_path(adventure), params: { scene_plan: { title: "Mine" } }
     assert_response :not_found
+  end
+
+  test "in Compact, the GM table has the rolls in the scene bar and the scene's notes in their own column" do
+    identities(:gwen).update!(layout: "compact")
+    sign_in_as identities(:gwen)
+    PlaySession.start!(@campaign, characters: [ characters(:tibbs), characters(:bram) ], by: identities(:gwen))
+    get campaign_table_path(@campaign)
+
+    assert_select ".scene-bar__group--moves a.button--roll[data-turbo-frame=modal]", 3
+    assert_select ".scene-bar__group--moves a.button--roll[href=?]", new_campaign_quarrel_path(@campaign), "Quarrel"
+    assert_select ".scene-bar__group--moves a.button--move", "GM move"
+    assert_select ".scene-bar__group--scene a.button--end", "End session"
+    assert_select ".scene-bar__divider", 2
+    assert_select "details#rolls.gm-fold--compact-hidden"
+    assert_select ".gm-columns > .gm-columns__party #table"
+    assert_select ".gm-columns > .gm-columns__middle #pools"
+    assert_select ".gm-columns > .gm-columns__notes #notes-title", "Scene notes"
+    assert_select ".gm-columns__notes section#kept_crucibles"
+    assert_select "aside.gm-view__side section#kept_crucibles", 0
+
+    get new_campaign_quarrel_path(@campaign)
+    assert_select "turbo-frame#modal form.quarrel-form[data-turbo-frame=_top]"
   end
 end

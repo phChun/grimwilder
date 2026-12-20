@@ -1,5 +1,5 @@
 <%# locals: (characters:, classes: nil) %>
-<%= form_with url: campaign_quarrels_path(Current.campaign), class: class_names("stack quarrel-form", classes) do %>
+<%= form_with url: campaign_quarrels_path(Current.campaign), class: class_names("stack quarrel-form", classes), data: { turbo_frame: "_top" } do %>
   <div class="field">
     <label class="field__label" for="quarrel_stakes">Stakes</label>
     <input type="text" id="quarrel_stakes" name="stakes" value="<%= params[:stakes] %>" maxlength="200" autocomplete="off" placeholder="Do we warn the king?" class="field__input">

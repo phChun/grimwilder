@@ -80,6 +80,11 @@
 
 .button--suspense { background: var(--suspense); border-color: var(--suspense); color: var(--ember-ink); }
 
+/* The Compact GM table's scene bar: rolls in ember outline, the GM's move in purple, ending the session in red outline (not solid: that's deleting for good). */
+.button--roll { border-color: var(--ember); background: var(--ember-soft); color: var(--link); }
+.button--move { border-color: var(--suspense-line); background: var(--suspense-bg); color: var(--suspense-text); }
+.button--end { border-color: var(--grim-ring); background: var(--grim-bg); color: var(--grim); }
+
 .button--wide { flex: 1; }
 
 /* ---------- Home ---------- */
@@ -2495,6 +2500,34 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .scene-clock__time { font-family: var(--font-dice); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .scene-bar__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .scene-bar__actions .button_to { margin: 0; }
+
+/* The scene bar's groups and dividers show only in Compact (below); otherwise the groups are display: contents,
+   so the actions spread across the bar as before, suspense first. */
+.scene-bar__group { display: contents; }
+.scene-bar__group--suspense > * { order: -1; }
+.scene-bar__divider { display: none; }
+body[data-layout=compact] .scene-bar__actions { justify-content: flex-start; gap: var(--space-3); }
+body[data-layout=compact] .scene-bar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+body[data-layout=compact] .scene-bar__group--suspense > * { order: 0; }
+body[data-layout=compact] .scene-bar__divider { display: block; flex: none; width: 1px; height: 32px; background: var(--line-strong); }
+body[data-layout=compact] .scene-bar__group--scene .button--ghost { border-color: var(--line-strong); color: var(--text); }
+body[data-layout=compact] .tally--suspense .tally__value::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; background: var(--suspense); transform: rotate(45deg) translateY(-2px); }
+.gm-fold--compact-hidden { display: none; }
+
+/* The GM table's columns: only in Compact. Stacked (the notes first) on a narrow screen; on a big one, the party,
+   the table's tools, and the scene's notes with Kept crucibles and Coming up. */
+.gm-columns,
+.gm-columns > div { display: contents; }
+body[data-layout=compact] .gm-columns { display: flex; flex-direction: column; gap: var(--space-5); }
+body[data-layout=compact] .gm-columns > div { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+body[data-layout=compact] .gm-columns__notes { order: -1; }
+body[data-layout=compact] .gm-columns__notes .scene-bar__notes { margin: 0; }
+body[data-layout=compact] .gm-columns__notes .coming-up { padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); }
+@media (min-width: 64rem) {
+  body[data-layout=compact] .gm-columns { display: grid; grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) minmax(300px, 380px); align-items: start; }
+  body[data-layout=compact] .gm-columns__notes { order: 0; }
+  body[data-layout=compact] .gm-columns__party .party-grid { grid-template-columns: 1fr; }
+}
 .scene-bar .between-scenes { position: relative; }
 .scene-bar .between-scenes__toggle { list-style: none; }
 .scene-bar .between-scenes__toggle::-webkit-details-marker { display: none; }
