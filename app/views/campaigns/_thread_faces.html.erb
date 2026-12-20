@@ -1,0 +1,17 @@
+<%# locals: (threads:, classes: nil) %>
+<%# The private conversations in the Show menu as faces, for the Compact layout's bar and the docked chat's Show row: each opens its conversation (chat_bar_controller.js), with its unread count and, for a player, whether they're here (presence_controller.js halos the dot, which keeps the button's own label). threads: feed_filters' private entries. %>
+<% if threads.any? %>
+  <span class="<%= class_names("thread-faces", classes) %>" role="group" aria-label="Private conversations">
+    <% threads.each do |label, value, _options| %>
+      <% side = value.delete_prefix("private-") %>
+      <% name = label.delete_prefix("Private: ").delete_prefix("Private with ") %>
+      <button type="button" class="thread-face" title="<%= label %>" aria-label="<%= label %>" data-thread="<%= value %>" data-chat-bar-target="face" data-action="chat-bar#openThread">
+        <span aria-hidden="true"><%= side == "gm" ? "GM" : name.first.upcase %></span>
+        <span class="thread-face__count" hidden></span>
+        <% unless side == "gm" %>
+          <span class="thread-face__dot" aria-hidden="true" data-presence-identity="<%= side %>" data-presence-name="<%= name %>"></span>
+        <% end %>
+      </button>
+    <% end %>
+  </span>
+<% end %>

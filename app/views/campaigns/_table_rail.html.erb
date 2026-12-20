@@ -10,15 +10,20 @@
 
 <%# On a phone the rail drops below the page: a button to jump down to it, shown only while it's stacked below and out of view (chat_jump_controller.js). %>
 <a href="#<%= prefix %>_rail" class="chat-jump" hidden data-controller="chat-jump" data-chat-jump-rail-value="<%= prefix %>_rail"><%= icon(:message, size: 18) %> Chat</a>
-<section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence chat-bar" data-presence-campaign-value="<%= campaign.id %>" data-chat-bar-key-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render turbo:morph@document->chat-bar#apply feed:unread->chat-bar#unread chat-bar:toggled->feed#opened chat-bar:ready->feed#renderUnread" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
+<section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence chat-bar" data-presence-campaign-value="<%= campaign.id %>" data-chat-bar-key-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render turbo:morph@document->chat-bar#apply feed:unread->chat-bar#unread chat-bar:toggled->feed#opened chat-bar:ready->feed#renderUnread chat-bar:thread->feed#choose feed:filtered->chat-bar#filtered" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
   <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom, folded to this bar (chat_bar_controller.js). CSS hides it everywhere else. %>
-  <button type="button" class="table-rail__bar" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#open">
-    <%= icon(:message, size: 20) %>
-    <span class="table-rail__bar-title">The table</span>
-    <span class="table-rail__bar-count" hidden data-chat-bar-target="count"></span>
-    <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
-    <span class="table-rail__bar-open"><%= icon(:chevron, size: 18) %><span class="visually-hidden">Open the table chat</span></span>
-  </button>
+  <% filters = feed_filters(campaign, membership, speakers) %>
+  <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
+  <div class="table-rail__bar">
+    <button type="button" class="table-rail__bar-main" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#open">
+      <%= icon(:message, size: 20) %>
+      <span class="table-rail__bar-title">The table</span>
+      <span class="table-rail__bar-count" hidden data-chat-bar-target="count"></span>
+      <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
+    </button>
+    <%= render "campaigns/thread_faces", threads: threads %>
+    <button type="button" class="table-rail__bar-open" aria-label="Open the table chat" data-action="chat-bar#open"><%= icon(:chevron, size: 18) %></button>
+  </div>
   <div class="table-rail__head">
     <div class="table-rail__titles">
       <h2 id="<%= prefix %>_title" class="table-rail__title">The table</h2>
@@ -40,7 +45,6 @@
 
   <div class="feed">
     <%# What the feed shows, and where the composer sends (it's the form's context): CSS hides the rest (components.css, "Filters"), lines that arrive live included. A private conversation is picked by the other side: feed_controller.js marks its lines and sets the composer's line and placeholder. %>
-    <% filters = feed_filters(campaign, membership, speakers) %>
     <% view ||= "all" %>
     <% opening = filters.find { _1.second == view } || filters.first %>
     <div class="feed__filter">
@@ -48,6 +52,7 @@
       <%= select_tag :context, options_for_select(filters, opening.second), id: "#{prefix}_filter", form: "#{prefix}_composer", class: "field__input feed__filter-select", data: { feed_target: "filter", action: "feed#filter" } %>
       <%# Unread private messages (feed_controller.js); it opens the first conversation with any. %>
       <button type="button" class="feed__unread" hidden data-feed-target="unread" data-action="feed#openUnread"></button>
+      <%= render "campaigns/thread_faces", threads: threads, classes: "thread-faces--show" %>
     </div>
 
     <div class="feed__scroller" data-feed-target="scroller" data-action="scroll->feed#scrolled">

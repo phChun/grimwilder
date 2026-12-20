@@ -152,19 +152,21 @@ export default class extends Controller {
     if (changed) this.saveReadState(read)
 
     let total = 0
+    const byView = {}
     let firstPrivate = null
     let firstOther = null
     this.filterTarget.querySelectorAll("option[data-label]").forEach((option) => {
       const isPrivate = option.value.startsWith("private-")
       const n = counts[isPrivate ? option.value.slice("private-".length) : option.value] || 0
       total += n
+      byView[option.value] = n
       if (n && isPrivate) firstPrivate ||= option.value
       if (n && !isPrivate) firstOther ||= option.value
       option.textContent = n ? `${option.dataset.label} · ${n} new` : option.dataset.label
     })
     this.firstUnread = firstPrivate || firstOther
     // The Compact layout's bar shows the count (chat_bar_controller.js).
-    this.dispatch("unread", { detail: { total } })
+    this.dispatch("unread", { detail: { total, byView } })
 
     if (this.hasUnreadTarget) {
       this.unreadTarget.hidden = total === 0
@@ -209,6 +211,14 @@ export default class extends Controller {
     this.chosen = this.filterTarget.value
     this.markAll()
     this.toLatest()
+    this.dispatch("filtered", { detail: { view: this.chosen } })
+  }
+
+  // A conversation's face in the Compact layout's bar or Show row.
+  choose({ detail: { view } }) {
+    if (!this.hasFilterTarget || ![...this.filterTarget.options].some((option) => option.value === view)) return
+    this.filterTarget.value = view
+    this.filterTarget.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
   renderComposer() {

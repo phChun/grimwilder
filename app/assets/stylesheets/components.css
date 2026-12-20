@@ -2350,15 +2350,31 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
   body[data-layout=compact] .fluid .table-rail .feed__items > :is(.chat-line, .feed-item--dice) { max-width: 60%; }
   body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line--mine { align-self: flex-end; width: 100%; }
 }
-.table-rail__bar { flex: 1; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--tap); padding: 0 var(--space-5); border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.table-rail__bar > .icon { flex: none; color: var(--ember); }
-.table-rail__bar:hover { background: var(--surface); }
-.table-rail__bar:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+.table-rail__bar { flex: 1; align-items: center; gap: var(--space-3); padding: 0 var(--space-4) 0 0; }
+.table-rail__bar-main { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; height: 100%; padding: 0 var(--space-3) 0 var(--space-5); border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.table-rail__bar-main > .icon { flex: none; color: var(--ember); }
+.table-rail__bar-main:hover { background: var(--surface); }
+.table-rail__bar-main:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 .table-rail__bar-title { flex: none; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
 .table-rail__bar-count { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--ember); color: var(--ember-ink); font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; }
 .table-rail__bar-latest { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--text-soft); }
-.table-rail__bar-open { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-soft); }
+.table-rail__bar-open { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); cursor: pointer; }
+.table-rail__bar-open:hover { background: var(--surface-2); color: var(--text); }
 .table-rail__bar-open .icon { transform: rotate(180deg); }
+
+/* Private conversations as faces (campaigns/_thread_faces): in the bar, and beside Show while the chat is docked. */
+.thread-faces { display: flex; flex: none; align-items: center; gap: var(--space-2); padding-left: var(--space-3); border-left: 1px solid var(--line); }
+.thread-faces--show { display: none; }
+@media (min-width: 64rem) {
+  body[data-layout=compact] .fluid .table-rail .thread-faces--show { display: flex; }
+}
+.thread-face { position: relative; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 2px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.thread-face:hover { border-color: var(--line-strong); }
+.thread-face[aria-current=true] { border-color: var(--ember); background: var(--ember-soft); }
+.thread-face__count { position: absolute; top: -6px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--rail); border-radius: 10px; background: var(--ember); color: var(--ember-ink); font-size: 11px; line-height: 16px; text-align: center; }
+.thread-face__dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--rail); border-radius: 50%; background: var(--line-strong); }
+.thread-face__dot[data-presence="active"] { background: var(--presence-active); }
+.thread-face__dot[data-presence="idle"] { background: var(--presence-idle); }
 .table-rail__dock-button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); cursor: pointer; }
 .table-rail__dock-button:hover { background: var(--surface-2); color: var(--text); }
 .table-rail__dock-button[aria-pressed=true] { border-color: var(--ember); background: var(--ember-soft); color: var(--ember); }

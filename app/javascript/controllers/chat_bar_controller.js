@@ -10,8 +10,11 @@ import { Controller } from "@hotwired/stimulus"
 //
 // The count comes from feed_controller.js (feed:unread), which already knows
 // what's unread: lines that weren't on screen, and a folded bar shows none.
+// Each private conversation has a face, in the bar and beside Show, with its
+// own count; clicking one opens the chat on that conversation (the feed picks
+// it in Show, and says so back with feed:filtered).
 export default class extends Controller {
-  static targets = ["bar", "count", "latest", "pin"]
+  static targets = ["bar", "count", "latest", "pin", "face"]
   static values = { key: String }
 
   connect() {
@@ -48,8 +51,31 @@ export default class extends Controller {
     this.changed()
   }
 
-  // Lines that arrived, or a different count: the newest line and the count.
-  unread({ detail: { total } }) {
+  openThread(event) {
+    const view = event.currentTarget.dataset.thread
+    if (!this.state.open) {
+      this.state.open = true
+      this.save()
+      this.apply()
+    }
+    this.dispatch("thread", { detail: { view } })
+    this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
+  }
+
+  // Show changed: light the faces of the conversation it's on.
+  filtered({ detail: { view } }) {
+    this.faceTargets.forEach((face) => face.setAttribute("aria-current", face.dataset.thread === view))
+  }
+
+  // Lines that arrived, or a different count: the newest line and the counts.
+  unread({ detail: { total, byView = {} } }) {
+    this.faceTargets.forEach((face) => {
+      const count = face.querySelector(".thread-face__count")
+      const n = byView[face.dataset.thread] || 0
+      count.hidden = !n
+      count.textContent = n
+      face.setAttribute("aria-label", n ? `${face.title}: ${n} unread` : face.title)
+    })
     this.countTarget.hidden = !total
     this.countTarget.textContent = total
     this.barTarget.setAttribute("aria-label", total ? `The table: ${total} unread. Open the chat` : "The table: open the chat")
