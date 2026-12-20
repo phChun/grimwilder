@@ -26,6 +26,31 @@
     <% end %>
   </section>
 
+  <%# How pages are laid out on laptop-sized and wider screens (identities.layout). Phones always stack, so the setting says so. %>
+  <section class="panel stack" aria-labelledby="profile-layout">
+    <h2 id="profile-layout" class="panel__title">Layout on big screens</h2>
+    <p class="field__hint">Where the table chat sits on the GM table, character sheets and the campaign page when the window is laptop-sized or wider. Phones and narrow windows keep the usual layout.</p>
+    <%= form_with model: @identity, url: profile_layout_path, method: :patch, class: "stack" do |form| %>
+      <fieldset class="layout-choices">
+        <legend class="visually-hidden">Chat layout</legend>
+        <label class="layout-choice">
+          <%= form.radio_button :layout, "classic", class: "layout-choice__radio" %>
+          <span class="layout-choice__sketch layout-choice__sketch--classic" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="layout-choice__chat"></span></span>
+          <span class="layout-choice__name">Classic</span>
+          <span class="layout-choice__text">The chat always has its own column.</span>
+        </label>
+        <label class="layout-choice">
+          <%= form.radio_button :layout, "compact", class: "layout-choice__radio" %>
+          <span class="layout-choice__sketch layout-choice__sketch--compact" aria-hidden="true"><span></span><span></span><span></span><span class="layout-choice__chat"></span></span>
+          <span class="layout-choice__name">Compact</span>
+          <span class="layout-choice__text">The page gets the whole width. The chat waits in a bar along the bottom with a count of new lines, and opens when you click it.</span>
+        </label>
+      </fieldset>
+      <p class="field__hint">Saved to your account, so it follows you to every computer.</p>
+      <%= form.submit "Save layout", class: "button button--primary" %>
+    <% end %>
+  </section>
+
   <section class="panel stack" aria-labelledby="profile-passkeys">
     <h2 id="profile-passkeys" class="panel__title">Passkeys</h2>
     <p class="field__hint">Sign in with your fingerprint, face or device PIN instead of waiting for an email.</p>

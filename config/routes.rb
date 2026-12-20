@@ -94,7 +94,11 @@ Rails.application.routes.draw do
     end
   end
 
-  resource :profile, only: %i[ show update ]
+  resource :profile, only: %i[ show update ] do
+    scope module: :profiles do
+      resource :layout, only: :update # classic or compact on big screens (identities.layout)
+    end
+  end
 
   # Admins only (identities.admin): site stats, accounts and their plans, campaigns
   namespace :admin do

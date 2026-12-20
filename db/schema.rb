@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_18_110000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_20_100000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -250,6 +250,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_18_110000) do
     t.boolean "admin", default: false, null: false
     t.datetime "last_signed_in_at"
     t.string "plan", default: "early_access", null: false
+    t.string "layout", default: "classic", null: false
     t.index ["email_address"], name: "index_identities_on_email_address", unique: true
     t.index ["last_signed_in_at"], name: "index_identities_on_last_signed_in_at"
     t.index ["webauthn_user_handle"], name: "index_identities_on_webauthn_user_handle", unique: true

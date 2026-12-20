@@ -3,6 +3,11 @@
 What changed in Grimwilder, one entry per merged pull request, grouped by the day it merged (UTC), newest first.
 
 
+## 2026-12-20
+
+- **Layout on big screens**: the profile has a Layout setting for laptop-sized and wider screens. Classic keeps the table chat in its own column; Compact will give the page the whole width and fold the chat into a bar along the bottom. Phones keep the usual layout either way. (PR link)
+
+
 ## 2026-12-18
 
 - **Feedback on GitHub**: signed in, the footer says where to send feedback or report a problem: open a GitHub issue. ([#155](https://github.com/phChun/grimwilder/pull/155))
