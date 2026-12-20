@@ -70,6 +70,16 @@
     <div class="feed__filter">
       <label class="feed__filter-label" for="<%= prefix %>_filter">Show</label>
       <%= select_tag :context, options_for_select(filters, opening.second), id: "#{prefix}_filter", form: "#{prefix}_composer", class: "field__input feed__filter-select", data: { feed_target: "filter", action: "feed#filter" } %>
+      <%# Compact layout only, in the bar: Show as three buttons (no Everything), each with its unread count; picking one sets the select above, which stays the truth (chat_bar_controller.js). The conversations' faces follow. %>
+      <fieldset class="segmented show-views" data-chat-bar-target="views">
+        <legend class="visually-hidden">Show</legend>
+        <% [ %w[ story Story ], [ "talk", "Table talk" ], %w[ dice Dice ] ].each do |value, text| %>
+          <label class="segmented__option">
+            <input type="radio" name="<%= prefix %>_show" value="<%= value %>" id="<%= prefix %>_show_<%= value %>" data-action="chat-bar#show"<% if opening.second == value %> checked<% end %>>
+            <span class="segmented__text"><%= text %><span class="show-views__count" hidden data-view="<%= value %>"></span></span>
+          </label>
+        <% end %>
+      </fieldset>
       <%# Unread private messages (feed_controller.js); it opens the first conversation with any. %>
       <button type="button" class="feed__unread" hidden data-feed-target="unread" data-action="feed#openUnread"></button>
       <%= render "campaigns/thread_faces", threads: threads, classes: "thread-faces--show" %>

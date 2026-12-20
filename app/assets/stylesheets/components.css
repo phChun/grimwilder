@@ -2354,7 +2354,8 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
   body[data-layout=compact] .fluid .table-rail .table-rail__playing { display: flex; grid-area: 3 / 1; align-self: center; }
   body[data-layout=compact] .fluid .table-rail > .table-rail__bar { display: flex; grid-area: 3 / 2; }
   body[data-layout=compact] .fluid .table-rail .feed__filter { grid-area: 3 / 3; align-self: center; }
-  body[data-layout=compact] .fluid .table-rail .feed__filter-select { width: 15rem; }
+  body[data-layout=compact] .fluid .table-rail :is(.feed__filter-label, .feed__filter-select) { display: none; }
+  body[data-layout=compact] .fluid .table-rail .show-views { display: grid; }
   body[data-layout=compact] .fluid .table-rail .suspense-meter { grid-area: 3 / 4; align-self: center; }
   body[data-layout=compact] .fluid .table-rail__dock { display: flex; grid-area: 3 / 5; align-self: center; gap: var(--space-2); }
   body[data-layout=compact] .fluid .table-rail .feed__scroller { grid-area: 1 / 1 / 2 / -1; min-height: 0; padding: 12px var(--space-5) 0; margin-right: calc(-1 * var(--space-4)); }
@@ -2396,6 +2397,12 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .playing-face[aria-current=page] { border-color: var(--ember); background: var(--ember-soft); color: var(--ember); }
 .playing-face--gm { font-size: 12px; color: var(--suspense-text); border-color: var(--suspense-line); background: var(--suspense-bg); }
 .playing-face--gm[aria-current=page] { border-color: var(--suspense); background: var(--suspense-bg); color: var(--suspense-text); box-shadow: 0 0 0 2px var(--suspense); }
+
+/* Show as buttons in the docked bar (the select stays, hidden, as the truth), each with its unread count. */
+.show-views { display: none; grid-template-columns: none; grid-auto-flow: column; margin: 0; }
+.show-views .segmented__text { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.show-views__count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ember); color: var(--ember-ink); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.show-views__count[hidden] { display: none; }
 
 /* The bar's tools (the GM's Share a file and Poll, Journal, Dice): an icon and a word. */
 .table-rail__tool { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
@@ -3113,6 +3120,8 @@ a.grabs__name:hover { color: var(--link); text-decoration: underline; }
 .table-rail:has(.feed__filter option[value=talk]:checked, .feed__filter option[value^="private-"]:checked) .composer__input { font-family: var(--font-ui); font-style: normal; font-size: inherit; }
 .table-rail:has(.feed__filter option[value^="private-"]:checked) .composer__input { border-style: dashed; border-color: var(--suspense-line); background: var(--suspense-bg); }
 .table-rail:has(.feed__filter option[value^="private-"]:checked) .composer__to { color: var(--suspense-text); }
+/* Dice is the log, a record: nothing to write there. */
+.table-rail:has(.feed__filter option[value=dice]:checked) .composer { display: none !important; }
 
 /* An archived campaign: no composer, just this. */
 .table-rail__archived { margin: 0; padding: 14px; border-top: 1px solid var(--line-soft); font-size: 0.87rem; color: var(--muted); }

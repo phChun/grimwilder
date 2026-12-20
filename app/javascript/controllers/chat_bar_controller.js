@@ -15,7 +15,7 @@ import { Controller } from "@hotwired/stimulus"
 // own count; clicking one opens the chat on that conversation (the feed picks
 // it in Show, and says so back with feed:filtered).
 export default class extends Controller {
-  static targets = ["bar", "toggle", "count", "latest", "pin", "face", "journals", "journalFrame", "journalButton"]
+  static targets = ["bar", "toggle", "count", "latest", "pin", "face", "views", "journals", "journalFrame", "journalButton"]
   static values = { key: String }
 
   connect() {
@@ -24,6 +24,8 @@ export default class extends Controller {
     this.preview()
     // The feed may have counted before this connected: ask again.
     this.dispatch("ready")
+    // Docked, Show has no Everything: start on Story instead.
+    if (this.docked() && this.element.querySelector(".feed__filter-select")?.value === "all") this.dispatch("thread", { detail: { view: "story" } })
     this.onKey = (event) => {
       if (event.key === "Escape" && this.hasJournalsTarget && !this.journalsTarget.hidden) return this.toggleJournals()
       if (event.key === "Escape" && this.state.open && !this.state.pinned && this.docked()) this.fold()
@@ -83,13 +85,29 @@ export default class extends Controller {
     this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
   }
 
-  // Show changed: light the faces of the conversation it's on.
+  // Story, Table talk or Dice: the feed picks it in Show, and the chat opens.
+  show(event) {
+    if (!this.state.open) {
+      this.state.open = true
+      this.save()
+      this.apply()
+    }
+    this.dispatch("thread", { detail: { view: event.target.value } })
+  }
+
+  // Show changed: check its button, or light the conversation's face.
   filtered({ detail: { view } }) {
     this.faceTargets.forEach((face) => face.setAttribute("aria-current", face.dataset.thread === view))
+    if (this.hasViewsTarget) this.viewsTarget.querySelectorAll("input").forEach((input) => { input.checked = input.value === view })
   }
 
   // Lines that arrived, or a different count: the newest line and the counts.
   unread({ detail: { total, byView = {} } }) {
+    this.element.querySelectorAll(".show-views__count").forEach((count) => {
+      const n = byView[count.dataset.view] || 0
+      count.hidden = !n
+      count.textContent = n
+    })
     this.faceTargets.forEach((face) => {
       const count = face.querySelector(".thread-face__count")
       const n = byView[face.dataset.thread] || 0

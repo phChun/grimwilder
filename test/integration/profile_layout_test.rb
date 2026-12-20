@@ -59,6 +59,14 @@ class CompactChatBarTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "Show in the bar is three buttons, set to the view the rail opens on; the select stays as the truth" do
+    sign_in_as identities(:pip)
+    get character_path(characters(:tibbs))
+    assert_equal %w[ story talk dice ], css_select(".show-views input[type=radio]").map { it["value"] }
+    assert_select ".show-views input[value=talk][checked][data-action='chat-bar#show']"
+    assert_select ".feed__filter-select option[value=talk][selected]"
+  end
+
   test "each private conversation has a face beside Show, which the docked bar shows" do
     sign_in_as identities(:pip)
     get campaign_path(campaigns(:bramblewood))
