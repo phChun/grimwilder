@@ -101,3 +101,55 @@ class ChatBarToolsTest < ActionDispatch::IntegrationTest
     assert_redirected_to campaign_url(@campaign)
   end
 end
+
+class ChatBarPlayingTest < ActionDispatch::IntegrationTest
+  setup do
+    @campaign = campaigns(:bramblewood)
+    @gwen, @pip = identities(:gwen), identities(:pip)
+    @tibbs, @bram = characters(:tibbs), characters(:bram)
+  end
+
+  test "a player with two characters here swaps between their sheets, and the sheet picks who speaks" do
+    sign_in_as @pip
+    get character_path(@tibbs)
+    assert_select ".table-rail__playing", 0, "one character: nothing to swap"
+
+    moss = @pip.characters.create!(name: "Moss", path: "Druid", brawn: 1, agility: 2, wits: 2, presence: 3, campaign: @campaign)
+    get character_path(@tibbs)
+    assert_select ".table-rail__playing" do
+      assert_select "a.playing-face[href=?][aria-current=page]", character_path(@tibbs)
+      assert_select "a.playing-face[href=?]:not([aria-current])", character_path(moss)
+      assert_select ".playing-face--gm", 0
+    end
+    assert_select ".composer__voices.composer__voices--sheet input[name=character_id][value=?][checked]", @tibbs.id.to_s
+
+    get campaign_path(@campaign)
+    assert_select ".table-rail__playing a.playing-face", 2
+    assert_select ".table-rail__playing [aria-current]", 0
+    assert_select ".composer__voices--sheet", 0, "off a sheet, the composer still picks"
+  end
+
+  test "a GM who plays a character has a GM face and theirs, and can speak as them" do
+    sign_in_as @gwen
+    get campaign_table_path(@campaign)
+    assert_select ".table-rail__playing" do
+      assert_select "a.playing-face--gm[href=?][aria-current=page]", campaign_table_path(@campaign)
+      assert_select "a.playing-face[href=?]:not([aria-current])", character_path(@bram)
+    end
+    assert_select ".composer input[name=voice][value=narration][checked]"
+    assert_select ".composer input[name=voice][value=?]", "character-#{@bram.id}"
+
+    get character_path(@bram)
+    assert_select ".table-rail__playing a.playing-face[href=?][aria-current=page]", character_path(@bram)
+    assert_select ".composer input[name=voice][value=?][checked]", "character-#{@bram.id}"
+
+    post campaign_messages_path(@campaign), params: { context: "story", voice: "character-#{@bram.id}", body: "Steady, all." }, as: :turbo_stream
+    message = @campaign.messages.last
+    assert_equal [ "in_character", @bram, "Bram" ], [ message.kind, message.character, message.name ]
+
+    assert_no_difference -> { Message.count } do
+      post campaign_messages_path(@campaign), params: { context: "story", voice: "character-#{@tibbs.id}", body: "Not mine." }, as: :turbo_stream
+    end
+    assert_response :not_found
+  end
+end

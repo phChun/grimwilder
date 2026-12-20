@@ -2345,16 +2345,18 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
    and faces aren't shown (the conversations' faces beside Show carry presence). Hidden unless docked. */
 .table-rail__bar,
 .table-rail__dock,
+.table-rail__playing,
 .table-rail__drawer { display: none; }
 @media (min-width: 64rem) {
-  body[data-layout=compact] .fluid .table-rail { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: minmax(0, 1fr) auto var(--chat-bar); column-gap: var(--space-4); padding-right: var(--space-4); }
+  body[data-layout=compact] .fluid .table-rail { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; grid-template-rows: minmax(0, 1fr) auto var(--chat-bar); column-gap: var(--space-4); padding-right: var(--space-4); }
   body[data-layout=compact] .fluid .table-rail > :is(.table-rail__head, .feed) { display: contents; }
   body[data-layout=compact] .fluid .table-rail :is(.table-rail__titles, .avatars) { display: none; }
-  body[data-layout=compact] .fluid .table-rail > .table-rail__bar { display: flex; grid-area: 3 / 1; }
-  body[data-layout=compact] .fluid .table-rail .feed__filter { grid-area: 3 / 2; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail .table-rail__playing { display: flex; grid-area: 3 / 1; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail > .table-rail__bar { display: flex; grid-area: 3 / 2; }
+  body[data-layout=compact] .fluid .table-rail .feed__filter { grid-area: 3 / 3; align-self: center; }
   body[data-layout=compact] .fluid .table-rail .feed__filter-select { width: 15rem; }
-  body[data-layout=compact] .fluid .table-rail .suspense-meter { grid-area: 3 / 3; align-self: center; }
-  body[data-layout=compact] .fluid .table-rail__dock { display: flex; grid-area: 3 / 4; align-self: center; gap: var(--space-2); }
+  body[data-layout=compact] .fluid .table-rail .suspense-meter { grid-area: 3 / 4; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail__dock { display: flex; grid-area: 3 / 5; align-self: center; gap: var(--space-2); }
   body[data-layout=compact] .fluid .table-rail .feed__scroller { grid-area: 1 / 1 / 2 / -1; min-height: 0; padding: 12px var(--space-5) 0; margin-right: calc(-1 * var(--space-4)); }
   body[data-layout=compact] .fluid .table-rail .feed__new { grid-area: 1 / 1 / 2 / -1; }
   body[data-layout=compact] .fluid .table-rail > :is(.composer, .table-rail__archived) { grid-area: 2 / 1 / 3 / -1; margin-right: calc(-1 * var(--space-4)); padding-inline: var(--space-5); border-bottom: 1px solid var(--line-soft); }
@@ -2364,6 +2366,7 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
   body[data-layout=compact] .fluid .table-rail > .composer > :not(.composer__input, .composer__row) { grid-column: 1 / -1; }
   body[data-layout=compact] .fluid .table-rail .composer__input { min-height: var(--tap); max-height: 9rem; resize: none; }
   body[data-layout=compact] .fluid .table-rail .composer__hint { display: none; }
+  body[data-layout=compact] .fluid .table-rail .composer__voices--sheet { display: none; }
   body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__bar-latest { visibility: hidden; }
   body[data-layout=compact] .fluid .table-rail__drawer:not([hidden]) { display: flex; }
   body[data-layout=compact] .fluid .table-rail__toggle .icon { transform: rotate(180deg); }
@@ -2384,6 +2387,15 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .table-rail__bar-title { flex: none; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
 .table-rail__bar-count { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--ember); color: var(--ember-ink); font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; }
 .table-rail__bar-latest { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--text-soft); }
+
+/* Who you're playing, at the left of the bar: a face per character of yours here (the GM's own first, in purple), the page you're on lit. */
+.table-rail__playing { align-items: center; gap: var(--space-2); padding: 0 var(--space-4) 0 var(--space-5); border-right: 1px solid var(--line); }
+.table-rail__playing-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.playing-face { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 2px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--text); font-size: 14px; font-weight: 700; text-decoration: none; }
+.playing-face:hover { border-color: var(--line-strong); }
+.playing-face[aria-current=page] { border-color: var(--ember); background: var(--ember-soft); color: var(--ember); }
+.playing-face--gm { font-size: 12px; color: var(--suspense-text); border-color: var(--suspense-line); background: var(--suspense-bg); }
+.playing-face--gm[aria-current=page] { border-color: var(--suspense); background: var(--suspense-bg); color: var(--suspense-text); box-shadow: 0 0 0 2px var(--suspense); }
 
 /* The bar's tools (the GM's Share a file and Poll, Journal, Dice): an icon and a word. */
 .table-rail__tool { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }

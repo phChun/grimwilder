@@ -14,6 +14,8 @@
   <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom of the window as one bar (chat_bar_controller.js): this button, then Show and its faces, suspense and the dock, which CSS lifts out of the head and the feed into the bar's row. Opened, only the lines and the composer join it, above. CSS hides this button everywhere else. %>
   <% filters = feed_filters(campaign, membership, speakers) %>
   <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
+  <%# Your own active characters here: a GM may play one too. %>
+  <% mine = gm ? campaign.characters.played.active.where(identity_id: membership.identity_id).ordered.to_a : speakers.to_a %>
   <button type="button" class="table-rail__bar" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#toggle">
     <%= icon(:message, size: 20) %>
     <span class="table-rail__bar-title">The table</span>
@@ -21,6 +23,20 @@
     <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
   </button>
   <div class="table-rail__head">
+    <%# Compact layout only, at the left of the bar: who you're playing. Each face opens its sheet (the GM's opens the GM table), so the page and the voice in the chat change together. For a player with more than one character here, or a GM with one of their own. %>
+    <% if !campaign.archived? && (gm ? mine.any? : mine.many?) %>
+      <nav class="table-rail__playing" aria-label="Who you're playing">
+        <span class="table-rail__playing-label">Playing</span>
+        <% if gm %>
+          <% here = current_page?(campaign_table_path(campaign)) %>
+          <%= link_to "GM", campaign_table_path(campaign), class: "playing-face playing-face--gm", title: "The GM table", "aria-label": "The GM table", "aria-current": ("page" if here) %>
+        <% end %>
+        <%# Written by hand: link_to splits an interpolated aria-label with a space (AGENTS.md). %>
+        <% mine.each do |character| %>
+          <a href="<%= character_path(character) %>" class="playing-face" title="<%= character.name %>" aria-label="<%= character.name %>'s sheet"<% if speaker == character %> aria-current="page"<% end %>><%= initial(character.short_name) %></a>
+        <% end %>
+      </nav>
+    <% end %>
     <div class="table-rail__titles">
       <h2 id="<%= prefix %>_title" class="table-rail__title">The table</h2>
       <p class="table-rail__where"><%= session ? [ session.title, scene&.title ].compact.join(" · ") : "Between sessions" %></p>
@@ -85,14 +101,16 @@
       <p class="composer__to" data-feed-target="to"><%= opening.last[:data][:to] %></p>
       <% if gm %>
         <div class="composer__voices">
-          <%= render "shared/segmented", name: "voice", legend: "Who's speaking", options: [ %w[ narration Narrate ], [ "npc", "As NPC" ] ], checked: "narration", id_prefix: "#{prefix}_voice", classes: "composer__voice-pick" %>
+          <%# The GM's own characters speak in character (character-<id>); on one's sheet, as them. %>
+          <%= render "shared/segmented", name: "voice", legend: "Who's speaking", options: [ %w[ narration Narrate ], [ "npc", "As NPC" ], *mine.map { [ "character-#{_1.id}", "As #{_1.short_name}" ] } ], checked: (mine.include?(speaker) ? "character-#{speaker.id}" : "narration"), id_prefix: "#{prefix}_voice", classes: "composer__voice-pick" %>
           <div class="composer__npc">
             <label class="visually-hidden" for="<%= prefix %>_npc">NPC name</label>
             <input type="text" id="<%= prefix %>_npc" name="speaker_name" maxlength="60" autocomplete="off" placeholder="Who's speaking? Miller Hode…" class="field__input">
           </div>
         </div>
       <% elsif speakers.many? %>
-        <div class="composer__voices">
+        <%# On a sheet the docked bar's Playing picks who speaks, so this steps aside there (CSS). %>
+        <div class="<%= class_names("composer__voices", "composer__voices--sheet": speaker) %>">
           <%= render "shared/segmented", name: "character_id", legend: "Who's speaking", options: speakers.map { [ _1.id, "As #{_1.short_name}" ] }, checked: (speaker || speakers.first).id, id_prefix: "#{prefix}_speaker", classes: "composer__voice-pick" %>
         </div>
       <% elsif speakers.one? %>

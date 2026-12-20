@@ -43,7 +43,11 @@ class Campaigns::MessagesController < ApplicationController
       if (side = context[/\Aprivate-(.+)\z/, 1]) then whisper_to(side)
       elsif context == "talk" then { kind: "table_talk" }
       elsif Current.membership.gm?
-        params[:voice] == "npc" ? { kind: "npc", speaker_name: params[:speaker_name] } : { kind: "narration" }
+        case params[:voice].to_s
+        when "npc" then { kind: "npc", speaker_name: params[:speaker_name] }
+        when /\Acharacter-(\d+)\z/ then { kind: "in_character", character: speaking_character($1) }
+        else { kind: "narration" }
+        end
       elsif (character = speaking_character) then { kind: "in_character", character: character }
       else { kind: "table_talk" }
       end
@@ -61,8 +65,10 @@ class Campaigns::MessagesController < ApplicationController
       { kind: "whisper", recipient: player, recipient_name: player&.display_name }
     end
 
-    def speaking_character
+    # Your own active character here: the one picked, else your first. A
+    # GM's voice names one of theirs (character-<id>), which must be theirs.
+    def speaking_character(id = params[:character_id])
       mine = Current.campaign.characters.played.active.where(identity: Current.identity).order(:name)
-      mine.find_by(id: params[:character_id]) || mine.first
+      Current.membership.gm? ? mine.find(id) : mine.find_by(id: id) || mine.first
     end
 end
