@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_20_100000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_20_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -492,6 +492,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_20_100000) do
     t.json "boosts", default: [], null: false
     t.boolean "refilled", default: false, null: false
     t.string "help_from"
+    t.boolean "custom", default: false, null: false
     t.index ["campaign_id", "created_at"], name: "index_rolls_on_campaign_id_and_created_at"
     t.index ["campaign_id"], name: "index_rolls_on_campaign_id"
     t.index ["character_id"], name: "index_rolls_on_character_id"

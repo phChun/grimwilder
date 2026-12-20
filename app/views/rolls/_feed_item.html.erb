@@ -41,7 +41,7 @@
       <% when "montage" %>
         <strong>Montage</strong> <%= roll.name %>
       <% when "story" %>
-        <strong><%= roll.name %></strong> story roll
+        <strong><%= roll.name %></strong> <%= roll.custom? ? "custom roll" : "story roll" %>
       <% else %>
         <strong><%= roll.name %></strong> <%= roll.stat.capitalize %><%= " defense" if roll.defense? %>
       <% end %>

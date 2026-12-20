@@ -14,6 +14,13 @@
   <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom, folded to this bar (chat_bar_controller.js). CSS hides it everywhere else. %>
   <% filters = feed_filters(campaign, membership, speakers) %>
   <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
+    <%# The journal drawer and the dice: in the bar and in the open chat's dock. %>
+  <% tools = capture do %>
+    <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" title="<%= gm ? "The players' journals" : "Your journal" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
+    <% if campaign.playable? %>
+      <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", title: "Roll any dice, read like a story roll", data: { turbo_frame: "modal" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
+    <% end %>
+  <% end %>
   <div class="table-rail__bar">
     <button type="button" class="table-rail__bar-main" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#open">
       <%= icon(:message, size: 20) %>
@@ -22,6 +29,7 @@
       <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
     </button>
     <%= render "campaigns/thread_faces", threads: threads %>
+    <span class="table-rail__tools"><%= tools %></span>
     <button type="button" class="table-rail__bar-open" aria-label="Open the table chat" data-action="chat-bar#open"><%= icon(:chevron, size: 18) %></button>
   </div>
   <div class="table-rail__head">
@@ -38,6 +46,11 @@
     </span>
     <%# Compact layout only: pin keeps the chat open and moves the page up out of its way; fold puts it back in the bar. %>
     <span class="table-rail__dock">
+      <% if gm && !campaign.archived? %>
+        <%= link_to new_campaign_handout_path(campaign), class: "table-rail__tool table-rail__tool--gm", title: "Share a handout image with the table", data: { turbo_frame: "modal" } do %><%= icon(:image, size: 18) %><span class="table-rail__tool-text">Share a file</span><% end %>
+        <%= link_to new_campaign_question_path(campaign), class: "table-rail__tool table-rail__tool--gm", title: "Ask the players something; only you see the answers", data: { turbo_frame: "modal" } do %><%= icon(:poll, size: 18) %><span class="table-rail__tool-text">Poll</span><% end %>
+      <% end %>
+      <%= tools %>
       <button type="button" class="table-rail__dock-button" aria-pressed="false" aria-label="Pin the chat open" title="Pin the chat open" data-chat-bar-target="pin" data-action="chat-bar#togglePin"><%= icon(:pin, size: 18) %></button>
       <button type="button" class="table-rail__dock-button" aria-label="Fold the chat away" title="Fold the chat away" data-action="chat-bar#fold"><%= icon(:chevron, size: 18) %></button>
     </span>
@@ -105,4 +118,14 @@
       </div>
     <% end %>
   <% end %>
+  <%# The journal drawer (Compact layout only): floats above the bar or the open chat, loaded each time it opens. Permanent, so a morph leaves it open and as it was. %>
+  <section id="<%= prefix %>_journals" class="table-rail__drawer" aria-labelledby="<%= prefix %>_journals_title" hidden data-turbo-permanent data-chat-bar-target="journals">
+    <header class="table-rail__drawer-head">
+      <h2 id="<%= prefix %>_journals_title" class="table-rail__drawer-title"><%= gm ? "Journals" : "Your journal" %></h2>
+      <%= render "shared/close_button", label: "Close the journal", action: "chat-bar#toggleJournals" %>
+    </header>
+    <turbo-frame id="journal_drawer" target="_top" data-chat-bar-target="journalFrame" data-src="<%= campaign_journal_drawer_path(campaign) %>">
+      <p class="field__hint">Opening the journal…</p>
+    </turbo-frame>
+  </section>
 </section>

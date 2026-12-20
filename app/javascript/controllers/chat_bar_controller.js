@@ -14,7 +14,7 @@ import { Controller } from "@hotwired/stimulus"
 // own count; clicking one opens the chat on that conversation (the feed picks
 // it in Show, and says so back with feed:filtered).
 export default class extends Controller {
-  static targets = ["bar", "count", "latest", "pin", "face"]
+  static targets = ["bar", "count", "latest", "pin", "face", "journals", "journalFrame", "journalButton"]
   static values = { key: String }
 
   connect() {
@@ -24,6 +24,7 @@ export default class extends Controller {
     // The feed may have counted before this connected: ask again.
     this.dispatch("ready")
     this.onKey = (event) => {
+      if (event.key === "Escape" && this.hasJournalsTarget && !this.journalsTarget.hidden) return this.toggleJournals()
       if (event.key === "Escape" && this.state.open && !this.state.pinned && this.docked()) this.fold()
     }
     document.addEventListener("keydown", this.onKey)
@@ -49,6 +50,20 @@ export default class extends Controller {
     this.state.pinned = !this.state.pinned
     this.state.open = true
     this.changed()
+  }
+
+  // The journal drawer: over the page, above the bar or the open chat. Its
+  // frame loads the first time (then reloads each time, so it's fresh).
+  toggleJournals() {
+    const open = this.journalsTarget.hidden
+    this.journalsTarget.hidden = !open
+    this.apply()
+    if (open) {
+      const frame = this.journalFrameTarget
+      if (frame.src) frame.reload()
+      else frame.src = frame.dataset.src
+      this.journalsTarget.querySelector(".close-button")?.focus({ preventScroll: true })
+    }
   }
 
   openThread(event) {
@@ -87,6 +102,11 @@ export default class extends Controller {
     const { open, pinned } = this.state
     this.element.classList.toggle("table-rail--bar-open", open)
     this.element.classList.toggle("table-rail--bar-pinned", pinned)
+    if (this.hasJournalsTarget) {
+      const journals = !this.journalsTarget.hidden
+      this.element.classList.toggle("table-rail--journals", journals)
+      this.journalButtonTargets.forEach((button) => button.setAttribute("aria-expanded", journals))
+    }
     this.barTarget.setAttribute("aria-expanded", open)
     if (this.hasPinTarget) {
       this.pinTarget.setAttribute("aria-pressed", pinned)

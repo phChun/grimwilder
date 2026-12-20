@@ -55,7 +55,7 @@ module RollsHelper
     what =
       case roll.kind
       when "action", "defense" then "#{roll.name} · #{roll.stat.capitalize}#{" defense" if roll.defense?}"
-      when "story" then "#{"#{roll.name} · " if roll.character}Story roll"
+      when "story" then roll.custom? ? "Custom roll" : "#{"#{roll.name} · " if roll.character}Story roll"
       when "montage" then "Montage · #{roll.name}"
       when "quarrel" then "Quarrel · #{roll.name}"
       else "#{roll.name}#{": #{roll.phase}" if roll.phase}#{", as an action" if roll.outcome}"
@@ -140,7 +140,7 @@ module RollsHelper
   # "3d Agility + 1d Expertise + 1 spark + 1d extra + Wren assisting, vs 2t (marked, 1 situational)",
   # or for a story roll "2d (even odds) + 1 spark, vs 1t (1 situational)"
   def roll_setup(roll)
-    dice = [ roll.story? ? "#{roll.stat_dice}d (#{roll.odds})" : "#{roll.stat_dice}d #{roll.stat.capitalize}" ]
+    dice = [ roll.custom? ? "#{roll.stat_dice}d" : roll.story? ? "#{roll.stat_dice}d (#{roll.odds})" : "#{roll.stat_dice}d #{roll.stat.capitalize}" ]
     dice << "#{roll.spark_spent} spark" if roll.spark_spent.positive?
     roll.talent_bonuses.each { dice << "#{_1["dice"]}d #{_1["name"]}" if _1["dice"].positive? }
     dice << "#{roll.help_dice}d #{roll.help_from ? "from #{roll.help_from}" : "extra"}" if roll.help_dice.positive?

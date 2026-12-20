@@ -1,0 +1,10 @@
+<% content_for :title, "Share a file · #{Current.campaign.name}" %>
+
+<%# A handout in the modal (shared/_frame_modal), from the chat bar's Share a file. %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= Current.campaign.name %></p>
+    <h1>Share a file</h1>
+  </header>
+  <%= render "campaigns/handouts/form", campaign: Current.campaign, modal: true %>
+<% end %>

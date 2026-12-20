@@ -1,0 +1,11 @@
+<% content_for :title, "Poll · #{Current.campaign.name}" %>
+
+<%# A poll in the modal (shared/_frame_modal), from the chat bar's Poll. The answers come in on the GM table's Share fold. %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= Current.campaign.name %></p>
+    <h1>Poll</h1>
+  </header>
+  <%= render "table_questions/form", campaign: Current.campaign, players: @players, modal: true %>
+  <p class="field__hint">The answers come in on the GM table, under <%= link_to "Share with the table", campaign_table_path(Current.campaign, anchor: "share"), data: { turbo_frame: "_top" } %>.</p>
+<% end %>

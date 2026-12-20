@@ -1,0 +1,26 @@
+<% content_for :title, "Roll dice · #{Current.campaign.name}" %>
+
+<%# A custom roll (Roll.custom!) in the modal (shared/_frame_modal), from the chat bar's dice: anyone at the table, any 1–6d against up to 4t, read like a story roll. The form submits within the modal, so a refusal shows there. %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= Current.campaign.current_scene&.heading || Current.campaign.name %></p>
+    <h1>Roll dice</h1>
+    <p class="page-header__lede">A custom roll, read like a story roll: the highest d6 is the result, and each 7 or 8 on a thorn cuts it a step. It goes in the table's log.</p>
+  </header>
+  <%= form_with url: campaign_custom_rolls_path(Current.campaign), class: "stack custom-roll-form", data: { modal_submit: true } do |form| %>
+    <% if flash[:alert] %><p class="form-error" role="alert"><%= flash[:alert] %></p><% end %>
+    <div class="field">
+      <%= form.label :question, class: "field__label" do %>What for? <small>(optional, for the log)</small><% end %>
+      <%= form.text_field :question, value: params[:question], maxlength: 200, autocomplete: "off", placeholder: "Does the rope hold?", class: "field__input" %>
+    </div>
+    <div class="custom-roll-form__dice">
+      <%= render "shared/stepper", text: "Dice", name: "dice", id: "custom_roll_dice", value: (params[:dice].presence || 2).to_i.clamp(Roll::CUSTOM_DICE), min: Roll::CUSTOM_DICE.min, max: Roll::CUSTOM_DICE.max, suffix: "d6" %>
+      <%= render "shared/stepper", text: "Thorns", name: "thorns", id: "custom_roll_thorns", value: params[:thorns].to_i.clamp(0, Character::Rolling::MAX_EXTRA), max: Character::Rolling::MAX_EXTRA, suffix: "d8" %>
+    </div>
+    <label class="check">
+      <%= check_box_tag :gm_only, "1", params[:gm_only] == "1" %>
+      <span>Only the GM sees it<% unless gm? %> <small class="field__hint">(and you)</small><% end %></span>
+    </label>
+    <%= form.submit "Roll", class: "button button--primary" %>
+  <% end %>
+<% end %>

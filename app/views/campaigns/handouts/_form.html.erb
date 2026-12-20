@@ -1,0 +1,17 @@
+<%# locals: (campaign:, modal: nil) %>
+<%# A handout (an image, with a caption) for the whole table's chat: in the GM table's Share fold, or in the modal from the chat bar's Share a file (modal: it submits within the modal). %>
+<p class="field__hint">Show the table a map, a letter, a diagram. It goes in the chat for everyone here, and only this table can see it.</p>
+<%= form_with url: campaign_handouts_path(campaign), multipart: true, class: "share__form", data: (modal ? { modal_submit: true } : {}) do %>
+  <label class="field">
+    <span class="field__label">Image</span>
+    <input type="file" name="image" class="field__input" required accept="<%= Message::IMAGE_TYPES.join(",") %>">
+    <span class="field__hint">PNG, JPEG, WebP or GIF, up to <%= Message::IMAGE_SIZE / 1.megabyte %> MB.</span>
+  </label>
+  <label class="field">
+    <span class="field__label">Caption (optional)</span>
+    <input type="text" name="caption" autocomplete="off" class="field__input" maxlength="<%= Message::MAX_LENGTH %>" placeholder="The map Hode dropped">
+  </label>
+  <div class="share__submit">
+    <button type="submit" class="button button--primary">Share handout</button>
+  </div>
+<% end %>
