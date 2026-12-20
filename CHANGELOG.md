@@ -10,6 +10,7 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 - **Dice for everyone, journals and sharing in the chat bar**: in the Compact layout, the chat bar has Dice for anyone at the table: a custom roll of up to 6d against up to 4 thorns, read like a story roll and logged as one (it can be kept to you and the GM). Journal opens a drawer with your pages; for the GM, Journals has each player's. The GM's bar also has Share a file and Poll. (PR link)
 - **Swap characters from the chat bar**: in the Compact layout, a player with more than one character at a table, or a GM who plays one, has Playing at the left of the bar: a face for each character (and the GM table, for the GM) that opens its sheet, and the chat speaks as whoever's sheet you're on. A GM can now speak in character as their own characters: picking one opens its sheet, the player view. (PR link)
 - **A roomier GM table in Compact**: with the chat in the bar, the GM table lays out in three columns: the party, the pools and crucible, and the scene's notes with Coming up. The scene bar groups Story roll, Montage, Quarrel and GM move, then suspense, then the scene and session, with End session in red. (PR link)
+- **A roomier character sheet in Compact**: the stats sit two by two beside harm, vex and conditions, then the table's pools, journal and arcana, the talents, and who the character is with their story, side by side. (PR link)
 
 
 ## 2026-12-18

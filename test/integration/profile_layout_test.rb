@@ -77,3 +77,16 @@ class CompactChatBarTest < ActionDispatch::IntegrationTest
     assert_equal options, faces, "a face for every conversation in Show, in its order"
   end
 end
+
+class CompactSheetTest < ActionDispatch::IntegrationTest
+  test "the sheet's sections sit in the wrappers Compact lays out, in the order they always had" do
+    sign_in_as identities(:pip)
+    get character_path(characters(:tibbs))
+    assert_select ".sheet__play > .sheet__top #stats"
+    assert_select ".sheet__play > #damage"
+    assert_select ".sheet__columns > .sheet__column--talents > #talents"
+    assert_select ".sheet__columns > .sheet__column--table > #arcana"
+    assert_select ".sheet__columns > .sheet__column--story > #story + #who"
+    assert_equal %w[ talents arcana story who ], css_select("#talents, #arcana, #story, #who").map { it["id"] }
+  end
+end
