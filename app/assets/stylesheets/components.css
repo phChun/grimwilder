@@ -2348,26 +2348,34 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .table-rail__playing,
 .table-rail__drawer { display: none; }
 @media (min-width: 64rem) {
-  body[data-layout=compact] .fluid .table-rail { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; grid-template-rows: minmax(0, 1fr) auto var(--chat-bar); column-gap: var(--space-4); padding-right: var(--space-4); }
+  body[data-layout=compact] .fluid .table-rail { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto minmax(16rem, auto); grid-template-rows: minmax(0, 1fr) auto auto var(--chat-bar); column-gap: var(--space-4); padding-right: var(--space-4); background: linear-gradient(to top, var(--rail) var(--chat-bar), var(--line-soft) var(--chat-bar), var(--line-soft) calc(var(--chat-bar) + 1px), var(--rail) calc(var(--chat-bar) + 1px)); }
   body[data-layout=compact] .fluid .table-rail > :is(.table-rail__head, .feed) { display: contents; }
   body[data-layout=compact] .fluid .table-rail :is(.table-rail__titles, .avatars) { display: none; }
-  body[data-layout=compact] .fluid .table-rail .table-rail__playing { display: flex; grid-area: 3 / 1; align-self: center; }
-  body[data-layout=compact] .fluid .table-rail > .table-rail__bar { display: flex; grid-area: 3 / 2; }
-  body[data-layout=compact] .fluid .table-rail .feed__filter { grid-area: 3 / 3; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail .table-rail__playing { display: flex; grid-area: 4 / 1; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail > .table-rail__bar { display: flex; grid-area: 4 / 2; }
+  body[data-layout=compact] .fluid .table-rail .feed__filter { grid-area: 4 / 3; align-self: center; }
   body[data-layout=compact] .fluid .table-rail :is(.feed__filter-label, .feed__filter-select) { display: none; }
-  body[data-layout=compact] .fluid .table-rail .show-views { display: grid; }
-  body[data-layout=compact] .fluid .table-rail .suspense-meter { grid-area: 3 / 4; align-self: center; }
-  body[data-layout=compact] .fluid .table-rail__dock { display: flex; grid-area: 3 / 5; align-self: center; gap: var(--space-2); }
+  body[data-layout=compact] .fluid .table-rail .show-views { display: flex; flex-wrap: nowrap; }
+  body[data-layout=compact] .fluid .table-rail .suspense-meter { grid-area: 4 / 4; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail__dock { display: flex; grid-area: 4 / 5; align-self: center; justify-self: end; gap: var(--space-2); }
+  /* Opened, above the bar: the history, the composer's line and box under it, Send beside the box. The composer's
+     own box goes (display: contents) so its pieces sit in the grid; the form still sends them. */
   body[data-layout=compact] .fluid .table-rail .feed__scroller { grid-area: 1 / 1 / 2 / -1; min-height: 0; padding: 12px var(--space-5) 0; margin-right: calc(-1 * var(--space-4)); }
   body[data-layout=compact] .fluid .table-rail .feed__new { grid-area: 1 / 1 / 2 / -1; }
-  body[data-layout=compact] .fluid .table-rail > :is(.composer, .table-rail__archived) { grid-area: 2 / 1 / 3 / -1; margin-right: calc(-1 * var(--space-4)); padding-inline: var(--space-5); border-bottom: 1px solid var(--line-soft); }
-  body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) :is(.feed__scroller, .feed__new, .composer, .table-rail__archived) { display: none; }
-  /* The composer on one line: the box grows as you type, Send beside it, the hints left out (Shift+Enter still works). */
-  body[data-layout=compact] .fluid .table-rail > .composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: var(--space-3); }
-  body[data-layout=compact] .fluid .table-rail > .composer > :not(.composer__input, .composer__row) { grid-column: 1 / -1; }
-  body[data-layout=compact] .fluid .table-rail .composer__input { min-height: var(--tap); max-height: 9rem; resize: none; }
+  body[data-layout=compact] .fluid .table-rail > .composer { display: contents; }
+  body[data-layout=compact] .fluid .table-rail .composer__to { grid-area: 2 / 1 / 3 / 4; padding: 10px 0 0 var(--space-5); }
+  body[data-layout=compact] .fluid .table-rail .composer__input { grid-area: 3 / 1 / 4 / 4; margin: 6px 0 12px var(--space-5); min-height: var(--tap); max-height: 9rem; resize: none; }
+  body[data-layout=compact] .fluid .table-rail .composer__row { grid-area: 3 / 4 / 4 / -1; align-self: end; justify-content: flex-start; margin-bottom: 12px; }
   body[data-layout=compact] .fluid .table-rail .composer__hint { display: none; }
+  body[data-layout=compact] .fluid .table-rail > .table-rail__archived { grid-area: 2 / 1 / 4 / -1; padding-inline: var(--space-5); }
+  body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) :is(.feed__scroller, .feed__new, .composer__to, .composer__input, .composer__row, .composer__voices, .table-rail__archived) { display: none; }
+  /* The selection, who's speaking, as a column at the right when there's a choice (Story, with more than one
+     voice, off a sheet that decides it); the history takes the width otherwise. */
+  body[data-layout=compact] .fluid .table-rail .composer__voices { grid-area: 1 / 5 / 3 / 6; align-self: start; align-content: start; margin-top: 12px; padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface); }
   body[data-layout=compact] .fluid .table-rail .composer__voices--sheet { display: none; }
+  body[data-layout=compact] .fluid .table-rail:has(.composer__voices:not(.composer__voices--sheet)):not(:has(.feed__filter option:is([value=talk], [value=dice], [value^="private-"]):checked)) .feed__scroller { grid-column: 1 / 5; margin-right: 0; padding-right: 0; }
+  body[data-layout=compact] .fluid .table-rail .composer__voice-pick { flex-direction: column; }
+  body[data-layout=compact] .fluid .table-rail .composer__voice-pick .choice-button__text { display: flex; justify-content: flex-start; }
   body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__bar-latest { visibility: hidden; }
   body[data-layout=compact] .fluid .table-rail__drawer:not([hidden]) { display: flex; }
   body[data-layout=compact] .fluid .table-rail__toggle .icon { transform: rotate(180deg); }
@@ -2398,9 +2406,21 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .playing-face--gm { font-size: 12px; color: var(--suspense-text); border-color: var(--suspense-line); background: var(--suspense-bg); }
 .playing-face--gm[aria-current=page] { border-color: var(--suspense); background: var(--suspense-bg); color: var(--suspense-text); box-shadow: 0 0 0 2px var(--suspense); }
 
+/* Choices as separate buttons, not a button group: Show in the bar, who's speaking in the composer. Each is a
+   radio (the form sends the voice; Show sets the select) styled as its own button, lit when picked. The GM's
+   own character, off its sheet, is a link there instead (the player view). */
+.choice-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.choice-button { position: relative; display: block; text-decoration: none; cursor: pointer; }
+.choice-button input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.choice-button__text { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-soft); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background 120ms, color 120ms, border-color 120ms; }
+.choice-button:hover .choice-button__text { background: var(--surface-2); color: var(--text); }
+.choice-button:has(input:checked) .choice-button__text { border-color: var(--ember); background: var(--ember-soft); color: var(--text); }
+.choice-button:has(input:focus-visible) .choice-button__text,
+.choice-button:focus-visible .choice-button__text { outline: 2px solid var(--focus); outline-offset: 2px; }
+.composer__voice-link .choice-button__text { border-style: dashed; }
+
 /* Show as buttons in the docked bar (the select stays, hidden, as the truth), each with its unread count. */
-.show-views { display: none; grid-template-columns: none; grid-auto-flow: column; margin: 0; }
-.show-views .segmented__text { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.show-views { display: none; }
 .show-views__count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ember); color: var(--ember-ink); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
 .show-views__count[hidden] { display: none; }
 

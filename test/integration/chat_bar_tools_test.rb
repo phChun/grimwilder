@@ -137,7 +137,8 @@ class ChatBarPlayingTest < ActionDispatch::IntegrationTest
       assert_select "a.playing-face[href=?]:not([aria-current])", character_path(@bram)
     end
     assert_select ".composer input[name=voice][value=narration][checked]"
-    assert_select ".composer input[name=voice][value=?]", "character-#{@bram.id}"
+    assert_select ".composer input[name=voice][value=?]", "character-#{@bram.id}", 0
+    assert_select ".composer a.composer__voice-link[href=?]", character_path(@bram) # As Bram opens the player view
 
     get character_path(@bram)
     assert_select ".table-rail__playing a.playing-face[href=?][aria-current=page]", character_path(@bram)
