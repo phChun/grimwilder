@@ -6,6 +6,7 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 ## 2026-12-20
 
 - **Layout on big screens**: the profile has a Layout setting for laptop-sized and wider screens. Classic keeps the table chat in its own column; Compact will give the page the whole width and fold the chat into a bar along the bottom. Phones keep the usual layout either way. (PR link)
+- **The chat bar**: with Compact picked, on a laptop-sized or wider screen the GM table, character sheets and the campaign page take the whole width, and the table chat waits in a bar along the bottom with a count of unread lines and the newest one. Click it to open the chat over the page; pin it to keep it open with the page moved up out of its way. It stays as you left it from page to page. (PR link)
 
 
 ## 2026-12-18

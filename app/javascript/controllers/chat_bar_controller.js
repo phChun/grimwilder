@@ -1,0 +1,113 @@
+import { Controller } from "@hotwired/stimulus"
+
+// The Compact layout (identities.layout, on <body data-layout>): on a big
+// screen the table's rail sits along the bottom of the page, folded to a bar
+// with a count of unread lines and the newest one. Opening it floats the chat
+// over the page; pinning it keeps it open and moves the page up out of its way
+// (CSS pads the body). Open and pinned are kept per campaign in this browser,
+// so the chat stays as you left it from page to page. Elsewhere (Classic, or a
+// narrow window) CSS ignores all of this and the rail is the usual column.
+//
+// The count comes from feed_controller.js (feed:unread), which already knows
+// what's unread: lines that weren't on screen, and a folded bar shows none.
+export default class extends Controller {
+  static targets = ["bar", "count", "latest", "pin"]
+  static values = { key: String }
+
+  connect() {
+    this.state = this.load()
+    this.apply()
+    this.preview()
+    // The feed may have counted before this connected: ask again.
+    this.dispatch("ready")
+    this.onKey = (event) => {
+      if (event.key === "Escape" && this.state.open && !this.state.pinned && this.docked()) this.fold()
+    }
+    document.addEventListener("keydown", this.onKey)
+  }
+
+  disconnect() {
+    document.removeEventListener("keydown", this.onKey)
+  }
+
+  open() {
+    this.state.open = true
+    this.changed()
+    this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
+  }
+
+  fold() {
+    this.state = { open: false, pinned: false }
+    this.changed()
+    this.barTarget.focus({ preventScroll: true })
+  }
+
+  togglePin() {
+    this.state.pinned = !this.state.pinned
+    this.state.open = true
+    this.changed()
+  }
+
+  // Lines that arrived, or a different count: the newest line and the count.
+  unread({ detail: { total } }) {
+    this.countTarget.hidden = !total
+    this.countTarget.textContent = total
+    this.barTarget.setAttribute("aria-label", total ? `The table: ${total} unread. Open the chat` : "The table: open the chat")
+    this.preview()
+  }
+
+  // Also after a morph, which renders the rail's classes as the server sent them.
+  apply() {
+    const { open, pinned } = this.state
+    this.element.classList.toggle("table-rail--bar-open", open)
+    this.element.classList.toggle("table-rail--bar-pinned", pinned)
+    this.barTarget.setAttribute("aria-expanded", open)
+    if (this.hasPinTarget) {
+      this.pinTarget.setAttribute("aria-pressed", pinned)
+      const label = pinned ? "Unpin: let the chat float over the page" : "Pin the chat open"
+      this.pinTarget.setAttribute("aria-label", label)
+      this.pinTarget.title = label
+    }
+  }
+
+  changed() {
+    this.save()
+    this.apply()
+    // Lines now on screen are read, and the newest is in view.
+    this.dispatch("toggled")
+  }
+
+  // The newest line that isn't a whisper (Everything leaves those out), as
+  // plain text without its time.
+  preview() {
+    const lines = this.element.querySelectorAll(".feed__items > .feed-item:not(.feed-item--private)")
+    const line = lines[lines.length - 1]
+    if (!line) {
+      this.latestTarget.textContent = ""
+      return
+    }
+    const copy = line.cloneNode(true)
+    copy.querySelectorAll("time, form, .visually-hidden").forEach((node) => node.remove())
+    this.latestTarget.textContent = copy.textContent.replace(/\s+/g, " ").trim()
+  }
+
+  docked() {
+    return document.body.dataset.layout === "compact" && getComputedStyle(this.element).position === "fixed"
+  }
+
+  load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.storageKey))
+      if (saved) return { open: !!saved.open, pinned: !!saved.pinned }
+    } catch {}
+    return { open: false, pinned: false }
+  }
+
+  save() {
+    try { localStorage.setItem(this.storageKey, JSON.stringify(this.state)) } catch {}
+  }
+
+  get storageKey() {
+    return `chat-bar:${this.keyValue}`
+  }
+}

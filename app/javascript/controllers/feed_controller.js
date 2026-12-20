@@ -163,6 +163,8 @@ export default class extends Controller {
       option.textContent = n ? `${option.dataset.label} · ${n} new` : option.dataset.label
     })
     this.firstUnread = firstPrivate || firstOther
+    // The Compact layout's bar shows the count (chat_bar_controller.js).
+    this.dispatch("unread", { detail: { total } })
 
     if (this.hasUnreadTarget) {
       this.unreadTarget.hidden = total === 0
@@ -170,6 +172,12 @@ export default class extends Controller {
       this.unreadTarget.textContent = `${total} unread`
       this.unreadTarget.setAttribute("aria-label", `${total} unread ${total === 1 ? "message" : "messages"}: open them`)
     }
+  }
+
+  // The Compact layout's bar opened or folded: lines now on screen are read.
+  opened() {
+    this.renderUnread()
+    if (this.hasScrollerTarget) this.toLatest()
   }
 
   openUnread() {

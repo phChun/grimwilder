@@ -2338,6 +2338,31 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .table-rail .feed__scroller { flex: 1 1 auto; min-height: 10rem; max-height: none; }
 .gm-view__side { display: flex; flex-direction: column; gap: var(--space-3); }
 
+/* The Compact layout's bar and dock controls (application.css places the rail; chat_bar_controller.js
+   opens and pins it). Hidden unless the rail is docked along the bottom. */
+.table-rail__bar,
+.table-rail__dock { display: none; }
+@media (min-width: 64rem) {
+  body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) > :not(.table-rail__bar) { display: none; }
+  body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) > .table-rail__bar { display: flex; }
+  body[data-layout=compact] .fluid .table-rail__dock { display: flex; gap: var(--space-1); }
+  /* The docked chat runs the window's width: lines and rolls take at most 60% of it, yours on the right, so they stay easy to read. Scene dividers and game events keep the full width. */
+  body[data-layout=compact] .fluid .table-rail .feed__items > :is(.chat-line, .feed-item--dice) { max-width: 60%; }
+  body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line--mine { align-self: flex-end; width: 100%; }
+}
+.table-rail__bar { flex: 1; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--tap); padding: 0 var(--space-5); border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.table-rail__bar > .icon { flex: none; color: var(--ember); }
+.table-rail__bar:hover { background: var(--surface); }
+.table-rail__bar:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+.table-rail__bar-title { flex: none; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.table-rail__bar-count { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--ember); color: var(--ember-ink); font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; }
+.table-rail__bar-latest { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--text-soft); }
+.table-rail__bar-open { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-soft); }
+.table-rail__bar-open .icon { transform: rotate(180deg); }
+.table-rail__dock-button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); cursor: pointer; }
+.table-rail__dock-button:hover { background: var(--surface-2); color: var(--text); }
+.table-rail__dock-button[aria-pressed=true] { border-color: var(--ember); background: var(--ember-soft); color: var(--ember); }
+
 .table-rail__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
 .table-rail__title { flex: 1; margin: 0; font-size: 19px; }
 

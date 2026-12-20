@@ -10,7 +10,15 @@
 
 <%# On a phone the rail drops below the page: a button to jump down to it, shown only while it's stacked below and out of view (chat_jump_controller.js). %>
 <a href="#<%= prefix %>_rail" class="chat-jump" hidden data-controller="chat-jump" data-chat-jump-rail-value="<%= prefix %>_rail"><%= icon(:message, size: 18) %> Chat</a>
-<section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence" data-presence-campaign-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
+<section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence chat-bar" data-presence-campaign-value="<%= campaign.id %>" data-chat-bar-key-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render turbo:morph@document->chat-bar#apply feed:unread->chat-bar#unread chat-bar:toggled->feed#opened chat-bar:ready->feed#renderUnread" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
+  <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom, folded to this bar (chat_bar_controller.js). CSS hides it everywhere else. %>
+  <button type="button" class="table-rail__bar" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#open">
+    <%= icon(:message, size: 20) %>
+    <span class="table-rail__bar-title">The table</span>
+    <span class="table-rail__bar-count" hidden data-chat-bar-target="count"></span>
+    <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
+    <span class="table-rail__bar-open"><%= icon(:chevron, size: 18) %><span class="visually-hidden">Open the table chat</span></span>
+  </button>
   <div class="table-rail__head">
     <div class="table-rail__titles">
       <h2 id="<%= prefix %>_title" class="table-rail__title">The table</h2>
@@ -22,6 +30,11 @@
       <% campaign.memberships.includes(:identity).order(:role, :created_at).first(5).each do |member| %>
         <span class="<%= class_names("avatar", "avatar--gm": member.gm?) %>" role="img" aria-label="<%= member.identity.display_name %>" data-label="<%= member.identity.display_name %>" data-presence-identity="<%= member.identity_id %>" data-presence-name="<%= member.identity.display_name %>"><%= initial(member.identity.display_name) %></span>
       <% end %>
+    </span>
+    <%# Compact layout only: pin keeps the chat open and moves the page up out of its way; fold puts it back in the bar. %>
+    <span class="table-rail__dock">
+      <button type="button" class="table-rail__dock-button" aria-pressed="false" aria-label="Pin the chat open" title="Pin the chat open" data-chat-bar-target="pin" data-action="chat-bar#togglePin"><%= icon(:pin, size: 18) %></button>
+      <button type="button" class="table-rail__dock-button" aria-label="Fold the chat away" title="Fold the chat away" data-action="chat-bar#fold"><%= icon(:chevron, size: 18) %></button>
     </span>
   </div>
 

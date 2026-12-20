@@ -39,3 +39,22 @@ class ProfileLayoutTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 end
+
+class CompactChatBarTest < ActionDispatch::IntegrationTest
+  test "the table's rail carries the compact bar and its pin on every page it's on" do
+    gwen = identities(:gwen)
+    gwen.update!(layout: "compact")
+    sign_in_as gwen
+    campaign = campaigns(:bramblewood)
+
+    [ campaign_path(campaign), campaign_table_path(campaign) ].each do |path|
+      get path
+      assert_response :success
+      assert_select "body[data-layout=compact]"
+      assert_select ".table-rail[data-controller~=chat-bar][data-chat-bar-key-value=?]", campaign.id.to_s do
+        assert_select "button.table-rail__bar[data-action='chat-bar#open']"
+        assert_select ".table-rail__dock button[data-action='chat-bar#togglePin'][aria-pressed=false]"
+      end
+    end
+  end
+end
