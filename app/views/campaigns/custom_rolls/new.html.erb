@@ -14,8 +14,8 @@
       <%= form.text_field :question, value: params[:question], maxlength: 200, autocomplete: "off", placeholder: "Does the rope hold?", class: "field__input" %>
     </div>
     <div class="custom-roll-form__dice">
-      <%= render "shared/stepper", text: "Dice", name: "dice", id: "custom_roll_dice", value: (params[:dice].presence || 2).to_i.clamp(Roll::CUSTOM_DICE), min: Roll::CUSTOM_DICE.min, max: Roll::CUSTOM_DICE.max, suffix: "d6" %>
-      <%= render "shared/stepper", text: "Thorns", name: "thorns", id: "custom_roll_thorns", value: params[:thorns].to_i.clamp(0, Character::Rolling::MAX_EXTRA), max: Character::Rolling::MAX_EXTRA, suffix: "d8" %>
+      <%= render "shared/stepper", text: "Dice (d6)", name: "dice", id: "custom_roll_dice", value: (params[:dice].presence || 2).to_i.clamp(Roll::CUSTOM_DICE), min: Roll::CUSTOM_DICE.min, max: Roll::CUSTOM_DICE.max %>
+      <%= render "shared/stepper", text: "Thorns (d8)", name: "thorns", id: "custom_roll_thorns", value: params[:thorns].to_i.clamp(0, Character::Rolling::MAX_EXTRA), max: Character::Rolling::MAX_EXTRA %>
     </div>
     <label class="check">
       <%= check_box_tag :gm_only, "1", params[:gm_only] == "1" %>

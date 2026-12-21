@@ -20,7 +20,7 @@ import { Controller } from "@hotwired/stimulus"
 const NEAR_LATEST = 48 // px from the newest line that still counts as reading it
 
 export default class extends Controller {
-  static targets = ["scroller", "newPill", "newCount", "list", "older", "filter", "unread", "to"]
+  static targets = ["scroller", "newPill", "newCount", "list", "older", "filter", "unread", "to", "empty"]
   static values = { viewer: String, side: String, before: String, more: Boolean, olderUrl: String }
 
   connect() {
@@ -47,6 +47,7 @@ export default class extends Controller {
       if (arrived.length) {
         this.arrived(arrived)
         this.renderUnread()
+        this.renderOlder()
       }
     })
     this.observer.observe(this.element, { childList: true, subtree: true })
@@ -109,8 +110,21 @@ export default class extends Controller {
 
   // Also after a morph, which renders the first page again.
   renderOlder() {
+    this.renderEmpty()
     if (!this.hasOlderTarget) return
-    this.olderTarget.textContent = this.loading ? "Loading earlier lines…" : this.moreValue ? "" : (this.hasListTarget && this.listTarget.children.length ? "That's the start of the table." : "")
+    this.olderTarget.textContent = this.loading ? "Loading earlier lines…" : this.moreValue || this.empty ? "" : (this.hasListTarget && this.listTarget.children.length ? "That's the start of the table." : "")
+  }
+
+  // The view in Show has nothing showing, and nothing earlier to load: say so
+  // in its own words ("No whispers yet."). Lines hidden by the view don't count.
+  renderEmpty() {
+    if (!this.hasEmptyTarget || !this.hasListTarget) return
+    if (this.element.querySelector(".feed__scroller")?.getClientRects().length === 0) return // folded away: no telling
+    const showing = [...this.listTarget.children].some((line) => line.getClientRects().length > 0)
+    this.empty = !showing && !this.moreValue && !this.loading
+    this.emptyTarget.hidden = !this.empty
+    const option = this.hasFilterTarget ? this.filterTarget.selectedOptions[0] : null
+    if (option?.dataset.empty) this.emptyTarget.textContent = option.dataset.empty
   }
 
   mark(line) {
@@ -124,6 +138,7 @@ export default class extends Controller {
     this.thread = this.chosen?.startsWith("private-") ? this.chosen.slice("private-".length) : null
     this.element.querySelectorAll(".chat-line").forEach((line) => this.mark(line))
     this.renderUnread()
+    this.renderOlder()
     if (this.hasFilterTarget) this.renderComposer()
   }
 
@@ -179,6 +194,7 @@ export default class extends Controller {
   // The Compact layout's bar opened or folded: lines now on screen are read.
   opened() {
     this.renderUnread()
+    this.renderOlder()
     if (this.hasScrollerTarget) this.toLatest()
   }
 

@@ -142,7 +142,13 @@ class ChatBarPlayingTest < ActionDispatch::IntegrationTest
 
     get character_path(@bram)
     assert_select ".table-rail__playing a.playing-face[href=?][aria-current=page]", character_path(@bram)
-    assert_select ".composer input[name=voice][value=?][checked]", "character-#{@bram.id}"
+    # The player view: Bram speaks, with a player's tools and none of the GM's.
+    assert_select ".composer input[type=hidden][name=voice][value=?]", "character-#{@bram.id}"
+    assert_select ".composer input[name=voice][value=narration]", 0
+    assert_select ".table-rail__tool--gm", 0
+    assert_select "button[data-action='chat-bar#toggleJournals']", 0
+    assert_select ".table-rail__dock a[href=?]", new_campaign_custom_roll_path(@campaign)
+    assert_select ".feed__filter-select option[value=story][data-placeholder=?]", "What does Bram say?"
 
     post campaign_messages_path(@campaign), params: { context: "story", voice: "character-#{@bram.id}", body: "Steady, all." }, as: :turbo_stream
     message = @campaign.messages.last

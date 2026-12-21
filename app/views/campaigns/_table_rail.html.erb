@@ -12,10 +12,13 @@
 <a href="#<%= prefix %>_rail" class="chat-jump" hidden data-controller="chat-jump" data-chat-jump-rail-value="<%= prefix %>_rail"><%= icon(:message, size: 18) %> Chat</a>
 <section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence chat-bar" data-presence-campaign-value="<%= campaign.id %>" data-chat-bar-key-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render turbo:morph@document->chat-bar#apply feed:unread->chat-bar#unread chat-bar:toggled->feed#opened chat-bar:ready->feed#renderUnread chat-bar:thread->feed#choose feed:filtered->chat-bar#filtered" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
   <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom of the window as one bar (chat_bar_controller.js): this button, then Show and its faces, suspense and the dock, which CSS lifts out of the head and the feed into the bar's row. Opened, only the lines and the composer join it, above. CSS hides this button everywhere else. %>
-  <% filters = feed_filters(campaign, membership, speakers) %>
-  <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
   <%# Your own active characters here: a GM may play one too. %>
   <% mine = gm ? campaign.characters.played.active.where(identity_id: membership.identity_id).ordered.to_a : speakers.to_a %>
+  <%# A GM on their own character's sheet is that character's player here: they speak as them, with a player's tools. %>
+  <% playing_as = (speaker if gm && mine.include?(speaker)) %>
+  <% gm_view = gm && !playing_as %>
+  <% filters = feed_filters(campaign, membership, speakers, playing_as: playing_as) %>
+  <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
   <button type="button" class="table-rail__bar" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#toggle">
     <%= icon(:message, size: 20) %>
     <span class="table-rail__bar-title">The table</span>
@@ -50,11 +53,13 @@
     </span>
     <%# Compact layout only, in the bar: the GM's Share a file and Poll, the journal drawer, the dice, then pin (keeps the chat open and moves the page up out of its way) and open or fold. %>
     <span class="table-rail__dock">
-      <% if gm && !campaign.archived? %>
+      <% if gm_view && !campaign.archived? %>
         <%= link_to new_campaign_handout_path(campaign), class: "table-rail__tool table-rail__tool--gm", title: "Share a handout image with the table", data: { turbo_frame: "modal" } do %><%= icon(:image, size: 18) %><span class="table-rail__tool-text">Share a file</span><% end %>
         <%= link_to new_campaign_question_path(campaign), class: "table-rail__tool table-rail__tool--gm", title: "Ask the players something; only you see the answers", data: { turbo_frame: "modal" } do %><%= icon(:poll, size: 18) %><span class="table-rail__tool-text">Poll</span><% end %>
       <% end %>
+      <% unless playing_as %>
       <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" title="<%= gm ? "The players' journals" : "Your journal" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
+      <% end %>
       <% if campaign.playable? %>
         <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", title: "Roll any dice, read like a story roll", data: { turbo_frame: "modal" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
       <% end %>
@@ -92,7 +97,8 @@
         <ol id="table_feed" class="feed__items" aria-live="polite" aria-label="Table chat and log" data-feed-target="list">
           <%= render "campaigns/feed_entries", feed: feed %>
         </ol>
-        <p class="empty feed__empty">Nothing yet. Rolls, scenes and talk land here as they happen.</p>
+        <%# What the view says when it has nothing in it, from its Show option (feed_controller.js). %>
+        <p class="empty feed__empty" data-feed-target="empty"<% if feed.entries.any? %> hidden<% end %>><%= opening.last[:data][:empty] %></p>
       </div>
     </div>
     <%# Shown by feed_controller.js when lines arrive while you're scrolled up reading. %>
@@ -109,7 +115,10 @@
     <%# No picker for where it goes: Show decides (the GM may still voice an NPC in the story views, and a player with more than one character here picks which speaks). %>
     <%= form_with url: campaign_messages_path(campaign), id: "#{prefix}_composer", class: class_names("composer", "composer--no-character": !gm && speakers.none?), data: { controller: "chat-form", action: "turbo:submit-end->chat-form#sent keydown->chat-form#keydown" } do %>
       <p class="composer__to" data-feed-target="to"><%= opening.last[:data][:to] %></p>
-      <% if gm %>
+      <% if playing_as %>
+        <%# The player view: in the story, always as this character. %>
+        <input type="hidden" name="voice" value="character-<%= playing_as.id %>">
+      <% elsif gm %>
         <div class="composer__voices">
           <%# Narrate or voice an NPC; the GM's own characters speak in character (character-<id>) from the player view, their sheet: elsewhere each is a link there. %>
           <fieldset class="choice-buttons composer__voice-pick">
@@ -163,6 +172,7 @@
       </div>
     <% end %>
   <% end %>
+  <% unless playing_as %>
   <%# The journal drawer (Compact layout only): floats above the bar or the open chat, loaded each time it opens. Permanent, so a morph leaves it open and as it was. %>
   <section id="<%= prefix %>_journals" class="table-rail__drawer" aria-labelledby="<%= prefix %>_journals_title" hidden data-turbo-permanent data-chat-bar-target="journals">
     <header class="table-rail__drawer-head">
@@ -173,4 +183,5 @@
       <p class="field__hint">Opening the journal…</p>
     </turbo-frame>
   </section>
+  <% end %>
 </section>

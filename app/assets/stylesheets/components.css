@@ -2387,8 +2387,11 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
   body[data-layout=compact] .fluid .table-rail .feed__new { grid-area: 1 / 1 / 2 / -1; }
   body[data-layout=compact] .fluid .table-rail > .composer { display: contents; }
   body[data-layout=compact] .fluid .table-rail .composer__to { grid-area: 2 / 1 / 3 / 4; padding: 10px 0 0 var(--space-5); }
-  body[data-layout=compact] .fluid .table-rail .composer__input { grid-area: 3 / 1 / 4 / 4; margin: 6px 0 12px var(--space-5); min-height: var(--tap); max-height: 9rem; resize: none; }
-  body[data-layout=compact] .fluid .table-rail .composer__row { grid-area: 3 / 4 / 4 / -1; align-self: end; justify-content: flex-start; margin-bottom: 12px; }
+  body[data-layout=compact] .fluid .table-rail .composer__input { grid-area: 3 / 1 / 4 / 5; width: auto; margin: 6px 0 12px var(--space-5); min-height: var(--tap); max-height: 9rem; resize: none; }
+  body[data-layout=compact] .fluid .table-rail .composer__row { grid-area: 3 / 5 / 4 / 6; align-self: end; justify-content: flex-end; margin-bottom: 12px; }
+  body[data-layout=compact] .fluid .table-rail .composer__send { min-width: 8rem; }
+  /* A view with nothing in it: a darkened panel saying so, in the history's place. */
+  body[data-layout=compact] .fluid .table-rail .feed__empty:not([hidden]) { display: grid; place-items: center; min-height: 12rem; margin: 0 0 12px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 15px; }
   body[data-layout=compact] .fluid .table-rail .composer__hint { display: none; }
   body[data-layout=compact] .fluid .table-rail > .table-rail__archived { grid-area: 2 / 1 / 4 / -1; padding-inline: var(--space-5); }
   body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) :is(.feed__scroller, .feed__new, .composer__to, .composer__input, .composer__row, .composer__voices, .table-rail__archived) { display: none; }
@@ -2403,8 +2406,8 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
   body[data-layout=compact] .fluid .table-rail__drawer:not([hidden]) { display: flex; }
   body[data-layout=compact] .fluid .table-rail__toggle .icon { transform: rotate(180deg); }
   body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__toggle .icon { transform: none; }
-  /* The docked chat runs the window's width: lines and rolls take at most 60% of it, yours on the right, so they stay easy to read. Scene dividers and game events keep the full width. */
-  body[data-layout=compact] .fluid .table-rail .feed__items > :is(.chat-line, .feed-item--dice) { max-width: 60%; }
+  /* The docked chat runs the window's width: chat lines take at most 60% of it, yours on the right, so they stay easy to read. Rolls, scene dividers and game events fill the width. */
+  body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line { max-width: 60%; }
   body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line--mine { align-self: flex-end; width: 100%; }
 }
 /* Short of a wide screen, the tools are icons alone (their titles name them; the words stay for screen readers). */
@@ -3051,8 +3054,8 @@ a.grabs__name:hover { color: var(--link); text-decoration: underline; }
 .feed__older { min-height: 1px; margin: 0 0 var(--space-3); text-align: center; font-size: 0.85rem; color: var(--dim); }
 .feed__older:empty { margin: 0; }
 .feed__items { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0 0 var(--space-3); list-style: none; }
-.feed__items:has(li) + .feed__empty { display: none; }
 .feed__empty { margin: 0 0 var(--space-3); }
+.feed__empty[hidden] { display: none; }
 
 /* "3 new": lines arrived while you were scrolled up (feed_controller.js). */
 .feed__new {
@@ -3821,4 +3824,7 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 a.chip--gm-move { cursor: pointer; text-decoration: none; }
 
 /* A custom roll (campaigns/custom_rolls/new): dice and thorns side by side. */
-.custom-roll-form__dice { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.custom-roll-form__dice { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); }
+/* Each label sits above its stepper, so Dice and Thorns line up side by side. */
+.custom-roll-form__dice .stepper { flex-direction: column; align-items: flex-start; }
+.custom-roll-form__dice .stepper__label { flex: none; }
