@@ -1,15 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The chat box's GIF picker (campaigns/_table_rail): a popover in the top
-// layer, above the GIF button, so the rail can't clip it. Opening it shows
-// what's trending; typing searches (debounced), through our server
-// (Campaigns::GifsController), never GIPHY directly. Picking one puts its id
-// in the form's hidden gif field and sends it, with whatever's in the box, in
-// the view Show is on; the server looks it up again (Message::Gif).
+// The chat box's GIF picker (campaigns/_table_rail, Klipy): a popover in the
+// top layer, above the GIF button, so the rail can't clip it. Opening it
+// shows KLIPY's trending GIFs; typing searches (debounced), through our
+// server (Campaigns::GifsController, with our KLIPY key), never KLIPY
+// directly; results show as KLIPY ordered them. Picking one puts its slug,
+// and the search that found it, in the form's hidden fields and sends it,
+// with whatever's in the box, in the view Show is on; the server looks it up
+// with KLIPY again (Message::Gif) and tells KLIPY it was shared.
 const MARGIN = 8
 
 export default class extends Controller {
-  static targets = ["field", "toggle", "panel", "search", "results", "status"]
+  static targets = ["field", "query", "toggle", "panel", "search", "results", "status"]
   static values = { url: String }
 
   disconnect() {
@@ -40,10 +42,10 @@ export default class extends Controller {
   async load(query) {
     this.request?.abort()
     this.request = new AbortController()
+    this.query = query
     this.statusTarget.textContent = "Finding GIFs…"
     try {
-      const url = `${this.urlValue}?q=${encodeURIComponent(query)}`
-      const response = await fetch(url, { headers: { Accept: "application/json" }, signal: this.request.signal })
+      const response = await fetch(`${this.urlValue}?q=${encodeURIComponent(query)}`, { headers: { Accept: "application/json" }, signal: this.request.signal })
       const { gifs = [], error } = await response.json()
       this.loaded = true
       this.render(gifs)
@@ -53,20 +55,19 @@ export default class extends Controller {
     }
   }
 
-  // Built node by node: titles come from GIPHY.
+  // Built node by node: titles come from KLIPY.
   render(gifs) {
     this.resultsTarget.replaceChildren(...gifs.map((gif) => {
       const button = document.createElement("button")
       button.type = "button"
       button.className = "gif-picker__gif"
-      button.dataset.id = gif.id
+      button.dataset.slug = gif.slug
       button.dataset.action = "gif-picker#pick"
       button.setAttribute("aria-label", `Send “${gif.title}”`)
       const image = document.createElement("img")
       image.src = gif.preview
       image.alt = ""
       image.loading = "lazy"
-      image.referrerPolicy = "no-referrer"
       button.append(image)
       return button
     }))
@@ -74,7 +75,8 @@ export default class extends Controller {
   }
 
   pick(event) {
-    this.fieldTarget.value = event.currentTarget.dataset.id
+    this.fieldTarget.value = event.currentTarget.dataset.slug
+    this.queryTarget.value = this.query || ""
     this.body.required = false
     this.panelTarget.hidePopover()
     this.element.requestSubmit()
@@ -83,6 +85,7 @@ export default class extends Controller {
   // Sent or not, the next message starts without a GIF.
   sent() {
     this.fieldTarget.value = ""
+    this.queryTarget.value = ""
     this.body.required = true
   }
 

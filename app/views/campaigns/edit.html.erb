@@ -88,15 +88,15 @@
       <% end %>
     </section>
 
-    <%# The table chat: GIFs (Giphy, Message::Gif), only where the site has a GIPHY key. %>
-    <% if Giphy.enabled? %>
+    <%# The table chat: GIFs (Klipy, Message::Gif), only where the site has a KLIPY key. %>
+    <% if Klipy.enabled? %>
       <section id="settings-chat" class="card stack" aria-labelledby="settings-chat-title">
         <h2 id="settings-chat-title" class="card__title">Table chat</h2>
         <%= form_with model: campaign, class: "stack settings-form" do |form| %>
           <input type="hidden" name="section" value="settings-chat">
           <label class="check">
             <%= form.check_box :gifs %>
-            <span><strong>GIFs in the chat.</strong> Anyone at the table can send a GIF from GIPHY, rated G or PG. Off, nobody can, and GIFs already sent stay.</span>
+            <span><strong>GIFs in the chat.</strong> Anyone at the table can send a GIF from KLIPY, rated G or PG. Searches go to KLIPY through Grimwilder, so KLIPY sees what's searched for but not who. Off, nobody can, and GIFs already sent stay.</span>
           </label>
           <%= form.submit "Save", class: "button button--primary" %>
         <% end %>

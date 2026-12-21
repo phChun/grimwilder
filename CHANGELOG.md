@@ -5,6 +5,7 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-21
 
+- **GIFs from KLIPY**: the chat's GIFs now come from KLIPY instead of GIPHY, free without a search limit; searches go through Grimwilder, so KLIPY never sees who's searching, and the box reads Search KLIPY. ([#161](https://github.com/phChun/grimwilder/pull/161))
 - **What's new**: after an update, the next page you open shows what's changed, once, in a popup; it's always at What's new, at the bottom of every page. ([#160](https://github.com/phChun/grimwilder/pull/160))
 - **GIFs in the table chat**: a GIF button beside Send searches GIPHY (rated G or PG) and sends the one you pick into Story, Table talk or a private chat, with or without words. GMs can turn GIFs off for their table in settings. ([#159](https://github.com/phChun/grimwilder/pull/159))
 - **Talent pools are always to hand**: a talent's pools, like Wild Shape or a cleric's rites, now show under its card on the sheet, folded or not, with their Roll buttons. ([#158](https://github.com/phChun/grimwilder/pull/158))

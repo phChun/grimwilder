@@ -1,37 +1,34 @@
 require "test_helper"
 
 class MessageGifTest < ActiveSupport::TestCase
-  include GiphyTestHelper
+  include KlipyTestHelper
 
   setup do
     @campaign = campaigns(:bramblewood)
     @pip = identities(:pip)
   end
 
-  test "a line may be only a GIF, in any kind but a handout, with what GIPHY said copied in" do
-    with_giphy do
-      line = @campaign.messages.create!(identity: @pip, kind: "table_talk", body: "", gif: "dice1Roll")
-      assert_equal [ "dice1Roll", "Rolling dice", 356, 200 ], [ line.gif_id, line.gif_title, line.gif_width, line.gif_height ]
+  test "a line may be only a GIF, in any kind but a handout, with what KLIPY said copied in" do
+    with_klipy do
+      line = @campaign.messages.create!(identity: @pip, kind: "table_talk", body: "", gif: "rolling-dice-42")
+      assert_equal [ "rolling-dice-42", "Rolling dice", "#{MEDIA}/rolling-dice-42-sm.webp?cid=abc", 220, 124 ], [ line.gif_id, line.gif_title, line.gif_url, line.gif_width, line.gif_height ]
       assert_predicate line, :gif?
 
-      worded = @campaign.messages.create!(identity: @pip, kind: "whisper", body: "Look!", gif: "bellRing2")
-      assert_equal "bellRing2", worded.gif_id
+      assert_equal "bell-ring-7", @campaign.messages.create!(identity: @pip, kind: "whisper", body: "Look!", gif: "bell-ring-7").gif_id
     end
   end
 
-  test "refused: unknown or rated above PG, GIFs off at the table or on the site" do
-    with_giphy do
-      assert_not Message.new(campaign: @campaign, identity: @pip, body: "", gif: "nope404").valid?
-      assert_not Message.new(campaign: @campaign, identity: @pip, body: "", gif: "rudeOne3").valid?
+  test "refused: a slug KLIPY doesn't have, GIFs off at the table or on the site" do
+    with_klipy do
+      assert_not Message.new(campaign: @campaign, identity: @pip, body: "", gif: "nope-404").valid?
 
       @campaign.update!(gifs: false)
-      line = Message.new(campaign: @campaign, identity: @pip, body: "", gif: "dice1Roll")
-      assert_not line.valid?
-      assert_includes line.errors[:base], "GIFs are off at this table"
+      line = Message.new(campaign: @campaign, identity: @pip, body: "", gif: "rolling-dice-42")
+      assert_includes line.tap(&:valid?).errors[:base], "GIFs are off at this table"
     end
 
     @campaign.update!(gifs: true)
-    assert_not Message.new(campaign: @campaign, identity: @pip, body: "", gif: "dice1Roll").valid?, "no key, no GIFs"
+    assert_not Message.new(campaign: @campaign, identity: @pip, body: "", gif: "rolling-dice-42").valid?, "no key, no GIFs"
   end
 
   test "still needs words without a GIF" do

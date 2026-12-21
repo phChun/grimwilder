@@ -31,8 +31,8 @@ module Grimwilder
 
     # Which release is running, shown in /admin: the GitHub release's tag and
     # its commit, baked into the image when it's built (Dockerfile, config/deploy.yml).
-    # GIFs in the table chat (Giphy): off without a key.
-    config.x.giphy_key = ENV["GIPHY_API_KEY"].presence
+    # GIFs in the table chat (Klipy): off without a key.
+    config.x.klipy_app_key = ENV["KLIPY_APP_KEY"].presence
     config.x.version = ENV["APP_VERSION"].presence
     config.x.revision = ENV["APP_REVISION"].presence
 
