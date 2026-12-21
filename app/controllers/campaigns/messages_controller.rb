@@ -11,7 +11,8 @@ class Campaigns::MessagesController < ApplicationController
   include CampaignScoped
 
   def create
-    Current.campaign.messages.create!(identity: Current.identity, body: params[:body].to_s, gif: params.fetch(:gif, {}), **speaking)
+    message = Current.campaign.messages.create!(identity: Current.identity, body: params[:body].to_s, gif: params[:gif].presence, **speaking)
+    KlipyShareJob.perform_later(message.gif_id, Current.identity, params[:gif_query].to_s) if message.gif?
 
     respond_to do |format|
       format.turbo_stream { head :no_content }

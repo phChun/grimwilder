@@ -96,7 +96,7 @@
           <input type="hidden" name="section" value="settings-chat">
           <label class="check">
             <%= form.check_box :gifs %>
-            <span><strong>GIFs in the chat.</strong> Anyone at the table can send a GIF from KLIPY, rated G or PG. Searching goes from each person's browser to KLIPY, which sees what they search for. Off, nobody can, and GIFs already sent stay.</span>
+            <span><strong>GIFs in the chat.</strong> Anyone at the table can send a GIF from KLIPY, rated G or PG. Searches go to KLIPY through Grimwilder, so KLIPY sees what's searched for but not who. Off, nobody can, and GIFs already sent stay.</span>
           </label>
           <%= form.submit "Save", class: "button button--primary" %>
         <% end %>
