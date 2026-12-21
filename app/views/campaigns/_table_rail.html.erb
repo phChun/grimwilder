@@ -116,7 +116,7 @@
       <p class="table-rail__roll"><%= link_to new_campaign_custom_roll_path(campaign), class: "button button--roll", data: { turbo_frame: "modal" } do %><%= icon(:die, size: 18) %> Roll dice<% end %></p>
     <% end %>
     <%# No picker for where it goes: Show decides (the GM may still voice an NPC in the story views, and a player with more than one character here picks which speaks). %>
-    <%= form_with url: campaign_messages_path(campaign), id: "#{prefix}_composer", class: class_names("composer", "composer--no-character": !gm && speakers.none?), data: { controller: "chat-form", action: "turbo:submit-end->chat-form#sent keydown->chat-form#keydown" } do %>
+    <%= form_with url: campaign_messages_path(campaign), id: "#{prefix}_composer", class: class_names("composer", "composer--no-character": !gm && speakers.none?), data: { controller: "chat-form gif-picker", action: "turbo:submit-end->chat-form#sent turbo:submit-end->gif-picker#sent keydown->chat-form#keydown", gif_picker_url_value: campaign_gifs_path(campaign) } do %>
       <p class="composer__to" data-feed-target="to"><%= opening.last[:data][:to] %></p>
       <% if playing_as %>
         <%# The player view: in the story, always as this character. %>
@@ -171,6 +171,18 @@
           <span id="<%= prefix %>_hint">Shift+Enter: new line</span>
           <%= render "shared/format_help", id: "#{prefix}_format" %>
         </div>
+        <%# GIFs (Giphy, Message::Gif) where the table has them on and there's a key: the picker searches through our server and sends the one picked with whatever's in the box, in the view Show is on (gif_picker_controller.js). %>
+        <% if Giphy.enabled? && campaign.gifs? %>
+          <input type="hidden" name="gif" value="" data-gif-picker-target="field">
+          <button type="button" class="button composer__gif" popovertarget="<%= prefix %>_gifs" aria-label="Send a GIF" data-gif-picker-target="toggle">GIF</button>
+          <div id="<%= prefix %>_gifs" class="gif-picker" popover aria-label="GIFs" data-gif-picker-target="panel" data-action="toggle->gif-picker#toggled">
+            <label class="visually-hidden" for="<%= prefix %>_gif_search">Search GIFs</label>
+            <input type="search" id="<%= prefix %>_gif_search" class="field__input gif-picker__search" placeholder="Search GIFs" autocomplete="off" maxlength="50" data-gif-picker-target="search" data-action="input->gif-picker#search keydown->gif-picker#keydown">
+            <div class="gif-picker__results" data-gif-picker-target="results"></div>
+            <p class="gif-picker__status" aria-live="polite" data-gif-picker-target="status"></p>
+            <p class="gif-picker__credit">Powered by GIPHY</p>
+          </div>
+        <% end %>
         <button type="submit" class="button button--primary composer__send">Send</button>
       </div>
     <% end %>
