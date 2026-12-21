@@ -8,14 +8,17 @@
   <% when "narration" %>
     <div class="chat-line__card chat-line__card--narration">
       <p class="chat-line__label">GM · Cut to <%= time %><%= more %></p>
-      <div class="chat-line__body chat-line__body--voice"><%= chat_format(message.body) %></div>
+      <% if message.body.present? %><div class="chat-line__body chat-line__body--voice"><%= chat_format(message.body) %></div><% end %>
+      <% if message.gif? %><%= render "messages/gif", message: message %><% end %>
     </div>
   <% when "npc" %>
     <p class="chat-line__head"><strong class="chat-line__who chat-line__who--npc"><%= message.name %></strong> <span class="chat-line__note">voiced by GM</span> <%= time %><%= more %></p>
-    <div class="chat-line__bubble chat-line__bubble--npc chat-line__body chat-line__body--voice">“<%= chat_format(message.body) %>”</div>
+    <% if message.body.present? %><div class="chat-line__bubble chat-line__bubble--npc chat-line__body chat-line__body--voice">“<%= chat_format(message.body) %>”</div><% end %>
+    <% if message.gif? %><%= render "messages/gif", message: message %><% end %>
   <% when "in_character" %>
     <p class="chat-line__head"><strong class="chat-line__who chat-line__who--character"><%= message.name %></strong> <span class="chat-line__note">in character · <%= message.identity.display_name %></span> <%= time %><%= more %></p>
-    <div class="chat-line__bubble chat-line__bubble--character chat-line__body chat-line__body--voice">“<%= chat_format(message.body) %>”</div>
+    <% if message.body.present? %><div class="chat-line__bubble chat-line__bubble--character chat-line__body chat-line__body--voice">“<%= chat_format(message.body) %>”</div><% end %>
+    <% if message.gif? %><%= render "messages/gif", message: message %><% end %>
   <% when "handout" %>
     <div class="chat-line__card chat-line__card--handout">
       <p class="chat-line__label">GM · Handout <%= time %><%= more %></p>
@@ -30,12 +33,14 @@
     <%# Only ever shown inside its own conversation, so it's just the words and the time; the label is for screen readers. %>
     <div class="chat-line__card chat-line__card--whisper">
       <p class="visually-hidden"><%= message.name %> to <%= message.recipient_name || "the GM" %>, privately</p>
-      <div class="chat-line__body"><%= chat_format(message.body) %></div>
+      <% if message.body.present? %><div class="chat-line__body"><%= chat_format(message.body) %></div><% end %>
+      <% if message.gif? %><%= render "messages/gif", message: message %><% end %>
       <p class="chat-line__whisper-time"><%= time %><%= more %></p>
     </div>
   <% else %>
     <p class="chat-line__head"><strong class="chat-line__who"><%= message.name %></strong> <%= time %><%= more %></p>
-    <div class="chat-line__bubble chat-line__body"><%= chat_format(message.body) %></div>
+    <% if message.body.present? %><div class="chat-line__bubble chat-line__body"><%= chat_format(message.body) %></div><% end %>
+    <% if message.gif? %><%= render "messages/gif", message: message %><% end %>
   <% end %>
   <% if message.persisted? %>
     <%= button_to "Delete", campaign_message_path(message.campaign_id, message), method: :delete, hidden: true, form: { id: "delete_#{dom_id(message)}", class: "chat-line__delete-form", hidden: true, data: { turbo_confirm: "Delete this line from the chat, for everyone?" } } %>

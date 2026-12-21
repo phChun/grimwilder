@@ -147,6 +147,12 @@ Two pure implementations (no DOM, no DB, randomness injected): `app/javascript/g
 - **Presence**: `PresenceChannel` + `presence_controller.js`, check-ins every 30s (`Membership::PRESENCE_BEAT`), dropped after 75s silence.
 - Times are `<time datetime>` localized by `local_time_controller.js`; the server fallback is UTC.
 
+## GIFs
+
+- **GIPHY** (`Giphy`, `app/models/giphy.rb`; Tenor's API closed 2026-06-30): on only with `GIPHY_API_KEY` (`config.x.giphy_key`; in production a `production` environment secret, through `.kamal/secrets` and `deploy.yml`), and per table with `campaigns.gifs` (settings' Table chat, on by default). Off, there's no GIF button and `campaigns/:id/gifs` is 404.
+- Our server asks GIPHY (`Campaigns::GifsController`, JSON, rate-limited per identity, answers cached 10 minutes), so the key stays here and GIPHY hears only the words; rated G or PG; media only from GIPHY's hosts (`Giphy::MEDIA`). The picker (`gif_picker_controller.js`, a top-layer popover above the composer's GIF button) shows trending, searches, and sends the one picked in the form's hidden `gif` field, in whatever view Show is on, with any words in the box. "Powered by GIPHY" stays on the picker (their terms).
+- **`Message::Gif`**: any kind but a handout may carry one, with or without a body. `gif=` looks the id up again (so a hand-made request can't post one rated higher) and copies in title, URLs and size, so a line never changes. `messages/_gif` hot-links GIPHY's media, with the still frame for `prefers-reduced-motion`. Tests: `with_giphy` (`test/test_helpers/giphy_test_helper.rb`) fakes GIPHY.
+
 ## Polls and handouts
 
 - **Polls** (`TableQuestion`, `TableAnswer`): GM asks chosen players (choices up to 6, or words); only GMs see answers; closable. Shown to players as a modal through the permanent-slot pattern (`Campaign#question_slot_id`, `Campaigns::AskedQuestionsController`).

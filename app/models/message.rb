@@ -19,6 +19,8 @@
 #   other): it's never broadcast to the table, and visible_to filters it from
 #   everyone else's queries, the way hidden pools are.
 #
+# Any kind but a handout may carry a GIF (Message::Gif), with or without words.
+#
 # The speaker's name is copied in, so the chat still reads right after a
 # rename or delete.
 class Message < ApplicationRecord
@@ -29,7 +31,7 @@ class Message < ApplicationRecord
   IMAGE_SIZE = 5.megabytes
 
   belongs_to :campaign
-  include OutlivesItsAccount
+  include OutlivesItsAccount, Message::Gif
   belongs_to :character, optional: true
   belongs_to :recipient, class_name: "Identity", optional: true
   has_one_attached :image
@@ -43,7 +45,7 @@ class Message < ApplicationRecord
   normalizes :speaker_name, with: ->(name) { name.squish.presence }
 
   validates :name, presence: true
-  validates :body, presence: true, unless: :handout?
+  validates :body, presence: true, unless: -> { handout? || gif? }
   validates :body, length: { maximum: MAX_LENGTH }
   validate :image_fits
   validates :speaker_name, presence: true, length: { maximum: 60 }, if: :npc?

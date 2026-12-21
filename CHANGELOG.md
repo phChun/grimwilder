@@ -5,6 +5,7 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-21
 
+- **GIFs in the table chat**: a GIF button beside Send searches GIPHY (rated G or PG) and sends the one you pick into Story, Table talk or a private chat, with or without words. GMs can turn GIFs off for their table in settings. ([#159](https://github.com/phChun/grimwilder/pull/159))
 - **Talent pools are always to hand**: a talent's pools, like Wild Shape or a cleric's rites, now show under its card on the sheet, folded or not, with their Roll buttons. ([#158](https://github.com/phChun/grimwilder/pull/158))
 - **Name your rites**: a cleric names their major and minor rites from Channel Divinity's ⋯, and the pools carry the names at the table ("Dawnfire (major rite)"). ([#158](https://github.com/phChun/grimwilder/pull/158))
 - **Roomier talent options**: re-skinning a talent and naming its pools open in their own windows instead of a crowded menu. ([#158](https://github.com/phChun/grimwilder/pull/158))

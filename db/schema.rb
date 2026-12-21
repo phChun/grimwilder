@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_21_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_21_140000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -134,6 +134,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_21_120000) do
     t.json "allowed_paths", default: [], null: false
     t.boolean "join_link_enabled", default: true, null: false
     t.boolean "log_talent_uses", default: false, null: false
+    t.boolean "gifs", default: true, null: false
     t.index ["archived_at"], name: "index_campaigns_on_archived_at"
     t.index ["join_code"], name: "index_campaigns_on_join_code", unique: true
   end
@@ -341,6 +342,12 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_21_120000) do
     t.string "speaker_name"
     t.integer "recipient_id"
     t.string "recipient_name"
+    t.string "gif_id"
+    t.string "gif_title"
+    t.string "gif_url"
+    t.string "gif_still_url"
+    t.integer "gif_width"
+    t.integer "gif_height"
     t.index ["campaign_id", "created_at"], name: "index_messages_on_campaign_id_and_created_at"
     t.index ["campaign_id", "kind"], name: "index_messages_on_campaign_id_and_kind"
     t.index ["campaign_id"], name: "index_messages_on_campaign_id"

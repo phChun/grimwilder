@@ -178,7 +178,7 @@ export default class extends Controller {
     const head = line.querySelector(".feed-roll__head")
     const outcome = [...line.classList].map((name) => name.match(/^feed-item--(perfect|messy|grim|disaster)$/)?.[1]).find(Boolean)
     const copy = (head || line).cloneNode(true)
-    copy.querySelectorAll("time, form, .tag, .visually-hidden").forEach((node) => node.remove())
+    copy.querySelectorAll("time, form, .tag, .visually-hidden, .chat-line__more").forEach((node) => node.remove())
     const text = copy.textContent.replace(/\s+/g, " ").trim()
     this.latestTarget.textContent = head && outcome ? `${text}: ${outcome[0].toUpperCase()}${outcome.slice(1)}` : text
   }
