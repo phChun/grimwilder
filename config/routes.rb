@@ -27,7 +27,8 @@ Rails.application.routes.draw do
       end
       resource :talent_list, only: :update
       resources :talents, only: %i[ new create destroy ] do
-        resource :skin, only: %i[ update destroy ], controller: "talent_skins"
+        resource :skin, only: %i[ edit update destroy ], controller: "talent_skins"
+        resource :pool_names, only: %i[ edit update ], controller: "talent_pool_names"
         resource :choices, only: %i[ edit update ], controller: "talent_choices"
         resource :roll, only: :create, controller: "talent_rolls"
         resource :push, only: :create, controller: "talent_pushes"

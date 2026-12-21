@@ -14,7 +14,7 @@ module Character::Duplicating
   COPIED = %w[
     name path path_title level level_zero brawn agility wits presence
     backgrounds traits not_trait desires not_desire features weapons weapon_styles arcs bonds talents notes
-    talent_keys talent_skins talent_choices eldritch_talent_keys stat_progression legacy_core
+    talent_keys talent_skins pool_names talent_choices eldritch_talent_keys stat_progression legacy_core
     oathbroken_at oath_redeemed_at armor secret
   ].freeze
 

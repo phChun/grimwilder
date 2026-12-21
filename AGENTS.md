@@ -246,7 +246,8 @@ Data in `config/monsters.yml` (90 blocks, CE Chapter 5, pg. 146–172) and `conf
 - Catalog in `config/talents.yml` (`Talent`, `Talent::Group`, Data classes): 18 paths, background/heritage and legacy talents. Keys are slugged names unless the YAML sets `key:` (none do now). Prohibitions and "[X Only]" go through `Talent#prohibited_for?`, checked only for new picks.
 - `talent_keys` are capped by level (`talents_fit_level`, validated only when talents or level change, so old over-cap sheets still save). Eldritch talents (Pact) are a separate list. Optional rules: Level 0, stat progression, legacy cores.
 - Every talent has our own `summary:` (≤100 chars, not book text). Mechanics are declared in YAML and each has a test checking every entry: `uses:`, `rolls:` (`Talent::Roll`), `bonuses:` (`Talent::Bonus`; use `only:`, not `on:`, which YAML reads as `true`), `follow_ups:`, `choices:` (`Talent::Choice`, `Character::TalentChoices`; options must appear in the talent text), `arcana:`, `makes:`, `state:`.
-- Re-skins (`Character::TalentSkins`, `SkinnedTalent`) change name, summary and text only; mechanics stay.
+- Re-skins (`Character::TalentSkins`, `SkinnedTalent`) change name, summary and text only; mechanics stay. The card's ⋯ is a short list (Choose…, Name your pools…, Re-skin…, Remove talent): each form opens in the modal (`talent_skins#edit`, `talent_pool_names#edit`).
+- **Pool names** (`nameable: true` on a pool use, `Character::PoolNames`, `characters.pool_names` keyed by the use's id): Channel Divinity's rites, which the book treats as touchstones. The pool reads "Odo: Dawnfire (major rite)" (`talent_pool_name`, used by `refresh_talent_pools!`), renamed at once when saved. A talent's live pools (and those it made) sit under its card, outside the fold; only the "ready at the first session" previews are inside.
 - The PDF extraction left U+0002 hyphenation characters once; a test guards against them.
 
 ## Design system (night-table)

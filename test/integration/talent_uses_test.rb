@@ -123,4 +123,59 @@ class TalentUsesTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(rite)} .pool-row__more input[name=drop_first]", 2, "drop 1d, and potent on the action roll"
     assert_select "##{dom_id(rite)} .pool-row__more input[name=as_action]"
   end
+
+  test "a talent's pools show under its card, outside the fold" do
+    ash = identities(:pip).characters.create!(name: "Ash", path: "Cleric", brawn: 2, agility: 1, wits: 2, presence: 3,
+      campaign: @campaign, talent_keys: [ "bulwark" ])
+    sign_in_as identities(:pip)
+
+    get character_path(ash)
+    assert_select "#talent-channel-divinity .talent-card__fold .talent-card__pool-preview", 3, "before the first session, previews in the fold"
+    assert_select "#talent-channel-divinity .talent-card__pools", 0
+
+    PlaySession.start!(@campaign, characters: [ ash ], by: identities(:gwen))
+    get character_path(ash)
+    assert_select "#talent-channel-divinity > .talent-card__pools .pool-row", 3
+    assert_select "#talent-channel-divinity .talent-card__fold .pool-row", 0
+    assert_select "#talent-bulwark > .talent-card__pools .pool-row", 1
+  end
+
+  test "a cleric names their rites; the pools carry the names, through a new session too" do
+    ash = identities(:pip).characters.create!(name: "Ash", path: "Cleric", brawn: 2, agility: 1, wits: 2, presence: 3,
+      campaign: @campaign, talent_keys: [ "bulwark" ])
+    PlaySession.start!(@campaign, characters: [ ash ], by: identities(:gwen))
+    sign_in_as identities(:pip)
+
+    get character_path(ash)
+    assert_select "#talent-channel-divinity .talent-card__menu a[href=?][data-turbo-frame=modal]", edit_character_talent_pool_names_path(ash, "channel-divinity")
+    assert_select "#talent-bulwark .talent-card__menu a[href=?]", edit_character_talent_pool_names_path(ash, "bulwark"), 0, "only nameable pools"
+    assert_select "#talent-bulwark .talent-card__menu a[href=?][data-turbo-frame=modal]", edit_character_talent_skin_path(ash, "bulwark")
+    assert_select ".talent-card__menu form.talent-skin__form", 0, "re-skinning is in its modal now"
+
+    get edit_character_talent_pool_names_path(ash, "channel-divinity")
+    assert_select "turbo-frame#modal form.talent-names__form[data-turbo-frame=_top] input[name=?]", "names[major-rite]"
+    get edit_character_talent_pool_names_path(ash, "bulwark")
+    assert_response :not_found
+    get edit_character_talent_skin_path(ash, "bulwark")
+    assert_select "turbo-frame#modal form.talent-skin__form input[name=?][placeholder=Bulwark]", "skin[name]"
+
+    patch character_talent_pool_names_path(ash, "channel-divinity"), params: { names: { "major-rite" => "  Dawnfire ", "minor-rite-1" => "Mercy", "minor-rite-2" => "" } }
+    assert_redirected_to character_path(ash, anchor: "talent-channel-divinity")
+    assert_equal({ "channel-divinity/major-rite" => "Dawnfire", "channel-divinity/minor-rite-1" => "Mercy" }, ash.reload.pool_names)
+    assert_equal [ "Ash: Dawnfire (major rite)", "Ash: Mercy (minor rite)", "Ash: Second minor rite" ],
+      %w[ major-rite minor-rite-1 minor-rite-2 ].map { ash.talent_pools.find_by!(use_key: "channel-divinity/#{_1}").name }
+
+    @campaign.current_session.end!(by: identities(:gwen))
+    PlaySession.start!(@campaign, characters: [ ash ], by: identities(:gwen))
+    assert_equal "Ash: Dawnfire (major rite)", ash.talent_pools.find_by!(use_key: "channel-divinity/major-rite").name, "kept through the refill"
+    assert_equal ash.pool_names, ash.duplicate(identity: identities(:pip)).pool_names, "copies keep them"
+
+    patch character_talent_pool_names_path(ash, "bulwark"), params: { names: { "bulwark" => "Shield" } }
+    assert_response :not_found
+
+    sign_out
+    sign_in_as identities(:stranger)
+    patch character_talent_pool_names_path(ash, "channel-divinity"), params: { names: { "major-rite" => "Nope" } }
+    assert_response :not_found
+  end
 end

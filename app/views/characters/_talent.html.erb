@@ -3,6 +3,10 @@
 <% pools ||= [] %>
 <% counters = talent.uses.select(&:counter?) %>
 <% pool_uses = talent.uses.select(&:pool?) %>
+<%# The talent's pools at the table, and those it made: shown under the card's summary, folded or not, so they're always to hand. %>
+<% live_ids = pool_uses.map(&:id) + talent.makes.map(&:id) %>
+<% live_pools = pools.select { live_ids.include?(_1.use_key) }.sort_by { live_ids.index(_1.use_key) } %>
+<% nameable = pool_uses.select(&:nameable?) %>
 <% thread = talent.uses.select(&:thread?).sum(&:thread) %>
 <% removable = editable && !talent.core? %>
 <% rolls = editable && character.campaign && !character.up_for_grabs? && character.in_play? ? talent.rolls : [] %>
@@ -117,15 +121,12 @@
             </div>
           <% end %>
 
+          <%# Live pools sit under the fold (below); until the first session, a preview of each here. %>
           <% pool_uses.each do |use| %>
-            <% if (pool = pools.find { |candidate| candidate.use_key == use.id }) %>
-              <div class="pool-rows pool-rows--sheet">
-                <%= render "campaigns/pools/pool", pool: pool, my_characters: [], gm: false, return_to: "character" %>
-              </div>
-            <% else %>
+            <% unless live_pools.any? { _1.use_key == use.id } %>
               <% size = use.pool_at(character.level) %>
               <div class="talent-card__pool-preview">
-                <span class="use-tracker__name"><%= use.label %></span>
+                <span class="use-tracker__name"><%= character.pool_label(use) %></span>
                 <%= render "shared/pool_track", pool: Pool.new(starting_size: size, size: size) %>
                 <span class="use-tracker__resets"><%= size %>d <%= use.pool_kind %> pool · ready at the first session, <%= use.resets %></span>
               </div>
@@ -135,13 +136,6 @@
           <%# Pools the talent makes when used (Talent::MadePool): those made so far, then a form to make another. %>
           <% talent.makes.each do |made| %>
             <% made_pools = pools.select { |candidate| candidate.use_key == made.id } %>
-            <% if made_pools.any? %>
-              <div class="pool-rows pool-rows--sheet">
-                <% made_pools.each do |pool| %>
-                  <%= render "campaigns/pools/pool", pool: pool, my_characters: [], gm: false, return_to: "character" %>
-                <% end %>
-              </div>
-            <% end %>
             <% if editable && character.can_make_pool?(made) %>
               <%= form_with url: character_talent_made_pools_path(character, talent.key), class: "talent-card__make" do %>
                 <input type="hidden" name="made" value="<%= made.key %>">
@@ -210,35 +204,26 @@
       </details>
     </div>
   </details>
+  <% if live_pools.any? %>
+    <div class="pool-rows pool-rows--sheet talent-card__pools">
+      <% live_pools.each do |pool| %>
+        <%= render "campaigns/pools/pool", pool: pool, my_characters: [], gm: false, return_to: "character" %>
+      <% end %>
+    </div>
+  <% end %>
   <% if tends || removable %>
     <details id="talent-<%= talent.key %>-menu" class="talent-card__more-menu" data-controller="menu" data-action="toggle->menu#place turbo:submit-end->menu#closeOnSuccess">
       <summary class="button button--ghost talent-card__toggle" aria-label="More for <%= talent.name %>"><%= icon(:more, size: 18) %></summary>
       <div class="talent-card__menu" data-menu-target="panel">
         <%= render "shared/popover_head", title: talent.name %>
         <% if tends && talent.choices.any? %>
-          <%= link_to "Choose #{(talent.choices.reject(&:optional?).presence || talent.choices).map(&:nouns).uniq.to_sentence}…", edit_character_talent_choices_path(character, talent.key), class: "button button--ghost button--small", data: { turbo_frame: "modal" } %>
+          <%= link_to "Choose #{(talent.choices.reject(&:optional?).presence || talent.choices).map(&:nouns).uniq.to_sentence}…", edit_character_talent_choices_path(character, talent.key), class: "button button--ghost button--small", data: { turbo_frame: "modal", action: "menu#close" } %>
+        <% end %>
+        <% if tends && nameable.any? %>
+          <%= link_to "Name your pools…", edit_character_talent_pool_names_path(character, talent.key), class: "button button--ghost button--small", data: { turbo_frame: "modal", action: "menu#close" } %>
         <% end %>
         <% if tends %>
-          <p class="talent-card__menu-title"><%= talent.skinned? ? "Edit re-skin" : "Re-skin this talent" %></p>
-          <p class="field__hint">Rename it and describe it your way, like a wizard's Bulwark as a magical shield (pg. 53). The rules stay the book's. Leave a field blank to use the book's.</p>
-          <%= form_with url: character_talent_skin_path(character, talent.key), method: :patch, scope: :skin, class: "talent-skin__form stack" do |form| %>
-            <div class="field">
-              <%= form.label :name, "Name", class: "field__label", for: "skin-#{talent.key}-name" %>
-              <%= form.text_field :name, id: "skin-#{talent.key}-name", value: talent.skin["name"], placeholder: talent.book.name, maxlength: Character::TalentSkins::LIMITS["name"], autocomplete: "off", class: "field__input" %>
-            </div>
-            <div class="field">
-              <%= form.label :summary, "One-line summary", class: "field__label", for: "skin-#{talent.key}-summary" %>
-              <%= form.text_field :summary, id: "skin-#{talent.key}-summary", value: talent.skin["summary"], placeholder: talent.book.summary, maxlength: Character::TalentSkins::LIMITS["summary"], autocomplete: "off", class: "field__input" %>
-            </div>
-            <div class="field">
-              <%= form.label :text, "Description", class: "field__label", for: "skin-#{talent.key}-text" %>
-              <%= form.text_area :text, id: "skin-#{talent.key}-text", value: talent.skin["text"], rows: 4, maxlength: Character::TalentSkins::LIMITS["text"], placeholder: "How it looks and feels for this character.", class: "field__input" %>
-            </div>
-            <%= form.submit "Save re-skin", class: "button button--small button--primary" %>
-          <% end %>
-          <% if talent.skinned? %>
-            <%= button_to "Back to the book's", character_talent_skin_path(character, talent.key), method: :delete, class: "button button--ghost button--small" %>
-          <% end %>
+          <%= link_to (talent.skinned? ? "Edit re-skin…" : "Re-skin this talent…"), edit_character_talent_skin_path(character, talent.key), class: "button button--ghost button--small", data: { turbo_frame: "modal", action: "menu#close" } %>
         <% end %>
         <% if removable %>
           <%= button_to "Remove talent", character_talent_path(character, talent.key, eldritch: (1 if eldritch)), method: :delete, class: "button button--ghost button--small button--danger-text", "aria-label": "Remove #{talent.name}", form: { data: { turbo_confirm: "Remove #{talent.name}?" } } %>

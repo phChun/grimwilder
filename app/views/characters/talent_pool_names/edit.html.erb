@@ -1,0 +1,19 @@
+<% content_for :title, "Name your pools · #{@character.name}" %>
+
+<%# Names for a talent's pools (Character::PoolNames): its own page, and from the talent card's ⋯ a modal (shared/_frame_modal). The form targets _top, so saving refreshes the sheet. %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= link_to @character.name, character_path(@character) %></p>
+    <h1>Name your pools</h1>
+    <p class="page-header__lede"><%= @talent.name %>: what you call each one, shown on the pool at the table. Leave one blank for the book's name.</p>
+  </header>
+  <%= form_with url: character_talent_pool_names_path(@character, @talent.key), method: :patch, scope: :names, class: "stack talent-names__form", data: { turbo_frame: "_top" } do |form| %>
+    <% @uses.each do |use| %>
+      <div class="field">
+        <%= form.label use.key, use.label, class: "field__label", for: "names-#{use.key}" %>
+        <%= form.text_field use.key, id: "names-#{use.key}", value: @character.pool_names[use.id], maxlength: Character::PoolNames::NAME_LIMIT, autocomplete: "off", class: "field__input", placeholder: "Its name" %>
+      </div>
+    <% end %>
+    <%= form.submit "Save names", class: "button button--primary" %>
+  <% end %>
+<% end %>

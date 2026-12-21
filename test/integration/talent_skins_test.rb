@@ -14,7 +14,7 @@ class TalentSkinsTest < ActionDispatch::IntegrationTest
     assert_select "#talent-inspiration .talent-card__name", "Inspiration"
     assert_select "#talent-inspiration .talent-card__summary", Talent.find("inspiration").summary
     assert_select "#talent-inspiration details.talent-card__more .talent-card__text", /Each session, you have 3 inspiration/
-    assert_select "#talent-bardic-lore details form[action=?]", character_talent_skin_path(@fen, "bardic-lore")
+    assert_select "#talent-bardic-lore details a[href=?][data-turbo-frame=modal]", edit_character_talent_skin_path(@fen, "bardic-lore")
     assert_select "#talent-uses", 0, "no separate uses panel any more"
   end
 

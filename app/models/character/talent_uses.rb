@@ -104,10 +104,10 @@ module Character::TalentUses
       # Kept until spent (Pact's Patience, Supplies): made once, then only
       # renamed and grown, never refilled by a session. A per-rest pool (Vigor)
       # is made by a session but refilled only by a rest.
-      next pool.update!(campaign: campaign, name: "#{name}: #{use.label}", starting_size: [ size, pool.size ].max) if pool.persisted? && (use.per == "never" || (use.per == "rest" && per != :rest))
+      next pool.update!(campaign: campaign, name: talent_pool_name(use), starting_size: [ size, pool.size ].max) if pool.persisted? && (use.per == "never" || (use.per == "rest" && per != :rest))
 
       pool.update!(
-        campaign: campaign, name: "#{name}: #{use.label}", kind: use.pool_kind, refresh: use.per, hidden: false,
+        campaign: campaign, name: talent_pool_name(use), kind: use.pool_kind, refresh: use.per, hidden: false,
         starting_size: size, size: size, phases: [], phase: 0, refills_used: 0,
         last_dice: [], last_dropped: nil, last_action: nil, last_rolled_by: nil, last_rolled_at: nil
       )
