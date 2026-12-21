@@ -2631,7 +2631,10 @@ body[data-layout=compact] .gm-columns__notes .coming-up { padding: var(--space-4
 }
 
 .party-card--empty { border-style: dashed; background: transparent; }
-.party-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); }
+/* The name, then its path and player under it, the same on every card; an alert for picks to make, if any, top right. */
+.party-card__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px var(--space-2); }
+.party-card__head > .party-card__name { grid-area: 1 / 1; }
+.party-card__head > .party-card__meta { grid-area: 2 / 1; }
 .party-card__name { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--text); text-decoration: none; }
 a.party-card__name:hover { color: var(--link); text-decoration: underline; }
 .party-card--empty .party-card__name { color: var(--muted); }
@@ -2641,7 +2644,7 @@ a.party-card__name:hover { color: var(--link); text-decoration: underline; }
 .party-card__currency,
 .party-card__uses { margin: 0; font-size: 0.9rem; color: var(--text-soft); }
 /* Picks still to make: a red alert with a count beside the name (red, like a form's error: something still to do), listing them on click. */
-.party-card__picks { align-self: center; margin-right: auto; }
+.party-card__picks { grid-area: 1 / 2 / 3 / 3; }
 .party-card__picks .party-card__picks-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: auto; min-width: var(--tap); padding: 0 8px; border-color: var(--grim-line); background: var(--grim-bg); color: var(--grim); font-weight: 700; }
 .party-card__picks .party-card__picks-toggle:hover { border-color: var(--grim-ring); color: var(--grim); }
 .party-card__picks-list { margin: 0; padding-left: 1.2em; color: var(--text-soft); }
