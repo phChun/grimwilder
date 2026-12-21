@@ -10,6 +10,10 @@
 class Campaigns::MessagesController < ApplicationController
   include CampaignScoped
 
+  # Each GIF sent is a look-up with KLIPY (Message::Gif), like a search.
+  rate_limit to: 20, within: 1.minute, only: :create, name: "gifs", by: -> { Current.identity.id }, if: -> { params[:gif].present? },
+    with: -> { head :too_many_requests }
+
   def create
     message = Current.campaign.messages.create!(identity: Current.identity, body: params[:body].to_s, gif: params[:gif].presence, **speaking)
     KlipyShareJob.perform_later(message.gif_id, Current.identity, params[:gif_query].to_s) if message.gif?

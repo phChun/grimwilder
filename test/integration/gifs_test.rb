@@ -59,6 +59,16 @@ class GifsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a GIF sent where GIFs are off is refused without asking KLIPY" do
+    @campaign.update!(gifs: false)
+    asked = []
+    with_klipy(asked:) do
+      post campaign_messages_path(@campaign), params: { context: "talk", body: "", gif: "rolling-dice-42" }, as: :turbo_stream
+    end
+    assert_response :unprocessable_entity
+    assert_empty asked
+  end
+
   test "the GM turns GIFs off for the table in settings" do
     sign_out
     sign_in_as identities(:gwen)
