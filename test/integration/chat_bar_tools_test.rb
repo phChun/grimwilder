@@ -72,6 +72,13 @@ class ChatBarToolsTest < ActionDispatch::IntegrationTest
     assert_select "#share form", minimum: 2
   end
 
+  test "in Classic, the rail has Roll dice for the Dice view, in the composer's place" do
+    sign_in_as @pip
+    get campaign_path(@campaign)
+    assert_select ".table-rail__roll a.button--roll[href=?][data-turbo-frame=modal]", new_campaign_custom_roll_path(@campaign), /Roll dice/
+    assert_select ".feed__filter-select option[value=dice]"
+  end
+
   test "in Compact the GM table keeps only the polls, since sharing is in the bar" do
     @gwen.update!(layout: "compact")
     sign_in_as @gwen

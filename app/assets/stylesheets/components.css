@@ -2400,7 +2400,7 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
      voice, off a sheet that decides it); the history takes the width otherwise. */
   body[data-layout=compact] .fluid .table-rail .composer__voices { grid-area: 1 / 5 / 3 / 6; align-self: start; align-content: start; margin-top: 12px; padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface); }
   body[data-layout=compact] .fluid .table-rail .composer__voices--sheet { display: none; }
-  body[data-layout=compact] .fluid .table-rail:has(.composer__voices:not(.composer__voices--sheet)):not(:has(.feed__filter option:is([value=talk], [value=dice], [value^="private-"]):checked)) .feed__scroller { grid-column: 1 / 5; margin-right: 0; padding-right: 0; }
+  body[data-layout=compact] .fluid .table-rail:has(.composer__voices:not(.composer__voices--sheet)):not(:has(.feed__filter option:is([value=talk], [value=dice], [value^="private-"]):checked)) .feed__scroller { grid-column: 1 / 5; margin-right: 0; padding-right: var(--space-3); }
   body[data-layout=compact] .fluid .table-rail .composer__voice-pick { flex-direction: column; }
   body[data-layout=compact] .fluid .table-rail .composer__voice-pick .choice-button__text { display: flex; justify-content: flex-start; }
   body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__bar-latest { visibility: hidden; }
@@ -2409,7 +2409,7 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
   body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__toggle .icon { transform: none; }
   /* The docked chat runs the window's width: chat lines take at most 60% of it, yours on the right, so they stay easy to read. Rolls, scene dividers and game events fill the width. */
   body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line { max-width: 60%; }
-  body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line--mine { align-self: flex-end; width: 100%; }
+  body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line--mine { align-self: flex-end; }
 }
 /* Short of a wide screen, the tools are icons alone (their titles name them; the words stay for screen readers). */
 @media (min-width: 64rem) and (max-width: 90rem) {
@@ -2468,17 +2468,24 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .journal-drawer__pages { padding: var(--space-2) 0 var(--space-3); }
 .journal-drawer__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 
-/* Private conversations as faces (campaigns/_thread_faces), beside Show while the chat is docked in the bar. */
-.thread-faces { display: flex; flex: none; align-items: center; gap: var(--space-2); }
-.thread-faces--show { display: none; }
+/* Private conversations (campaigns/_thread_faces): in the Compact layout's open chat, a column beside the history, like Story's voices,
+   while a conversation is open (the bar's Private). Each is its initial (with a presence dot), its name and its unread count. Never shown otherwise: the select does it. */
+.thread-list { display: none; }
 @media (min-width: 64rem) {
-  body[data-layout=compact] .fluid .table-rail .thread-faces--show { display: flex; }
+  body[data-layout=compact] .fluid .table-rail.table-rail--bar-open:has(.feed__filter option[value^="private-"]:checked) .thread-list { display: grid; grid-area: 1 / 5 / 3 / 6; align-self: start; align-content: start; gap: var(--space-2); max-height: calc(100% - 12px); margin-top: 12px; padding: var(--space-3); overflow-y: auto; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface); }
+  body[data-layout=compact] .fluid .table-rail:has(.thread-list):has(.feed__filter option[value^="private-"]:checked) .feed__scroller { grid-column: 1 / 5; margin-right: 0; padding-right: var(--space-3); }
+  /* The bar's Private counts unread private lines, so the pill isn't needed. */
+  body[data-layout=compact] .fluid .table-rail .feed__unread { display: none; }
 }
-.thread-face { position: relative; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 2px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.thread-list__title { margin: 0 0 2px; font: 600 11px/1.4 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.thread-face { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--tap); padding: 4px 10px 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .thread-face:hover { border-color: var(--line-strong); }
 .thread-face[aria-current=true] { border-color: var(--ember); background: var(--ember-soft); }
-.thread-face__count { position: absolute; top: -6px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--rail); border-radius: 10px; background: var(--ember); color: var(--ember-ink); font-size: 11px; line-height: 16px; text-align: center; }
-.thread-face__dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--rail); border-radius: 50%; background: var(--line-strong); }
+.thread-face__initial { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); font-size: 12px; font-weight: 600; }
+.thread-face__name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.thread-face__count { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--ember); color: var(--ember-ink); font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
+.thread-face__count[hidden] { display: none; }
+.thread-face__dot { position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border: 2px solid var(--surface); border-radius: 50%; background: var(--line-strong); }
 .thread-face__dot[data-presence="active"] { background: var(--presence-active); }
 .thread-face__dot[data-presence="idle"] { background: var(--presence-idle); }
 .table-rail__dock-button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); cursor: pointer; }
@@ -3057,7 +3064,8 @@ a.grabs__name:hover { color: var(--link); text-decoration: underline; }
 .feed__unread:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Newest at the bottom: a column-reverse scroller stays pinned to the newest line as lines arrive. */
-.feed__scroller { display: flex; flex-direction: column-reverse; max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; }
+/* scrollbar-gutter and the right padding keep lines (and their ⋯) clear of the scrollbar. */
+.feed__scroller { display: flex; flex-direction: column-reverse; max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-right: var(--space-3); }
 .feed__older { min-height: 1px; margin: 0 0 var(--space-3); text-align: center; font-size: 0.85rem; color: var(--dim); }
 .feed__older:empty { margin: 0; }
 .feed__items { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0 0 var(--space-3); list-style: none; }
@@ -3143,13 +3151,16 @@ a.grabs__name:hover { color: var(--link); text-decoration: underline; }
 
 /* Chat lines, by kind */
 .chat-line { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-/* The delete button on each chat line: on every line in the GM's rail, and on your own (marked by feed_controller.js) in anyone's, until the campaign is archived; quiet until the line is hovered or the button focused. */
-.chat-line__delete-form { display: none; }
-.table-rail--gm .chat-line, .table-rail--open .chat-line--mine { position: relative; padding-right: 36px; }
-.table-rail--gm .chat-line__delete-form, .table-rail--open .chat-line--mine .chat-line__delete-form { display: block; position: absolute; top: -8px; right: -6px; margin: 0; }
-.chat-line__delete { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-sm); background: none; color: var(--dim); opacity: 0.35; cursor: pointer; }
-.chat-line:hover .chat-line__delete, .chat-line__delete:focus-visible { opacity: 1; }
-.chat-line__delete:hover { color: var(--grim); }
+/* The ⋯ after each chat line's time (messages/_message): on every line in the GM's rail, and on your own (marked by feed_controller.js) in
+   anyone's, until the campaign is archived. It toggles a top-layer popup (line_menu_controller.js) with Delete. */
+.chat-line__more { display: none; }
+.table-rail--gm .chat-line__more, .table-rail--open .chat-line--mine .chat-line__more { display: inline-flex; vertical-align: middle; }
+.chat-line__more-toggle { display: grid; place-items: center; width: 32px; height: 28px; margin: -4px 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--dim); cursor: pointer; }
+.chat-line__more-toggle:hover, .chat-line__more-toggle[aria-expanded=true] { background: var(--surface-2); color: var(--text); }
+.chat-line__more-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.chat-line__menu:not(:popover-open) { display: none; }
+.chat-line__menu:popover-open { position: fixed; inset: auto; margin: 0; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); }
+.chat-line__delete { min-width: 7rem; }
 /* Incoming lines sit on the left; your own (feed_controller.js marks them) on the right, their text still reading left to right. Narration spans the rail either way. */
 .chat-line--mine { align-items: flex-end; }
 .chat-line--mine .chat-line__head, .chat-line--mine .chat-line__label { justify-content: flex-end; }
@@ -3203,6 +3214,13 @@ a.grabs__name:hover { color: var(--link); text-decoration: underline; }
 .table-rail:has(.feed__filter option[value^="private-"]:checked) .composer__to { color: var(--suspense-text); }
 /* Dice is the log, a record: nothing to write there. */
 .table-rail:has(.feed__filter option[value=dice]:checked) .composer { display: none !important; }
+/* Roll dice, in the composer's place while Show is on Dice; never in the Compact bar, whose dock has Dice. */
+.table-rail__roll { display: none; margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line-soft); }
+.table-rail__roll .button { width: 100%; gap: var(--space-2); }
+.table-rail:has(.feed__filter option[value=dice]:checked) .table-rail__roll { display: block; }
+@media (min-width: 64rem) {
+  body[data-layout=compact] .fluid .table-rail .table-rail__roll { display: none; }
+}
 
 /* An archived campaign: no composer, just this. */
 .table-rail__archived { margin: 0; padding: 14px; border-top: 1px solid var(--line-soft); font-size: 0.87rem; color: var(--muted); }

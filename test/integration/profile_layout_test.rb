@@ -59,22 +59,27 @@ class CompactChatBarTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "Show in the bar is three buttons, set to the view the rail opens on; the select stays as the truth" do
+  test "Show in the bar is buttons, set to the view the rail opens on; the select stays as the truth" do
     sign_in_as identities(:pip)
     get character_path(characters(:tibbs))
-    assert_equal %w[ story talk dice ], css_select(".show-views input[type=radio]").map { it["value"] }
+    assert_equal %w[ story talk dice private ], css_select(".show-views input[type=radio]").map { it["value"] }
     assert_select ".show-views input[value=talk][checked][data-action='click->chat-bar#show']"
     assert_select ".feed__filter-select option[value=talk][selected]"
   end
 
-  test "each private conversation has a face beside Show, which the docked bar shows" do
+  test "the bar has one Private for every private conversation, listed beside the history to switch" do
     sign_in_as identities(:pip)
     get campaign_path(campaigns(:bramblewood))
 
-    assert_select ".feed__filter .thread-faces--show .thread-face[data-thread='private-gm'][aria-label=?]", "Private with the GM"
-    faces = css_select(".feed__filter .thread-face").map { it["data-thread"] }
+    assert_select ".show-views input[value=private]"
+    assert_select ".show-views .show-views__count[data-view=private]"
+    assert_select ".feed__filter .thread-face", 0, "no faces in the bar"
+    assert_select ".thread-list .thread-face[data-thread='private-gm'][aria-label=?]", "Private with the GM" do
+      assert_select ".thread-face__name", "The GM"
+    end
+    listed = css_select(".thread-list .thread-face").map { it["data-thread"] }
     options = css_select(".feed__filter-select option").map { it["value"] }.grep(/\Aprivate-/)
-    assert_equal options, faces, "a face for every conversation in Show, in its order"
+    assert_equal options, listed, "every conversation in Show, in its order"
   end
 end
 

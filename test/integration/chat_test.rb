@@ -184,7 +184,9 @@ class ChatTest < ActionDispatch::IntegrationTest
     line = @campaign.messages.create!(identity: identities(:pip), name: "Pip", kind: "table_talk", body: "oops, wrong window")
     sign_in_as identities(:gwen)
     get campaign_table_path(@campaign)
-    assert_select ".table-rail--gm ##{dom_id(line)} form.chat-line__delete-form[action=?] button[aria-label=?]", campaign_message_path(@campaign, line), "Delete this line"
+    assert_select ".table-rail--gm ##{dom_id(line)} form#delete_#{dom_id(line)}.chat-line__delete-form[action=?]", campaign_message_path(@campaign, line)
+    assert_select ".table-rail--gm ##{dom_id(line)} .chat-line__head time + .chat-line__more button[popovertarget=?]", "menu_#{dom_id(line)}"
+    assert_select ".table-rail--gm ##{dom_id(line)} .chat-line__menu#menu_#{dom_id(line)}[popover] button[form=?][aria-label=?]", "delete_#{dom_id(line)}", "Delete this line"
 
     assert_turbo_stream_broadcasts [ @campaign, :chat ] do
       delete campaign_message_path(@campaign, line), as: :turbo_stream

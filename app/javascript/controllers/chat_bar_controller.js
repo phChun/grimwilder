@@ -72,22 +72,33 @@ export default class extends Controller {
     }
   }
 
-  // A conversation's face, and Story, Table talk or Dice, toggle the chat:
-  // the view that's open folds it; any other opens the chat on that view.
+  // A conversation in the list beside the history: switch to it.
   openThread(event) {
-    if (this.choose(event.currentTarget.dataset.thread, event.currentTarget)) {
-      this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
-    }
+    this.dispatch("thread", { detail: { view: event.currentTarget.dataset.thread } })
+    this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
   }
 
-  // On click, not change: clicking the view already picked changes nothing.
+  // Story, Table talk, Dice or Private toggle the chat: the view that's open
+  // folds it; any other opens the chat on that view. Private opens the last
+  // conversation you were in, else the first. On click, not change: clicking
+  // the view already picked changes nothing.
   show(event) {
-    this.choose(event.target.value, event.target)
+    const value = event.target.value
+    if (value !== "private") return this.choose(value, event.target)
+
+    const current = this.currentView
+    if (this.state.open && current?.startsWith("private-")) return this.choose(current, event.target)
+    const known = this.faceTargets.map((face) => face.dataset.thread)
+    this.choose(known.includes(this.lastPrivate) ? this.lastPrivate : known[0], event.target)
+  }
+
+  get currentView() {
+    return this.element.querySelector(".feed__filter-select")?.value
   }
 
   // Opens the chat on view, or folds it when that view is already open. True if it opened.
   choose(view, button) {
-    if (this.state.open && view === this.element.querySelector(".feed__filter-select")?.value) {
+    if (this.state.open && view === this.currentView) {
       this.fold({ focus: button })
       return false
     }
@@ -100,16 +111,19 @@ export default class extends Controller {
     return true
   }
 
-  // Show changed: check its button, or light the conversation's face.
+  // Show changed: check its button (Private for any conversation), and light the conversation in the list.
   filtered({ detail: { view } }) {
+    const isPrivate = view.startsWith("private-")
+    if (isPrivate) this.lastPrivate = view
     this.faceTargets.forEach((face) => face.setAttribute("aria-current", face.dataset.thread === view))
-    if (this.hasViewsTarget) this.viewsTarget.querySelectorAll("input").forEach((input) => { input.checked = input.value === view })
+    if (this.hasViewsTarget) this.viewsTarget.querySelectorAll("input").forEach((input) => { input.checked = input.value === view || (isPrivate && input.value === "private") })
   }
 
   // Lines that arrived, or a different count: the newest line and the counts.
   unread({ detail: { total, byView = {} } }) {
+    const privately = Object.entries(byView).reduce((sum, [view, n]) => sum + (view.startsWith("private-") ? n : 0), 0)
     this.element.querySelectorAll(".show-views__count").forEach((count) => {
-      const n = byView[count.dataset.view] || 0
+      const n = count.dataset.view === "private" ? privately : byView[count.dataset.view] || 0
       count.hidden = !n
       count.textContent = n
     })
