@@ -10,7 +10,7 @@
 
 <%# On a phone the rail drops below the page: a button to jump down to it, shown only while it's stacked below and out of view (chat_jump_controller.js). %>
 <a href="#<%= prefix %>_rail" class="chat-jump" hidden data-controller="chat-jump" data-chat-jump-rail-value="<%= prefix %>_rail"><%= icon(:message, size: 18) %> Chat</a>
-<section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence chat-bar" data-presence-campaign-value="<%= campaign.id %>" data-chat-bar-key-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render turbo:morph@document->chat-bar#apply feed:unread->chat-bar#unread chat-bar:toggled->feed#opened chat-bar:ready->feed#renderUnread chat-bar:thread->feed#choose feed:filtered->chat-bar#filtered" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
+<section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence chat-bar tip" data-presence-campaign-value="<%= campaign.id %>" data-chat-bar-key-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render turbo:morph@document->chat-bar#apply feed:unread->chat-bar#unread chat-bar:toggled->feed#opened chat-bar:ready->feed#renderUnread chat-bar:thread->feed#choose feed:filtered->chat-bar#filtered" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
   <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom of the window as one bar (chat_bar_controller.js): this button, then Show and its faces, suspense and the dock, which CSS lifts out of the head and the feed into the bar's row. Opened, only the lines and the composer join it, above. CSS hides this button everywhere else. %>
   <%# Your own active characters here: a GM may play one too. %>
   <% mine = gm ? campaign.characters.played.active.where(identity_id: membership.identity_id).ordered.to_a : speakers.to_a %>
@@ -32,11 +32,11 @@
         <span class="table-rail__playing-label">Playing</span>
         <% if gm %>
           <% here = current_page?(campaign_table_path(campaign)) %>
-          <%= link_to "GM", campaign_table_path(campaign), class: "playing-face playing-face--gm", title: "The GM table", "aria-label": "The GM table", "aria-current": ("page" if here) %>
+          <%= link_to "GM", campaign_table_path(campaign), class: "playing-face playing-face--gm", data: { tip: "The GM table" }, "aria-label": "The GM table", "aria-current": ("page" if here) %>
         <% end %>
         <%# Written by hand: link_to splits an interpolated aria-label with a space (AGENTS.md). %>
         <% mine.each do |character| %>
-          <a href="<%= character_path(character) %>" class="playing-face" title="<%= character.name %>" aria-label="<%= character.name %>'s sheet"<% if speaker == character %> aria-current="page"<% end %>><%= initial(character.short_name) %></a>
+          <a href="<%= character_path(character) %>" class="playing-face" data-tip="Play <%= character.name %>" aria-label="<%= character.name %>'s sheet"<% if speaker == character %> aria-current="page"<% end %>><%= initial(character.short_name) %></a>
         <% end %>
       </nav>
     <% end %>
@@ -54,17 +54,17 @@
     <%# Compact layout only, in the bar: the GM's Share a file and Poll, the journal drawer, the dice, then pin (keeps the chat open and moves the page up out of its way) and open or fold. %>
     <span class="table-rail__dock">
       <% if gm_view && !campaign.archived? %>
-        <%= link_to new_campaign_handout_path(campaign), class: "table-rail__tool table-rail__tool--gm", title: "Share a handout image with the table", data: { turbo_frame: "modal" } do %><%= icon(:image, size: 18) %><span class="table-rail__tool-text">Share a file</span><% end %>
-        <%= link_to new_campaign_question_path(campaign), class: "table-rail__tool table-rail__tool--gm", title: "Ask the players something; only you see the answers", data: { turbo_frame: "modal" } do %><%= icon(:poll, size: 18) %><span class="table-rail__tool-text">Poll</span><% end %>
+        <%= link_to new_campaign_handout_path(campaign), class: "table-rail__tool table-rail__tool--gm", data: { turbo_frame: "modal", tip: "Share a file: show the table an image" } do %><%= icon(:image, size: 18) %><span class="table-rail__tool-text">Share a file</span><% end %>
+        <%= link_to new_campaign_question_path(campaign), class: "table-rail__tool table-rail__tool--gm", data: { turbo_frame: "modal", tip: "Poll: ask the players; only you see the answers" } do %><%= icon(:poll, size: 18) %><span class="table-rail__tool-text">Poll</span><% end %>
       <% end %>
       <% unless playing_as %>
-      <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" title="<%= gm ? "The players' journals" : "Your journal" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
+      <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" data-tip="<%= gm ? "Journals: read the players' journals" : "Journal: your notes for this campaign" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
       <% end %>
       <% if campaign.playable? %>
-        <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", title: "Roll any dice, read like a story roll", data: { turbo_frame: "modal" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
+        <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", data: { turbo_frame: "modal", tip: "Dice: roll any dice, read like a story roll" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
       <% end %>
-      <button type="button" class="table-rail__dock-button" aria-pressed="false" aria-label="Pin the chat open" title="Pin the chat open" data-chat-bar-target="pin" data-action="chat-bar#togglePin"><%= icon(:pin, size: 18) %></button>
-      <button type="button" class="table-rail__dock-button table-rail__toggle" aria-label="Open the table chat" title="Open the table chat" data-chat-bar-target="toggle" data-action="chat-bar#toggle"><%= icon(:chevron, size: 18) %></button>
+      <button type="button" class="table-rail__dock-button" aria-pressed="false" aria-label="Pin the chat open" data-tip="Pin the chat open" data-chat-bar-target="pin" data-action="chat-bar#togglePin"><%= icon(:pin, size: 18) %></button>
+      <button type="button" class="table-rail__dock-button table-rail__toggle" aria-label="Open the table chat" data-tip="Open the table chat" data-chat-bar-target="toggle" data-action="chat-bar#toggle"><%= icon(:chevron, size: 18) %></button>
     </span>
   </div>
 

@@ -113,7 +113,7 @@ export default class extends Controller {
       const n = byView[face.dataset.thread] || 0
       count.hidden = !n
       count.textContent = n
-      face.setAttribute("aria-label", n ? `${face.title}: ${n} unread` : face.title)
+      face.setAttribute("aria-label", n ? `${face.dataset.tip}: ${n} unread` : face.dataset.tip)
     })
     this.countTarget.hidden = !total
     this.countTarget.textContent = total
@@ -135,14 +135,14 @@ export default class extends Controller {
     if (this.hasToggleTarget) {
       const label = open ? "Fold the chat away" : "Open the table chat"
       this.toggleTarget.setAttribute("aria-label", label)
-      this.toggleTarget.title = label
+      this.toggleTarget.dataset.tip = label
       this.toggleTarget.setAttribute("aria-expanded", open)
     }
     if (this.hasPinTarget) {
       this.pinTarget.setAttribute("aria-pressed", pinned)
       const label = pinned ? "Unpin: let the chat float over the page" : "Pin the chat open"
       this.pinTarget.setAttribute("aria-label", label)
-      this.pinTarget.title = label
+      this.pinTarget.dataset.tip = label
     }
   }
 

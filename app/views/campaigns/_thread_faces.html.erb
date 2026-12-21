@@ -5,7 +5,7 @@
     <% threads.each do |label, value, _options| %>
       <% side = value.delete_prefix("private-") %>
       <% name = label.delete_prefix("Private: ").delete_prefix("Private with ") %>
-      <button type="button" class="thread-face" title="<%= label %>" aria-label="<%= label %>" data-thread="<%= value %>" data-chat-bar-target="face" data-action="chat-bar#openThread">
+      <button type="button" class="thread-face" data-tip="<%= label %>" aria-label="<%= label %>" data-thread="<%= value %>" data-chat-bar-target="face" data-action="chat-bar#openThread">
         <span aria-hidden="true"><%= side == "gm" ? "GM" : name.first.upcase %></span>
         <span class="thread-face__count" hidden></span>
         <% unless side == "gm" %>

@@ -3820,7 +3820,10 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .gm-move-option__summary { color: var(--text-soft); font-size: 0.93rem; line-height: 1.4; }
 .gm-move-option__effect { color: var(--suspense-text); font-size: 0.87rem; font-weight: 600; }
 .gm-move-form > .button { justify-self: start; }
-.feed-item--move .chip--gm-move { margin-right: var(--space-1); }
+.share__polls:has(> *) + .share__none { display: none; }
+.feed-move { font-size: 13px; color: var(--muted); }
+.feed-move .feed-move__name { color: var(--suspense-text); font-weight: 700; }
+.feed-move__note { color: var(--muted); }
 a.chip--gm-move { cursor: pointer; text-decoration: none; }
 
 /* A custom roll (campaigns/custom_rolls/new): dice and thorns side by side. */
@@ -3828,3 +3831,4 @@ a.chip--gm-move { cursor: pointer; text-decoration: none; }
 /* Each label sits above its stepper, so Dice and Thorns line up side by side. */
 .custom-roll-form__dice .stepper { flex-direction: column; align-items: flex-start; }
 .custom-roll-form__dice .stepper__label { flex: none; }
+

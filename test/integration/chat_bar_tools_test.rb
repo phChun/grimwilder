@@ -63,6 +63,22 @@ class ChatBarToolsTest < ActionDispatch::IntegrationTest
     assert_select ".table-rail__dock button", /Journals/
     assert_select ".table-rail__dock a.table-rail__tool--gm[href=?][data-turbo-frame=modal]", new_campaign_handout_path(@campaign)
     assert_select ".table-rail__dock a.table-rail__tool--gm[href=?][data-turbo-frame=modal]", new_campaign_question_path(@campaign)
+    # Each icon says what it does on hover, in place of a plain title.
+    assert_select ".table-rail__dock a[data-tip=?]", "Poll: ask the players; only you see the answers"
+    assert_select ".table-rail__dock [data-tip][title]", 0
+    # Classic still shares from the GM table's fold.
+    assert_select "#share .gm-section__title", /Share with the table/
+    assert_select "#share form", minimum: 2
+  end
+
+  test "in Compact the GM table keeps only the polls, since sharing is in the bar" do
+    @gwen.update!(layout: "compact")
+    sign_in_as @gwen
+    get campaign_table_path(@campaign)
+    assert_select "#share .gm-section__title", /Polls/
+    assert_select "#share form", 0
+    assert_select "#share #table_questions"
+    assert_select "#share .share__none", /No polls yet/
   end
 
   test "the journal drawer: a player's own journal, a fold for each player's for the GM" do

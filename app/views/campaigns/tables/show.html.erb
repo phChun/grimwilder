@@ -227,9 +227,18 @@
       <%= render "campaigns/rolls", characters: @characters, my_characters: @my_characters %>
     </details>
 
+    <%# Compact shares from the chat bar (Share a file, Poll), so the fold only keeps the polls and their answers. %>
     <details id="share" class="card gm-fold" data-details-memory-target="section" data-section="share">
-      <summary class="gm-fold__summary"><span class="gm-section__title">Share with the table<% if (waiting = @questions.count { _1.open? }).positive? %> <small class="gm-fold__count"><%= waiting %> open</small><% end %></span><%= icon(:chevron, size: 18) %></summary>
-      <%= render "table_questions/ask", campaign: campaign, questions: @questions, players: @players %>
+      <summary class="gm-fold__summary"><span class="gm-section__title"><%= compact ? "Polls" : "Share with the table" %><% if (waiting = @questions.count { _1.open? }).positive? %> <small class="gm-fold__count"><%= waiting %> open</small><% end %></span><%= icon(:chevron, size: 18) %></summary>
+      <% if compact %>
+        <%= turbo_stream_from campaign, :questions %>
+        <div id="table_questions" class="share__polls">
+          <%= render partial: "table_questions/question", collection: @questions, as: :table_question %>
+        </div>
+        <p class="empty share__none">No polls yet. Ask one with Poll in the chat bar.</p>
+      <% else %>
+        <%= render "table_questions/ask", campaign: campaign, questions: @questions, players: @players %>
+      <% end %>
     </details>
 
     <%# Permanent, so a morph doesn't wipe a roll; details-memory remembers whether it's open. The frame is lazy, so a closed fold doesn't load its table. %>

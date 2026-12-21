@@ -233,6 +233,19 @@ module RollsHelper
     [ spark, suspense ].compact.join(" ").presence
   end
 
+  # A GM move in the table's feed, as one line: "Build Up used: Tibbs takes spark, and the GM takes suspense."
+  # The name is bold and purple, with the move's summary on hover; the GM's note follows.
+  def gm_move_line(roll)
+    move = Grimwild.gm_move(roll.stat) || {}
+    names = roll.sides.map { _1["name"] }
+    effects = [
+      ("#{names.to_sentence} #{names.one? ? "takes" : "take"} spark" if names.any?),
+      ("the GM takes suspense" if Campaign::GmMoves::SUSPENSE_MOVES.include?(roll.stat))
+    ].compact
+    said = effects.any? ? " used: #{effects.join(", and ").upcase_first}." : " used."
+    safe_join([ tag.strong(roll.name, class: "feed-move__name", title: move["summary"]), said, (tag.em(" “#{roll.question}”", class: "feed-move__note") if roll.question.present?) ].compact)
+  end
+
   # A GM move's chip: purple, impact moves outlined (shared/_gm_moves).
   def gm_move_chip(roll)
     move = Grimwild.gm_move(roll.stat) || {}
