@@ -187,7 +187,6 @@ Rails.application.routes.draw do
       resources :messages, only: %i[ create destroy ] do
         resource :image, only: :show, module: :messages # a handout's image, only for the table
       end
-      resources :gifs, only: :index # the chat's GIF picker searches GIPHY here (Giphy)
       resources :handouts, only: %i[ new create ] # the GM shares an image in the chat (Message, kind handout)
       resource :rest, only: :create
       resource :rest_reset, only: %i[ new create ]

@@ -11,7 +11,7 @@ class Campaigns::MessagesController < ApplicationController
   include CampaignScoped
 
   def create
-    Current.campaign.messages.create!(identity: Current.identity, body: params[:body].to_s, gif: params[:gif], **speaking)
+    Current.campaign.messages.create!(identity: Current.identity, body: params[:body].to_s, gif: params.fetch(:gif, {}), **speaking)
 
     respond_to do |format|
       format.turbo_stream { head :no_content }

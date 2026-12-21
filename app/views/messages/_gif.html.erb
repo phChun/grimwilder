@@ -1,9 +1,11 @@
 <%# locals: (message:) %>
-<%# A line's GIF (Message::Gif), from GIPHY's servers: still for anyone who asked for less motion. Its word is for the chat bar's newest-line preview (chat_bar_controller.js), never shown. %>
+<%# A line's GIF (Message::Gif), loaded straight from KLIPY's servers at the URL it gave, as KLIPY requires: still for anyone who asked for less motion, where there's a still. Its word is for the chat bar's newest-line preview (chat_bar_controller.js), never shown. %>
 <span class="chat-line__gif">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="<%= message.gif_still_url %>">
-    <img src="<%= message.gif_url %>" alt="<%= message.gif_title %>" width="<%= message.gif_width %>" height="<%= message.gif_height %>" loading="lazy" referrerpolicy="no-referrer">
+    <% if message.gif_still_url %>
+      <source media="(prefers-reduced-motion: reduce)" srcset="<%= message.gif_still_url %>">
+    <% end %>
+    <img src="<%= message.gif_url %>" alt="<%= message.gif_title %>" width="<%= message.gif_width %>" height="<%= message.gif_height %>" loading="lazy">
   </picture>
   <span class="chat-line__gif-word">GIF</span>
 </span>

@@ -4,7 +4,7 @@ require "rails/test_help"
 require "webauthn/fake_client"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/fixed_dice"
-require_relative "test_helpers/giphy_test_helper"
+require_relative "test_helpers/klipy_test_helper"
 require_relative "test_helpers/rendered_page_test_helper"
 require "turbo/broadcastable/test_helper"
 
