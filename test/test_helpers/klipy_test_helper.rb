@@ -19,7 +19,7 @@ module KlipyTestHelper
       found = case path
       when "gifs/trending" then ITEMS
       when "gifs/search" then ITEMS.select { it["title"].downcase.include?(params[:q].downcase) }
-      when "gifs/items" then ITEMS.select { it["slug"] == params[:slugs] }
+      when "gifs/items" then ITEMS.select { it["slug"] == params[:slugs].sub(/--\w+\z/, "") } # KLIPY answers without search's suffix
       else []
       end
       { "result" => true, "data" => { "data" => found, "current_page" => 1, "has_next" => false } }

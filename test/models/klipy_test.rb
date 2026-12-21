@@ -30,6 +30,7 @@ class KlipyTest < ActiveSupport::TestCase
       assert_equal "#{MEDIA}/bell-ring-7-sm.jpg?cid=abc", gif.still_url
       assert_equal "#{MEDIA}/bell-ring-7-xs.webp?cid=abc", gif.preview_url
       assert_equal [ 220, 124 ], [ gif.width, gif.height ]
+      assert_equal "bell-ring-7--kfb5aEOc2", Klipy.find("bell-ring-7--kfb5aEOc2")&.slug, "search's suffixed slug, kept as asked"
       assert_nil Klipy.find("nope-404")
       assert_nil Klipy.find("../share")
     end

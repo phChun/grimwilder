@@ -52,11 +52,18 @@ module Klipy
       items(body).filter_map { gif_from(it) }
     end
 
-    # One GIF by its slug, as KLIPY has it now; nil if it doesn't.
+    # One GIF by its slug, as KLIPY has it now; nil if it doesn't. Search
+    # gives slugs with a suffix ("cat-no-20--kfb5aEOc2") that the Items API
+    # answers without ("cat-no-20"): either matches. The slug asked for is
+    # kept, since it's the one KLIPY's share trigger knows.
     def find(slug)
       return unless SLUG.match?(slug.to_s)
 
-      items(get("gifs/items", slugs: slug.to_s)).filter_map { gif_from(it) }.find { it.slug == slug.to_s }
+      body = get("gifs/items", slugs: slug.to_s)
+      slug = slug.to_s
+      items(body).filter_map { gif_from(it) }.find { it.slug == slug || slug.start_with?("#{it.slug}--") }&.with(slug:).tap do
+        Rails.logger.warn("Klipy: no usable #{slug} in #{body.to_json.first(600)}") unless it
+      end
     end
 
     # KLIPY's share trigger, which its docs ask for: which GIF, the search
@@ -110,7 +117,11 @@ module Klipy
             http.get(uri.request_uri)
           end
         end
-        response.is_a?(Net::HTTPSuccess) ? JSON.parse(response.body) : {}
+        return JSON.parse(response.body) if response.is_a?(Net::HTTPSuccess)
+
+        # Never the URI: it carries the key.
+        Rails.logger.warn("Klipy: #{method} #{path} answered #{response.code}: #{response.body.to_s.first(300)}")
+        {}
       rescue StandardError => error
         Rails.logger.warn("Klipy: #{error.class}: #{error.message}")
         {}
