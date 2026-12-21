@@ -3871,3 +3871,15 @@ a.chip--gm-move { cursor: pointer; text-decoration: none; }
 .custom-roll-form__dice .stepper { flex-direction: column; align-items: flex-start; }
 .custom-roll-form__dice .stepper__label { flex: none; }
 
+
+/* What's new (whats_new/show): updates in the modal once, and on their own page. */
+.whats-new { display: grid; gap: var(--space-5); max-width: 40rem; }
+.whats-new__entry { display: grid; gap: var(--space-2); }
+.whats-new__title { margin: 0; font-family: var(--font-display); font-size: 1.35rem; }
+.whats-new__date { margin: 0; color: var(--muted); font-size: 13px; }
+.whats-new__highlights { display: grid; gap: var(--space-3); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.whats-new__highlight { padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-left: 3px solid var(--ember); border-radius: var(--radius-control); background: var(--surface); }
+.whats-new__highlight p { margin: 4px 0 0; }
+.whats-new__highlight-title { margin: 0; font-size: 1rem; }
+.whats-new__link { display: inline-block; margin-top: var(--space-2); }
+.whats-new__actions { display: flex; justify-content: flex-end; }

@@ -2,7 +2,7 @@
 # there are no passwords. Joins campaigns through memberships, as many as
 # their plan allows (Identity::Plans).
 class Identity < ApplicationRecord
-  include Plans, Removal
+  include Plans, Removal, WhatsNew
 
   has_many :sessions, dependent: :destroy
   has_many :passkeys, dependent: :destroy

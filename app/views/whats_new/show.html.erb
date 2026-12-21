@@ -1,0 +1,37 @@
+<% content_for :title, "What's new" %>
+<% content_for :description, "What's changed lately in Grimwilder, the play toolkit for Grimwild." %>
+
+<%# Updates (WhatsNew): in the modal once (only the unseen ones), and always here, newest first. %>
+<%= turbo_frame_tag "modal" do %>
+  <div class="whats-new">
+    <header class="page-header">
+      <p class="eyebrow">What's new</p>
+      <h1><%= @popup ? "Since you were last here" : "What's new in Grimwilder" %></h1>
+      <% if @popup %>
+        <p class="page-header__lede">You'll find this again under What's new, at the bottom of every page.</p>
+      <% end %>
+    </header>
+    <% @entries.each do |entry| %>
+      <section class="whats-new__entry" aria-labelledby="whats-new-<%= entry.key %>">
+        <h2 id="whats-new-<%= entry.key %>" class="whats-new__title"><%= entry.title %></h2>
+        <p class="whats-new__date"><time datetime="<%= entry.date.iso8601 %>"><%= entry.date.strftime("%B %-d, %Y") %></time></p>
+        <ul class="whats-new__highlights">
+          <% entry.highlights.each do |highlight| %>
+            <li class="whats-new__highlight">
+              <h3 class="whats-new__highlight-title"><%= highlight.title %></h3>
+              <p><%= highlight.text %></p>
+              <% if highlight.link_path %>
+                <a href="<%= highlight.link_path %>" class="whats-new__link" data-turbo-frame="_top"><%= highlight.link_text || "Try it" %></a>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+    <% if @popup %>
+      <div class="whats-new__actions">
+        <button type="button" class="button button--primary" data-action="frame-modal#close">Got it</button>
+      </div>
+    <% end %>
+  </div>
+<% end %>

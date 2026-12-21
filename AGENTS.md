@@ -289,6 +289,12 @@ The repo is open source under O'Saasy (`LICENSE.md`).
 - SQLite lives in the `grimwilder_storage` volume, with nightly `DatabaseSnapshot`s. Mail goes through an SMTP provider (name it only that way in docs). `ErrorNotifier` emails server errors and failed jobs when `ERROR_EMAIL_TO` is set.
 - Server setup and operations notes are kept locally, outside the repo, in `docs/ops/production-server.md`.
 
+## What's new
+
+- `config/whats_new.yml` (`WhatsNew`, a plain class like `Crucible`): updates for players and GMs, newest first, each a lasting `key`, a `date`, a `title` and `highlights` (title, a line or two, an optional on-site `link`). Not the changelog, which is for developers. **Add an entry in the PR that ships what it describes**; `test/models/whats_new_test.rb` checks the shape.
+- Shown once: `identities.whats_new_seen` is the newest key someone's seen (`Identity::WhatsNew`; new accounts start caught up, and so do the fixtures, so tests opt in). The layout opens `/whats_new` in the modal through the modal opener when `WhatsNewHelper#whats_new_popup?` (signed in, profile done, a whole-page GET, no other modal opening), and showing it marks them caught up. The page itself is public, lists every update, and is in the footer and the sitemap.
+- `modal_opener_controller.js` waits a frame before loading the modal: landing from a form's redirect (signing in), a load started at once is dropped.
+
 ## Search engines and link previews
 
 `layouts/_meta` writes description, canonical, Open Graph and Twitter tags; pages set `content_for :description`/`:title`. The preview image (`app/assets/images/og-image.png`) is our own, **never the book's art**. Invite-link previews show only the campaign name and GM. `public/robots.txt` disallows signed-in areas and `/join/` (allowing `/adventures/library` under `/adventures`); `/sitemap.xml` lists the public tools, crucibles and the library's adventures.

@@ -55,7 +55,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     get characters_path
     assert_select ".tabs__link[aria-current=page]", "Characters"
     assert_select ".site-footer__tools a", text: "Characters", count: 0
-    assert_select ".site-footer__feedback", /\AFor feedback or issues, open a GitHub issue\.\z/ do
+    assert_select ".site-footer__feedback", /\AWhat's new · For feedback or issues, open a GitHub issue\.\z/ do
       assert_select "a[href=?][target=_blank][rel=noopener]", ApplicationHelper::ISSUES_URL, "open a GitHub issue"
     end
   end

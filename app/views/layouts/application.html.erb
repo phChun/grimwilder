@@ -54,8 +54,8 @@
     <%= render "shared/toasts" %>
     <%= render "shared/confirm" %>
     <%= render "shared/frame_modal" %>
-    <%# A page to open in the modal on landing (modal_opener_controller.js), when a redirect asked for one. %>
-    <% if (modal_url = flash[:open_modal]).present? %><div hidden data-controller="modal-opener" data-modal-opener-url-value="<%= modal_url %>"></div><% end %>
+    <%# A page to open in the modal on landing (modal_opener_controller.js), when a redirect asked for one, or What's new, once, when there's an update they haven't seen (WhatsNewHelper). %>
+    <% if (modal_url = flash[:open_modal].presence || (whats_new_path if whats_new_popup?)) %><div hidden data-controller="modal-opener" data-modal-opener-url-value="<%= modal_url %>"></div><% end %>
 
     <footer class="site-footer">
       <div class="site-footer__start">
@@ -67,7 +67,7 @@
           </ul>
         </nav>
         <% if authenticated? %>
-          <p class="site-footer__feedback">For feedback or issues, <%= link_to "open a GitHub issue", ApplicationHelper::ISSUES_URL, target: "_blank", rel: "noopener" %>.</p>
+          <p class="site-footer__feedback"><%= link_to "What's new", whats_new_path %> · For feedback or issues, <%= link_to "open a GitHub issue", ApplicationHelper::ISSUES_URL, target: "_blank", rel: "noopener" %>.</p>
         <% end %>
       </div>
       <p>

@@ -34,7 +34,7 @@ class LinkPreviewsTest < ActionDispatch::IntegrationTest
     assert_includes locs, library_adventures_url
     assert_includes locs, library_adventure_url("drowned_bell")
     assert_includes locs, monster_url("basilisk")
-    assert_equal Crucible.all.size + Monster.all.size + Adventure::Library.all.size + 7, locs.size
+    assert_equal Crucible.all.size + Monster.all.size + Adventure::Library.all.size + 8, locs.size
     assert locs.none? { _1.include?("/campaigns") }
   end
 

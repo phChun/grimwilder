@@ -1,26 +1,32 @@
 # Most are on Free, so the tests see its limits; new accounts start on Early access.
+# All have seen What's new, as a new account has (whats_new_test.rb turns that off).
 gwen:
   email_address: gwen@example.com
+  whats_new_seen: <%= WhatsNew.latest&.key %>
   name: Gwen
   plan: free
 
 pip:
   email_address: pip@example.com
+  whats_new_seen: <%= WhatsNew.latest&.key %>
   name: Pip
   plan: free
 
 stranger:
   email_address: stranger@example.com
+  whats_new_seen: <%= WhatsNew.latest&.key %>
   name: Stranger
   plan: free
 
 ada:
   email_address: ada@example.com
+  whats_new_seen: <%= WhatsNew.latest&.key %>
   name: Ada
   admin: true
   plan: free
 
 tess:
   email_address: tess@example.com
+  whats_new_seen: <%= WhatsNew.latest&.key %>
   name: Tess
   plan: tester

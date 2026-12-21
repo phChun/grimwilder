@@ -1,0 +1,24 @@
+# What's new: the updates people are shown once, in a popup on their next
+# page after an update ships (WhatsNew, Identity::WhatsNew), and always at
+# /whats_new. Newest first. Write for players and GMs, not developers (that's
+# CHANGELOG.md): a title, then a few highlights, each a short title and a line
+# or two, optionally with a link (a path on the site) to try it.
+#
+# Each entry's key is for good: it's what accounts remember they've seen.
+# Add the entry in the pull request that ships what it describes.
+
+- key: "2026-12-21-chat-bar"
+  date: 2026-12-21
+  title: "A roomier table, and GIFs"
+  highlights:
+    - title: "The chat bar"
+      text: "Pick Compact under Layout on big screens in your profile, and on a laptop or wider the table chat folds into a bar along the bottom, so the GM table and sheets get the whole width."
+      link: { text: "Open your profile", path: "/profile" }
+    - title: "A journal for each character"
+      text: "Every character keeps their own journal, GMs' characters included. The chat bar's Journal opens the one for the sheet you're on."
+    - title: "Name your rites"
+      text: "Clerics can name their major and minor rites from Channel Divinity's ⋯ menu, and talent pools now sit under their talent, ready to roll."
+    - title: "GIFs in the chat"
+      text: "The GIF button beside Send finds one from GIPHY, rated G or PG. GMs can turn GIFs off for their table in settings."
+    - title: "Dice for everyone"
+      text: "Roll any dice against any thorns from the chat: Dice in the bar, or Roll dice under Show: Dice in the classic layout."
