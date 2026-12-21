@@ -3878,8 +3878,11 @@ a.chip--gm-move { cursor: pointer; text-decoration: none; }
 .whats-new__title { margin: 0; font-family: var(--font-display); font-size: 1.35rem; }
 .whats-new__date { margin: 0; color: var(--muted); font-size: 13px; }
 .whats-new__highlights { display: grid; gap: var(--space-3); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.whats-new__highlight { padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-left: 3px solid var(--ember); border-radius: var(--radius-control); background: var(--surface); }
+/* Each highlight a card in the primary colour, so they stand out; text and links in its ink. */
+.whats-new__highlight { padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: var(--ember); color: var(--ember-ink); }
 .whats-new__highlight p { margin: 4px 0 0; }
 .whats-new__highlight-title { margin: 0; font-size: 1rem; }
-.whats-new__link { display: inline-block; margin-top: var(--space-2); }
+.whats-new__link { display: inline-block; margin-top: var(--space-2); color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.whats-new__link:hover { text-decoration-thickness: 2px; }
+.whats-new__link:focus-visible { outline: 2px solid var(--ember-ink); outline-offset: 2px; }
 .whats-new__actions { display: flex; justify-content: flex-end; }
