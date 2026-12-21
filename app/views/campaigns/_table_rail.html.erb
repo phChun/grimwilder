@@ -19,9 +19,8 @@
   <% gm_view = gm && !playing_as %>
   <% filters = feed_filters(campaign, membership, speakers, playing_as: playing_as) %>
   <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
-  <button type="button" class="table-rail__bar" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#toggle">
+  <button type="button" class="table-rail__bar" aria-label="Table chat" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#toggle">
     <%= icon(:message, size: 20) %>
-    <span class="table-rail__bar-title">The table</span>
     <span class="table-rail__bar-count" hidden data-chat-bar-target="count"></span>
     <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
   </button>

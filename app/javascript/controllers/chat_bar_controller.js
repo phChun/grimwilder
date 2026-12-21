@@ -117,7 +117,7 @@ export default class extends Controller {
     })
     this.countTarget.hidden = !total
     this.countTarget.textContent = total
-    this.barTarget.setAttribute("aria-label", total ? `The table: ${total} unread` : "The table")
+    this.barTarget.setAttribute("aria-label", total ? `Table chat: ${total} unread` : "Table chat")
     this.preview()
   }
 
