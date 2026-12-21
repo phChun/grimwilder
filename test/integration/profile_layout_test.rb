@@ -63,7 +63,7 @@ class CompactChatBarTest < ActionDispatch::IntegrationTest
     sign_in_as identities(:pip)
     get character_path(characters(:tibbs))
     assert_equal %w[ story talk dice ], css_select(".show-views input[type=radio]").map { it["value"] }
-    assert_select ".show-views input[value=talk][checked][data-action='chat-bar#show']"
+    assert_select ".show-views input[value=talk][checked][data-action='click->chat-bar#show']"
     assert_select ".feed__filter-select option[value=talk][selected]"
   end
 

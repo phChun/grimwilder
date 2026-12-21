@@ -48,10 +48,10 @@ export default class extends Controller {
     this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
   }
 
-  fold() {
+  fold({ focus = this.barTarget } = {}) {
     this.state = { open: false, pinned: false }
     this.changed()
-    this.barTarget.focus({ preventScroll: true })
+    focus.focus({ preventScroll: true })
   }
 
   togglePin() {
@@ -74,25 +74,32 @@ export default class extends Controller {
     }
   }
 
+  // A conversation's face, and Story, Table talk or Dice, toggle the chat:
+  // the view that's open folds it; any other opens the chat on that view.
   openThread(event) {
-    const view = event.currentTarget.dataset.thread
+    if (this.choose(event.currentTarget.dataset.thread, event.currentTarget)) {
+      this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
+    }
+  }
+
+  // On click, not change: clicking the view already picked changes nothing.
+  show(event) {
+    this.choose(event.target.value, event.target)
+  }
+
+  // Opens the chat on view, or folds it when that view is already open. True if it opened.
+  choose(view, button) {
+    if (this.state.open && view === this.element.querySelector(".feed__filter-select")?.value) {
+      this.fold({ focus: button })
+      return false
+    }
     if (!this.state.open) {
       this.state.open = true
       this.save()
       this.apply()
     }
     this.dispatch("thread", { detail: { view } })
-    this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
-  }
-
-  // Story, Table talk or Dice: the feed picks it in Show, and the chat opens.
-  show(event) {
-    if (!this.state.open) {
-      this.state.open = true
-      this.save()
-      this.apply()
-    }
-    this.dispatch("thread", { detail: { view: event.target.value } })
+    return true
   }
 
   // Show changed: check its button, or light the conversation's face.

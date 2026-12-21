@@ -79,7 +79,7 @@
         <legend class="visually-hidden">Show</legend>
         <% [ %w[ story Story ], [ "talk", "Table talk" ], %w[ dice Dice ] ].each do |value, text| %>
           <label class="choice-button">
-            <input type="radio" name="<%= prefix %>_show" value="<%= value %>" id="<%= prefix %>_show_<%= value %>" data-action="chat-bar#show"<% if opening.second == value %> checked<% end %>>
+            <input type="radio" name="<%= prefix %>_show" value="<%= value %>" id="<%= prefix %>_show_<%= value %>" data-action="click->chat-bar#show"<% if opening.second == value %> checked<% end %>>
             <span class="choice-button__text"><%= text %><span class="show-views__count" hidden data-view="<%= value %>"></span></span>
           </label>
         <% end %>
