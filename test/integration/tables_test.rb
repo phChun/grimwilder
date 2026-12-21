@@ -150,12 +150,16 @@ class TablesTest < ActionDispatch::IntegrationTest
     tibbs.update!(level: 2)
     sign_in_as identities(:gwen)
     get campaign_table_path(@campaign)
-    assert_select ".party-card__picks", text: "Picks to make: 1 talent, 3 skills (Expertise)"
+    picks = ".party-card__picks:has(summary[aria-label^='#{tibbs.name}'])"
+    assert_select "#{picks} summary", /2/
+    assert_select "#{picks} li", 2
+    assert_select "#{picks} li", "1 talent"
+    assert_select "#{picks} li", "3 skills (Expertise)"
 
     tibbs.update!(level: 1)
     tibbs.choose_for_talent!("expertise", "skills" => %w[ charm stealth network ])
     get campaign_table_path(@campaign)
-    assert_select ".party-card__picks", text: /Expertise/, count: 0
+    assert_select ".party-card__picks li", text: /Expertise/, count: 0
   end
 
   test "under Rest resets, the Reset form lets the GM pick conditions that fade" do

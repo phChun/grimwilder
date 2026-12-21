@@ -41,7 +41,7 @@ class ProfileLayoutTest < ActionDispatch::IntegrationTest
 end
 
 class CompactChatBarTest < ActionDispatch::IntegrationTest
-  test "the table's rail carries the compact bar and its pin on every page it's on" do
+  test "the table's rail carries the compact bar on every page it's on, with no pin" do
     gwen = identities(:gwen)
     gwen.update!(layout: "compact")
     sign_in_as gwen
@@ -54,7 +54,7 @@ class CompactChatBarTest < ActionDispatch::IntegrationTest
       assert_select ".table-rail[data-controller~=chat-bar][data-chat-bar-key-value=?]", campaign.id.to_s do
         assert_select "button.table-rail__bar[data-action='chat-bar#toggle']"
         assert_select ".table-rail__dock button.table-rail__toggle[data-action='chat-bar#toggle']"
-        assert_select ".table-rail__dock button[data-action='chat-bar#togglePin'][aria-pressed=false]"
+        assert_select ".table-rail__dock button[data-action='chat-bar#togglePin']", 0
       end
     end
   end

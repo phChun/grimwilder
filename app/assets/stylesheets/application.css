@@ -651,13 +651,11 @@ turbo-cable-stream-source { display: none; }
 
 /* The Compact layout (the profile's Layout setting, <body data-layout>): on a big screen the page
    takes the whole width and scrolls as usual, and the table chat sits along the bottom of the
-   window, folded to a bar (chat_bar_controller.js). Open, it floats over the page; pinned, the
-   body makes room for it. On the GM table, what sat under the chat (Kept crucibles, Coming up)
+   window, folded to a bar (chat_bar_controller.js). Open, it floats over the page. On the GM table, what sat under the chat (Kept crucibles, Coming up)
    joins the page. Narrower windows keep the stacked layout, whichever is picked. */
 @media (min-width: 64rem) {
   body[data-layout=compact] { --chat-bar: 60px; --chat-sheet: min(440px, 70dvh); }
   body[data-layout=compact]:has(.fluid .table-rail) { padding-bottom: var(--chat-bar); }
-  body[data-layout=compact]:has(.fluid .table-rail--bar-pinned) { padding-bottom: var(--chat-sheet); }
   body[data-layout=compact] .fluid:has(.table-rail) > .fluid__main { flex-basis: 100%; }
   body[data-layout=compact] .gm-view__side { display: contents; }
   body[data-layout=compact] .gm-view__side > :not(.table-rail) { flex: 1 1 340px; min-width: 0; }

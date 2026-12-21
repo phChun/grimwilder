@@ -2640,7 +2640,11 @@ a.party-card__name:hover { color: var(--link); text-decoration: underline; }
 .party-card__harm--none { color: var(--muted); }
 .party-card__currency,
 .party-card__uses { margin: 0; font-size: 0.9rem; color: var(--text-soft); }
-.party-card__picks { margin: 0; font-size: 0.9rem; color: var(--grim); } /* red, like a form's error: something still to do */
+/* Picks still to make: a red alert with a count beside the name (red, like a form's error: something still to do), listing them on click. */
+.party-card__picks { align-self: center; margin-right: auto; }
+.party-card__picks .party-card__picks-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: auto; min-width: var(--tap); padding: 0 8px; border-color: var(--grim-line); background: var(--grim-bg); color: var(--grim); font-weight: 700; }
+.party-card__picks .party-card__picks-toggle:hover { border-color: var(--grim-ring); color: var(--grim); }
+.party-card__picks-list { margin: 0; padding-left: 1.2em; color: var(--text-soft); }
 .party-card__goals { margin: 0; font-size: 0.9rem; color: var(--muted); }
 .party-card__pools { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .party-card .button_to { margin: 0; }

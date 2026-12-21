@@ -3,9 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // The Compact layout (identities.layout, on <body data-layout>): on a big
 // screen the table's rail sits along the bottom of the page as one bar: a
 // count of unread lines and the newest one, Show, suspense, and the tools.
-// Opening it adds the lines and the composer above the bar, over the page;
-// pinning it keeps it open and moves the page up out of its way (CSS pads
-// the body). Open and pinned are kept per campaign in this browser,
+// Opening it adds the lines and the composer above the bar, over the page.
+// Whether it's open is kept per campaign in this browser,
 // so the chat stays as you left it from page to page. Elsewhere (Classic, or a
 // narrow window) CSS ignores all of this and the rail is the usual column.
 //
@@ -15,7 +14,7 @@ import { Controller } from "@hotwired/stimulus"
 // own count; clicking one opens the chat on that conversation (the feed picks
 // it in Show, and says so back with feed:filtered).
 export default class extends Controller {
-  static targets = ["bar", "toggle", "count", "latest", "pin", "face", "views", "journals", "journalFrame", "journalButton"]
+  static targets = ["bar", "toggle", "count", "latest", "face", "views", "journals", "journalFrame", "journalButton"]
   static values = { key: String }
 
   connect() {
@@ -28,7 +27,7 @@ export default class extends Controller {
     if (this.docked() && this.element.querySelector(".feed__filter-select")?.value === "all") this.dispatch("thread", { detail: { view: "story" } })
     this.onKey = (event) => {
       if (event.key === "Escape" && this.hasJournalsTarget && !this.journalsTarget.hidden) return this.toggleJournals()
-      if (event.key === "Escape" && this.state.open && !this.state.pinned && this.docked()) this.fold()
+      if (event.key === "Escape" && this.state.open && this.docked()) this.fold()
     }
     document.addEventListener("keydown", this.onKey)
   }
@@ -49,15 +48,9 @@ export default class extends Controller {
   }
 
   fold({ focus = this.barTarget } = {}) {
-    this.state = { open: false, pinned: false }
+    this.state = { open: false }
     this.changed()
     focus.focus({ preventScroll: true })
-  }
-
-  togglePin() {
-    this.state.pinned = !this.state.pinned
-    this.state.open = true
-    this.changed()
   }
 
   // The journal drawer: over the page, above the bar or the open chat. Its
@@ -130,9 +123,8 @@ export default class extends Controller {
 
   // Also after a morph, which renders the rail's classes as the server sent them.
   apply() {
-    const { open, pinned } = this.state
+    const { open } = this.state
     this.element.classList.toggle("table-rail--bar-open", open)
-    this.element.classList.toggle("table-rail--bar-pinned", pinned)
     if (this.hasJournalsTarget) {
       const journals = !this.journalsTarget.hidden
       this.element.classList.toggle("table-rail--journals", journals)
@@ -144,12 +136,6 @@ export default class extends Controller {
       this.toggleTarget.setAttribute("aria-label", label)
       this.toggleTarget.dataset.tip = label
       this.toggleTarget.setAttribute("aria-expanded", open)
-    }
-    if (this.hasPinTarget) {
-      this.pinTarget.setAttribute("aria-pressed", pinned)
-      const label = pinned ? "Unpin: let the chat float over the page" : "Pin the chat open"
-      this.pinTarget.setAttribute("aria-label", label)
-      this.pinTarget.dataset.tip = label
     }
   }
 
@@ -185,9 +171,9 @@ export default class extends Controller {
   load() {
     try {
       const saved = JSON.parse(localStorage.getItem(this.storageKey))
-      if (saved) return { open: !!saved.open, pinned: !!saved.pinned }
+      if (saved) return { open: !!saved.open }
     } catch {}
-    return { open: false, pinned: false }
+    return { open: false }
   }
 
   save() {

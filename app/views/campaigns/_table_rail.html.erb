@@ -50,19 +50,16 @@
         <span class="<%= class_names("avatar", "avatar--gm": member.gm?) %>" role="img" aria-label="<%= member.identity.display_name %>" data-label="<%= member.identity.display_name %>" data-presence-identity="<%= member.identity_id %>" data-presence-name="<%= member.identity.display_name %>"><%= initial(member.identity.display_name) %></span>
       <% end %>
     </span>
-    <%# Compact layout only, in the bar: the GM's Share a file and Poll, the journal drawer, the dice, then pin (keeps the chat open and moves the page up out of its way) and open or fold. %>
+    <%# Compact layout only, in the bar: the GM's Share a file and Poll, the journal drawer, the dice, then open or fold. %>
     <span class="table-rail__dock">
       <% if gm_view && !campaign.archived? %>
         <%= link_to new_campaign_handout_path(campaign), class: "table-rail__tool table-rail__tool--gm", data: { turbo_frame: "modal", tip: "Share a file: show the table an image" } do %><%= icon(:image, size: 18) %><span class="table-rail__tool-text">Share a file</span><% end %>
         <%= link_to new_campaign_question_path(campaign), class: "table-rail__tool table-rail__tool--gm", data: { turbo_frame: "modal", tip: "Poll: ask the players; only you see the answers" } do %><%= icon(:poll, size: 18) %><span class="table-rail__tool-text">Poll</span><% end %>
       <% end %>
-      <% unless playing_as %>
       <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" data-tip="<%= gm ? "Journals: read the players' journals" : "Journal: your notes for this campaign" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
-      <% end %>
       <% if campaign.playable? %>
         <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", data: { turbo_frame: "modal", tip: "Dice: roll any dice, read like a story roll" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
       <% end %>
-      <button type="button" class="table-rail__dock-button" aria-pressed="false" aria-label="Pin the chat open" data-tip="Pin the chat open" data-chat-bar-target="pin" data-action="chat-bar#togglePin"><%= icon(:pin, size: 18) %></button>
       <button type="button" class="table-rail__dock-button table-rail__toggle" aria-label="Open the table chat" data-tip="Open the table chat" data-chat-bar-target="toggle" data-action="chat-bar#toggle"><%= icon(:chevron, size: 18) %></button>
     </span>
   </div>
@@ -171,7 +168,6 @@
       </div>
     <% end %>
   <% end %>
-  <% unless playing_as %>
   <%# The journal drawer (Compact layout only): floats above the bar or the open chat, loaded each time it opens. Permanent, so a morph leaves it open and as it was. %>
   <section id="<%= prefix %>_journals" class="table-rail__drawer" aria-labelledby="<%= prefix %>_journals_title" hidden data-turbo-permanent data-chat-bar-target="journals">
     <header class="table-rail__drawer-head">
@@ -182,5 +178,4 @@
       <p class="field__hint">Opening the journal…</p>
     </turbo-frame>
   </section>
-  <% end %>
 </section>

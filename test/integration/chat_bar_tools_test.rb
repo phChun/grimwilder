@@ -162,7 +162,7 @@ class ChatBarPlayingTest < ActionDispatch::IntegrationTest
     assert_select ".composer input[type=hidden][name=voice][value=?]", "character-#{@bram.id}"
     assert_select ".composer input[name=voice][value=narration]", 0
     assert_select ".table-rail__tool--gm", 0
-    assert_select "button[data-action='chat-bar#toggleJournals']", 0
+    assert_select ".table-rail__dock button[data-action='chat-bar#toggleJournals']", /Journals/, "the GM's journals, to write in"
     assert_select ".table-rail__dock a[href=?]", new_campaign_custom_roll_path(@campaign)
     assert_select ".feed__filter-select option[value=story][data-placeholder=?]", "What does Bram say?"
 
