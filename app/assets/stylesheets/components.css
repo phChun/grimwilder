@@ -3871,3 +3871,16 @@ a.chip--gm-move { cursor: pointer; text-decoration: none; }
 .custom-roll-form__dice .stepper { flex-direction: column; align-items: flex-start; }
 .custom-roll-form__dice .stepper__label { flex: none; }
 
+
+/* What's new (whats_new/show): updates in the modal once, and on their own page, read like a plain write-up: a heading per update, a subheading and a paragraph per highlight. */
+.whats-new { display: grid; gap: var(--space-5); max-width: 40rem; }
+.whats-new__entry { display: grid; gap: var(--space-2); }
+.whats-new__title { margin: 0; font-family: var(--font-display); font-size: 1.35rem; }
+.whats-new__date { margin: 0; color: var(--muted); font-size: 13px; }
+.whats-new__highlights { display: grid; gap: var(--space-4); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+/* Each highlight: its title in the primary colour (ember), bold and larger, over what it is, with a rule between highlights. */
+.whats-new__highlight + .whats-new__highlight { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.whats-new__highlight p { margin: 4px 0 0; }
+.whats-new__highlight-title { margin: 0; color: var(--ember); font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+.whats-new__link { display: inline-block; margin-top: 4px; }
+.whats-new__actions { display: flex; justify-content: flex-end; }

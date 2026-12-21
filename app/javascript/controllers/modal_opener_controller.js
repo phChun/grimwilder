@@ -7,9 +7,14 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static values = { url: String }
 
+  // After this frame's paint: landing from a form's redirect, Turbo is still
+  // finishing the visit, and a frame load started now can be dropped.
   connect() {
-    const frame = document.getElementById("modal")
-    if (frame && this.urlValue) frame.src = this.urlValue
+    const url = this.urlValue
     this.element.remove()
+    requestAnimationFrame(() => setTimeout(() => {
+      const frame = document.getElementById("modal")
+      if (frame && url) frame.src = url
+    }))
   }
 }

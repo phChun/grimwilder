@@ -121,6 +121,7 @@ Rails.application.routes.draw do
     end
   end
 
+  resource :whats_new, only: :show, controller: "whats_new" # updates, once in a popup and always here (WhatsNew)
   get "sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: "xml" }
 
   # "I'm interested", while sign-ups are closed: the form, then thanks.
