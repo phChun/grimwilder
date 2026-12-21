@@ -1,29 +1,31 @@
 <% content_for :title, "Journals · #{Current.campaign.name}" %>
 
-<%# The GM's list of the players' journals: the shared ones to read, and who keeps theirs private. %>
+<%# The GM's list of the characters' journals: the shared ones to read, which are kept private, and the GM's own characters'. %>
 <header class="page-header">
   <p class="eyebrow"><%= link_to Current.campaign.name, campaign_path(Current.campaign) %></p>
   <h1>Journals</h1>
-  <p class="page-header__lede">Each player keeps a journal. You can read the ones they share with you, and add pages of your own to any of them.</p>
+  <p class="page-header__lede">Each character keeps a journal. You can read the ones their players share with you, and add pages of your own to any of them.</p>
 </header>
 
-<% if @players.any? %>
+<% if @journals.any? %>
   <ul class="journal-list">
-    <% @players.each do |player| %>
-      <% written = player.journal_pages %>
+    <% @journals.each do |journal| %>
+      <% character = journal.character %>
+      <% own = journal.own?(Current.membership) %>
+      <% written = journal.pages.to_a %>
       <li class="card journal-list__item">
-        <span class="journal-list__name"><%= player.identity.display_name %></span>
-        <% if !player.journal_shared? %>
+        <span class="journal-list__name"><%= character.name %> <small class="field__hint"><%= own ? "yours" : journal.membership.identity.display_name %></small></span>
+        <% if !own && !journal.membership.journal_shared? %>
           <span class="field__hint">Kept private</span>
         <% elsif written.empty? %>
           <span class="field__hint">Nothing written yet</span>
         <% else %>
           <span class="field__hint"><%= pluralize(written.size, "page") %> · last written <%= time_ago_in_words(written.map(&:updated_at).max) %> ago</span>
         <% end %>
-        <%= link_to "Open", campaign_journal_path(Current.campaign, player), class: "button button--small", "aria-label": "Open #{player.identity.display_name}'s journal" %>
+        <%= link_to "Open", campaign_journal_path(Current.campaign, character), class: "button button--small", "aria-label": "Open #{character.name}'s journal" %>
       </li>
     <% end %>
   </ul>
 <% else %>
-  <p class="field__hint">No players have joined yet.</p>
+  <p class="field__hint">No characters at the table yet.</p>
 <% end %>

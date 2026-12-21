@@ -16,19 +16,20 @@ class CharacterSecretTest < ActiveSupport::TestCase
     assert_nil played.secret, "a played sheet, which the table reads, never carries one"
   end
 
-  test "running an adventure carries the secret to the campaign's character, and picking it delivers it to the player's journal" do
+  test "running an adventure carries the secret to the campaign's character, and picking it delivers it to the character's journal" do
     bell = @tess.adventures.create!(title: "The Drowned Bell")
     @tess.characters.create!(name: "Maud", path: "Fighter", adventure: bell, brawn: 3, agility: 2, wits: 2, presence: 1, secret: "She rang the bell.")
     campaign = bell.run!(gm: @tess)
     maud = campaign.characters.up_for_grabs.sole
     assert_equal "She rang the bell.", maud.secret
     membership = campaign.memberships.create!(identity: @pip, role: "player")
-    page = membership.journal_pages.find_by!(title: JournalPage::SECRETS)
-    page.update!(body: "Pip's own note.")
+    page = maud.journal.pages.find_by!(title: JournalPage::SECRETS)
+    page.update!(body: "The GM's note.")
 
     maud.claim!(by: @pip)
 
-    assert_equal "Pip's own note.\n\nShe rang the bell.", page.reload.body
+    assert_equal "The GM's note.\n\nShe rang the bell.", page.reload.body
+    assert_equal membership, page.membership, "the journal goes to the player with Maud"
     assert_nil maud.reload.secret, "off the sheet once delivered"
     assert page.by_gm? && !page.locked?, "the GM sees it too"
   end
@@ -44,18 +45,18 @@ class CharacterSecretTest < ActiveSupport::TestCase
     assert_equal "She rang the bell.", copy.pregens.sole.secret
   end
 
-  test "a character picked with no secret leaves the journal alone, and a missing Character Secrets page is made" do
-    @tibbs = characters(:tibbs)
-    @tibbs.release!(by: @gwen)
-    membership = memberships(:pip_player)
-    assert_no_difference -> { membership.journal_pages.count } do
-      @tibbs.claim!(by: @pip)
-    end
+  test "a character picked with no secret keeps its journal as it was, and a missing Character Secrets page is made" do
+    tibbs = characters(:tibbs)
+    tibbs.release!(by: @gwen)
+    before = tibbs.journal.pages.pluck(:id, :body)
+    tibbs.claim!(by: @pip)
+    assert_equal before, tibbs.reload.journal.pages.pluck(:id, :body)
+    assert_equal memberships(:pip_player), tibbs.journal.membership
 
-    @tibbs.release!(by: @gwen)
-    @tibbs.update!(secret: "Owes the miller.")
-    membership.journal_pages.delete_all
-    @tibbs.claim!(by: @pip)
-    assert_equal [ [ JournalPage::SECRETS, "Owes the miller." ] ], membership.journal_pages.reload.pluck(:title, :body)
+    tibbs.release!(by: @gwen)
+    tibbs.update!(secret: "Owes the miller.")
+    tibbs.journal.pages.delete_all
+    tibbs.claim!(by: @pip)
+    assert_equal [ [ JournalPage::SECRETS, "Owes the miller." ] ], tibbs.reload.journal.pages.pluck(:title, :body)
   end
 end

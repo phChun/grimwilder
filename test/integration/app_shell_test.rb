@@ -129,7 +129,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
 
     assert_select ".tabs__link[aria-current=page][href=?]", character_path(characters(:tibbs)), "My character"
     assert_select "nav.tabs[aria-label=Main] > a.tabs__link", count: 7
-    assert_select ".tabs__link[href=?]", campaign_journal_path(@campaign, memberships(:pip_player)), "Journal"
+    assert_select ".tabs__link[href=?]", campaign_journal_path(@campaign, characters(:tibbs)), "Journal"
     assert_select ".tabs__link", text: "Party", count: 0
   end
 

@@ -1,21 +1,21 @@
-<%# The journal drawer's contents, in its lazy frame (campaigns/_table_rail). A player: their own pages. The GM: a fold per player (one open at a time), each with the pages the GM may read. Pages fold open to read, with Edit where it's allowed; New page and the whole journal open as usual. %>
+<%# The journal drawer's contents, in its lazy frame (campaigns/_table_rail): on a sheet, that character's journal; elsewhere a fold per character's journal the viewer may read (one open at a time), each with the pages the GM may read. Pages fold open to read, with Edit where it's allowed; New page and the whole journal open as usual. %>
 <turbo-frame id="journal_drawer" target="_top">
   <% if @journals.empty? %>
-    <p class="empty">No players have joined yet. Each keeps a journal here once they do.</p>
+    <p class="empty">No journals yet. Each character at the table keeps one.</p>
   <% end %>
   <% @journals.each_with_index do |journal, index| %>
-    <% own = journal.membership == Current.membership %>
+    <% own = journal.own?(Current.membership) %>
     <% pages = journal.pages_for(Current.membership).to_a %>
-    <% name = journal.membership.identity.display_name %>
+    <% name = journal.character.name %>
     <details class="journal-drawer__journal" name="journal-drawer"<% if index.zero? %> open<% end %>>
       <summary class="gm-fold__summary journal-drawer__summary">
-        <span class="journal-drawer__name"><%= own ? "Your journal" : name %> <small class="field__hint"><%= pluralize(pages.size, "page") %><%= " · kept private" if !own && !journal.membership.journal_shared? %></small></span>
+        <span class="journal-drawer__name"><%= name %><% unless own %> <small class="field__hint">· <%= journal.membership.identity.display_name %></small><% end %> <small class="field__hint"><%= pluralize(pages.size, "page") %><%= " · kept private" if !own && !journal.membership.journal_shared? %></small></span>
         <%= icon(:chevron, size: 16) %>
       </summary>
       <div class="stack journal-drawer__pages">
         <p class="journal-drawer__actions">
-          <%= link_to "New page", new_campaign_journal_page_path(journal.campaign, journal.membership), class: "button button--small" %>
-          <%= link_to "Open the journal", campaign_journal_path(journal.campaign, journal.membership), class: "button button--small button--ghost" %>
+          <%= link_to "New page", new_campaign_journal_page_path(journal.campaign, journal.character), class: "button button--small" %>
+          <%= link_to "Open the journal", campaign_journal_path(journal.campaign, journal.character), class: "button button--small button--ghost" %>
         </p>
         <% if pages.any? %>
           <%= render partial: "campaigns/journals/page", collection: pages, as: :page, locals: { journal: journal, viewer: Current.membership, compact: true } %>

@@ -256,8 +256,13 @@
     </section>
     </div>
 
+    <%# Compact (identities.layout): what looms heads the talents' column, and the journal is the chat bar's, so the sheet has no Journal card. %>
+    <% compact = Current.identity&.layout_compact? %>
     <div class="sheet__columns">
     <div class="sheet__column sheet__column--talents">
+    <% if compact && @table_pools %>
+      <%= render "characters/table_rolls", campaign: campaign, pools: @table_pools, my_characters: @speakers.to_a %>
+    <% end %>
     <details id="talents" class="card sheet-fold" data-controller="talent-fold" data-details-memory-target="section" data-section="character-<%= @character.id %>-talents" data-phone-open="true" open>
       <%# Talents still to take (its level allows more, or Eldritch Talents to choose): a pill on the title, seen even folded, that goes to choosing them. %>
       <% to_take = editable ? @character.talents_to_choose + @character.eldritch_talents_to_choose : 0 %>
@@ -342,10 +347,10 @@
 
     <div class="sheet__column sheet__column--table">
     <%# Then, folded until opened: what looms, the journal, arcana and table rules, the story. Who they are last, open. Story and Who are each a card the owner edits in place on its own path (Characters::StoriesController, Characters::ProfilesController). %>
-    <% if @table_pools %>
+    <% if !compact && @table_pools %>
       <%= render "characters/table_rolls", campaign: campaign, pools: @table_pools, my_characters: @speakers.to_a %>
     <% end %>
-    <%= render "characters/journal", character: @character, viewer: @membership %>
+    <%= render "characters/journal", character: @character, viewer: @membership unless compact %>
     <%= render "characters/arcana", character: @character, tends: tends, pools: talent_pools %>
     <%= render "characters/rule_pools", character: @character, pools: talent_pools, tends: tends %>
     </div>
@@ -366,6 +371,6 @@
   </div>
 
   <% if campaign %>
-    <%= render "campaigns/table_rail", view: "talk", campaign: campaign, membership: @membership, feed: @feed, speakers: @speakers, speaker: (@character if editable && @character.active?), suspense: true, classes: "fluid__rail" %>
+    <%= render "campaigns/table_rail", view: "talk", campaign: campaign, membership: @membership, feed: @feed, speakers: @speakers, speaker: (@character if editable && @character.active?), sheet: @character, suspense: true, classes: "fluid__rail" %>
   <% end %>
 </div>

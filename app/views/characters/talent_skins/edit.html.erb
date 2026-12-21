@@ -1,0 +1,28 @@
+<% content_for :title, "Re-skin #{@talent.name} · #{@character.name}" %>
+
+<%# Re-skinning a talent (Character::TalentSkins): its own page, and from the talent card's ⋯ a modal (shared/_frame_modal). The form targets _top, so saving refreshes the sheet. %>
+<%= turbo_frame_tag "modal" do %>
+  <header class="page-header">
+    <p class="eyebrow"><%= link_to @character.name, character_path(@character) %></p>
+    <h1><%= @talent.skinned? ? "Edit re-skin" : "Re-skin #{@talent.name}" %></h1>
+    <p class="page-header__lede">Rename it and describe it your way, like a wizard's Bulwark as a magical shield (pg. 53). The rules stay the book's. Leave a field blank to use the book's.</p>
+  </header>
+  <%= form_with url: character_talent_skin_path(@character, @talent.key), method: :patch, scope: :skin, class: "stack talent-skin__form", data: { turbo_frame: "_top" } do |form| %>
+    <div class="field">
+      <%= form.label :name, "Name", class: "field__label", for: "skin-name" %>
+      <%= form.text_field :name, id: "skin-name", value: @talent.skin["name"], placeholder: @talent.book.name, maxlength: Character::TalentSkins::LIMITS["name"], autocomplete: "off", class: "field__input" %>
+    </div>
+    <div class="field">
+      <%= form.label :summary, "One-line summary", class: "field__label", for: "skin-summary" %>
+      <%= form.text_field :summary, id: "skin-summary", value: @talent.skin["summary"], placeholder: @talent.book.summary, maxlength: Character::TalentSkins::LIMITS["summary"], autocomplete: "off", class: "field__input" %>
+    </div>
+    <div class="field">
+      <%= form.label :text, "Description", class: "field__label", for: "skin-text" %>
+      <%= form.text_area :text, id: "skin-text", value: @talent.skin["text"], rows: 8, maxlength: Character::TalentSkins::LIMITS["text"], placeholder: "How it looks and feels for this character.", class: "field__input" %>
+    </div>
+    <%= form.submit "Save re-skin", class: "button button--primary" %>
+  <% end %>
+  <% if @talent.skinned? %>
+    <%= button_to "Back to the book's", character_talent_skin_path(@character, @talent.key), method: :delete, class: "button button--ghost", form: { data: { turbo_frame: "_top" } } %>
+  <% end %>
+<% end %>

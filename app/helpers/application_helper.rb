@@ -104,7 +104,9 @@ module ApplicationHelper
         when 1 then [ "My character", sheets.first[1], sheets.first[2] ]
         else [ "My characters", sheets, sheets.any?(&:last) ]
         end
-      journal = [ "Journal", campaign_journal_path(campaign, membership), controller_path.start_with?("campaigns/journals") ]
+      # Journal: the sheet you're on's, else your first character's (journals#index sends you there).
+      here = (@character if controller_path == "characters" && membership.seated_characters.include?(@character))
+      journal = ([ "Journal", here ? campaign_journal_path(campaign, here) : campaign_journals_path(campaign), controller_path.start_with?("campaigns/journals") ] if sheets.any?)
       [ this_one, mine, journal, log ].compact
     end
   end

@@ -27,7 +27,8 @@ Rails.application.routes.draw do
       end
       resource :talent_list, only: :update
       resources :talents, only: %i[ new create destroy ] do
-        resource :skin, only: %i[ update destroy ], controller: "talent_skins"
+        resource :skin, only: %i[ edit update destroy ], controller: "talent_skins"
+        resource :pool_names, only: %i[ edit update ], controller: "talent_pool_names"
         resource :choices, only: %i[ edit update ], controller: "talent_choices"
         resource :roll, only: :create, controller: "talent_rolls"
         resource :push, only: :create, controller: "talent_pushes"
@@ -174,7 +175,7 @@ Rails.application.routes.draw do
         resource :placement, only: :create, module: :challenges # a planned challenge becomes a pool on the table
       end
       resource :journal_drawer, only: :show # the Compact layout's journal drawer, from the chat bar
-      resources :journals, only: %i[ index show update ] do # by membership: a player's journal
+      resources :journals, only: %i[ index show update ] do # by character: a character's journal at the table
         resources :pages, only: %i[ new show create update destroy ], module: :journals do
           resource :favorite, only: %i[ create destroy ], module: :pages # the player stars it
         end

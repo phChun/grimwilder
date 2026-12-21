@@ -1,14 +1,15 @@
-# A page of a player's journal (Journal), with an optional title. The player
+# A page of a character's journal (Journal), with an optional title. The player
 # writes most and stars the ones they want on top (favorite). A GM may add one
 # (by_gm), say for a secret or a backstory, and lock it so the player can read
 # it but not change it; unlocked, both write in it, like Character Secrets,
-# which every player starts with.
+# which every journal starts with (Journal#secrets_page).
 class JournalPage < ApplicationRecord
   BODY_LIMIT = 10_000
   TITLE_LIMIT = 100
   SECRETS = "Character Secrets"
 
   belongs_to :membership
+  belongs_to :character, optional: true # nil only for pages written before journals were by character, until one is seated
 
   # How the journal lists them (Journal::SORTS): starred then newest, in the
   # order written, or the latest changed first.
@@ -25,11 +26,6 @@ class JournalPage < ApplicationRecord
   validate :has_a_title_or_words
 
   before_save { self.locked = false unless by_gm }
-
-  # Every player's first page: Character Secrets, for the GM and the player both.
-  def self.start_for!(membership)
-    membership.journal_pages.create!(title: SECRETS, by_gm: true, favorite: true)
-  end
 
   # Its title, or the day it was started for an untitled one.
   def heading

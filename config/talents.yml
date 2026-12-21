@@ -280,9 +280,9 @@
     page: 61
     casts: rite
     uses:
-    - { key: major-rite, label: Major rite, pool: 6, pool_kind: power, per: session, drop_first: true, growth: { 3: 1, 6: 1 } }
-    - { key: minor-rite-1, label: Minor rite, pool: 4, pool_kind: power, per: session, drop_first: true, growth: { 3: 1, 6: 1 } }
-    - { key: minor-rite-2, label: Second minor rite, pool: 4, pool_kind: power, per: session, drop_first: true, growth: { 3: 1, 6: 1 } }
+    - { key: major-rite, label: Major rite, pool: 6, pool_kind: power, per: session, drop_first: true, growth: { 3: 1, 6: 1 }, nameable: true }
+    - { key: minor-rite-1, label: Minor rite, pool: 4, pool_kind: power, per: session, drop_first: true, growth: { 3: 1, 6: 1 }, nameable: true }
+    - { key: minor-rite-2, label: Second minor rite, pool: 4, pool_kind: power, per: session, drop_first: true, growth: { 3: 1, 6: 1 }, nameable: true }
   talents:
   - name: Blessed
     summary: "Once a session, your god lets you re-roll a roll you just made, without thorns. Spark on a perfect."

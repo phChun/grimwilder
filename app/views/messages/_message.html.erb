@@ -1,22 +1,24 @@
 <%# locals: (message:) %>
 <%# One chat line in the table's rail, by kind. It renders once for everyone (in a broadcast), so it reads nothing per viewer: feed_controller.js puts your own lines on the right, and the delete button shows on every line in the GM's rail and on your own lines in anyone's (CSS, not once the campaign is archived; the server checks too). Other copies carry it hidden: a broadcast can't tell who's watching. %>
+<%# ⋯ after the line's time, toggling a small popup with Delete (no title: it's one button): a top-layer popover (line_menu_controller.js), since the chat's scroller would clip a floating panel. Its Delete submits the form after the line (form=), since a form can't sit in the head's <p>. Shown by CSS to whoever may delete the line. %>
+<% more = capture do %><% if message.persisted? %><span class="chat-line__more" data-controller="line-menu"><button type="button" class="chat-line__more-toggle" aria-label="More for this line" aria-expanded="false" popovertarget="menu_<%= dom_id(message) %>" data-line-menu-target="toggle"><%= icon(:more, size: 16) %></button><span class="chat-line__menu" id="menu_<%= dom_id(message) %>" popover data-line-menu-target="panel" data-action="toggle->line-menu#toggled"><button type="submit" class="button button--delete chat-line__delete" form="delete_<%= dom_id(message) %>" aria-label="Delete this line">Delete</button></span></span><% end %><% end %>
 <% time = capture do %><time class="feed-item__time" datetime="<%= message.created_at.iso8601 %>" data-controller="local-time" data-action="turbo:morph@document->local-time#render"><%= message.created_at.utc.strftime("%H:%M UTC") %></time><% end %>
 <li id="<%= dom_id(message) %>" class="<%= class_names("feed-item", "chat-line", "chat-line--#{message.kind.dasherize}", "feed-item--story": message.story?, "feed-item--talk": message.talk?, "feed-item--private": message.whisper?) %>" data-identity="<%= message.identity_id %>" data-kind="<%= message.kind %>" data-from="<%= message.from_side %>" data-to="<%= message.to_side %>">
   <% case message.kind %>
   <% when "narration" %>
     <div class="chat-line__card chat-line__card--narration">
-      <p class="chat-line__label">GM · Cut to <%= time %></p>
+      <p class="chat-line__label">GM · Cut to <%= time %><%= more %></p>
       <div class="chat-line__body chat-line__body--voice"><%= chat_format(message.body) %></div>
     </div>
   <% when "npc" %>
-    <p class="chat-line__head"><strong class="chat-line__who chat-line__who--npc"><%= message.name %></strong> <span class="chat-line__note">voiced by GM</span> <%= time %></p>
+    <p class="chat-line__head"><strong class="chat-line__who chat-line__who--npc"><%= message.name %></strong> <span class="chat-line__note">voiced by GM</span> <%= time %><%= more %></p>
     <div class="chat-line__bubble chat-line__bubble--npc chat-line__body chat-line__body--voice">“<%= chat_format(message.body) %>”</div>
   <% when "in_character" %>
-    <p class="chat-line__head"><strong class="chat-line__who chat-line__who--character"><%= message.name %></strong> <span class="chat-line__note">in character · <%= message.identity.display_name %></span> <%= time %></p>
+    <p class="chat-line__head"><strong class="chat-line__who chat-line__who--character"><%= message.name %></strong> <span class="chat-line__note">in character · <%= message.identity.display_name %></span> <%= time %><%= more %></p>
     <div class="chat-line__bubble chat-line__bubble--character chat-line__body chat-line__body--voice">“<%= chat_format(message.body) %>”</div>
   <% when "handout" %>
     <div class="chat-line__card chat-line__card--handout">
-      <p class="chat-line__label">GM · Handout <%= time %></p>
+      <p class="chat-line__label">GM · Handout <%= time %><%= more %></p>
       <% if message.image.attached? %>
         <a class="chat-line__handout" href="<%= campaign_message_image_path(message.campaign_id, message) %>" target="_blank" rel="noopener">
           <img src="<%= campaign_message_image_path(message.campaign_id, message) %>" alt="<%= message.body.presence || "The GM's handout" %> (opens full size)" loading="lazy">
@@ -29,13 +31,13 @@
     <div class="chat-line__card chat-line__card--whisper">
       <p class="visually-hidden"><%= message.name %> to <%= message.recipient_name || "the GM" %>, privately</p>
       <div class="chat-line__body"><%= chat_format(message.body) %></div>
-      <p class="chat-line__whisper-time"><%= time %></p>
+      <p class="chat-line__whisper-time"><%= time %><%= more %></p>
     </div>
   <% else %>
-    <p class="chat-line__head"><strong class="chat-line__who"><%= message.name %></strong> <%= time %></p>
+    <p class="chat-line__head"><strong class="chat-line__who"><%= message.name %></strong> <%= time %><%= more %></p>
     <div class="chat-line__bubble chat-line__body"><%= chat_format(message.body) %></div>
   <% end %>
   <% if message.persisted? %>
-    <%= button_to campaign_message_path(message.campaign_id, message), method: :delete, class: "chat-line__delete", "aria-label": "Delete this line", title: "Delete this line", form: { class: "chat-line__delete-form", data: { turbo_confirm: "Delete this line from the chat, for everyone?" } } do %><%= icon(:close, size: 14) %><% end %>
+    <%= button_to "Delete", campaign_message_path(message.campaign_id, message), method: :delete, hidden: true, form: { id: "delete_#{dom_id(message)}", class: "chat-line__delete-form", hidden: true, data: { turbo_confirm: "Delete this line from the chat, for everyone?" } } %>
   <% end %>
 </li>

@@ -3,9 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // The Compact layout (identities.layout, on <body data-layout>): on a big
 // screen the table's rail sits along the bottom of the page as one bar: a
 // count of unread lines and the newest one, Show, suspense, and the tools.
-// Opening it adds the lines and the composer above the bar, over the page;
-// pinning it keeps it open and moves the page up out of its way (CSS pads
-// the body). Open and pinned are kept per campaign in this browser,
+// Opening it adds the lines and the composer above the bar, over the page.
+// Whether it's open is kept per campaign in this browser,
 // so the chat stays as you left it from page to page. Elsewhere (Classic, or a
 // narrow window) CSS ignores all of this and the rail is the usual column.
 //
@@ -15,7 +14,7 @@ import { Controller } from "@hotwired/stimulus"
 // own count; clicking one opens the chat on that conversation (the feed picks
 // it in Show, and says so back with feed:filtered).
 export default class extends Controller {
-  static targets = ["bar", "toggle", "count", "latest", "pin", "face", "views", "journals", "journalFrame", "journalButton"]
+  static targets = ["bar", "toggle", "count", "latest", "face", "views", "journals", "journalFrame", "journalButton", "journalTitle"]
   static values = { key: String }
 
   connect() {
@@ -28,7 +27,7 @@ export default class extends Controller {
     if (this.docked() && this.element.querySelector(".feed__filter-select")?.value === "all") this.dispatch("thread", { detail: { view: "story" } })
     this.onKey = (event) => {
       if (event.key === "Escape" && this.hasJournalsTarget && !this.journalsTarget.hidden) return this.toggleJournals()
-      if (event.key === "Escape" && this.state.open && !this.state.pinned && this.docked()) this.fold()
+      if (event.key === "Escape" && this.state.open && this.docked()) this.fold()
     }
     document.addEventListener("keydown", this.onKey)
   }
@@ -49,47 +48,57 @@ export default class extends Controller {
   }
 
   fold({ focus = this.barTarget } = {}) {
-    this.state = { open: false, pinned: false }
+    this.state = { open: false }
     this.changed()
     focus.focus({ preventScroll: true })
   }
 
-  togglePin() {
-    this.state.pinned = !this.state.pinned
-    this.state.open = true
-    this.changed()
-  }
-
-  // The journal drawer: over the page, above the bar or the open chat. Its
-  // frame loads the first time (then reloads each time, so it's fresh).
+  // The journal drawer: over the page, above the bar or the open chat. It
+  // loads what the Journal button says (this sheet's journal, or all of
+  // them), fresh each time it opens. The drawer is permanent, so it keeps
+  // the page it opened on; the button is this page's.
   toggleJournals() {
     const open = this.journalsTarget.hidden
     this.journalsTarget.hidden = !open
     this.apply()
     if (open) {
+      const button = this.journalButtonTargets[0]
       const frame = this.journalFrameTarget
-      if (frame.src) frame.reload()
-      else frame.src = frame.dataset.src
+      const src = new URL(button.dataset.journalSrc, location.href).href
+      if (this.hasJournalTitleTarget) this.journalTitleTarget.textContent = button.dataset.journalTitle
+      if (frame.src === src) frame.reload()
+      else frame.src = src
       this.journalsTarget.querySelector(".close-button")?.focus({ preventScroll: true })
     }
   }
 
-  // A conversation's face, and Story, Table talk or Dice, toggle the chat:
-  // the view that's open folds it; any other opens the chat on that view.
+  // A conversation in the list beside the history: switch to it.
   openThread(event) {
-    if (this.choose(event.currentTarget.dataset.thread, event.currentTarget)) {
-      this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
-    }
+    this.dispatch("thread", { detail: { view: event.currentTarget.dataset.thread } })
+    this.element.querySelector(".composer__input")?.focus({ preventScroll: true })
   }
 
-  // On click, not change: clicking the view already picked changes nothing.
+  // Story, Table talk, Dice or Private toggle the chat: the view that's open
+  // folds it; any other opens the chat on that view. Private opens the last
+  // conversation you were in, else the first. On click, not change: clicking
+  // the view already picked changes nothing.
   show(event) {
-    this.choose(event.target.value, event.target)
+    const value = event.target.value
+    if (value !== "private") return this.choose(value, event.target)
+
+    const current = this.currentView
+    if (this.state.open && current?.startsWith("private-")) return this.choose(current, event.target)
+    const known = this.faceTargets.map((face) => face.dataset.thread)
+    this.choose(known.includes(this.lastPrivate) ? this.lastPrivate : known[0], event.target)
+  }
+
+  get currentView() {
+    return this.element.querySelector(".feed__filter-select")?.value
   }
 
   // Opens the chat on view, or folds it when that view is already open. True if it opened.
   choose(view, button) {
-    if (this.state.open && view === this.element.querySelector(".feed__filter-select")?.value) {
+    if (this.state.open && view === this.currentView) {
       this.fold({ focus: button })
       return false
     }
@@ -102,16 +111,19 @@ export default class extends Controller {
     return true
   }
 
-  // Show changed: check its button, or light the conversation's face.
+  // Show changed: check its button (Private for any conversation), and light the conversation in the list.
   filtered({ detail: { view } }) {
+    const isPrivate = view.startsWith("private-")
+    if (isPrivate) this.lastPrivate = view
     this.faceTargets.forEach((face) => face.setAttribute("aria-current", face.dataset.thread === view))
-    if (this.hasViewsTarget) this.viewsTarget.querySelectorAll("input").forEach((input) => { input.checked = input.value === view })
+    if (this.hasViewsTarget) this.viewsTarget.querySelectorAll("input").forEach((input) => { input.checked = input.value === view || (isPrivate && input.value === "private") })
   }
 
   // Lines that arrived, or a different count: the newest line and the counts.
   unread({ detail: { total, byView = {} } }) {
+    const privately = Object.entries(byView).reduce((sum, [view, n]) => sum + (view.startsWith("private-") ? n : 0), 0)
     this.element.querySelectorAll(".show-views__count").forEach((count) => {
-      const n = byView[count.dataset.view] || 0
+      const n = count.dataset.view === "private" ? privately : byView[count.dataset.view] || 0
       count.hidden = !n
       count.textContent = n
     })
@@ -130,9 +142,8 @@ export default class extends Controller {
 
   // Also after a morph, which renders the rail's classes as the server sent them.
   apply() {
-    const { open, pinned } = this.state
+    const { open } = this.state
     this.element.classList.toggle("table-rail--bar-open", open)
-    this.element.classList.toggle("table-rail--bar-pinned", pinned)
     if (this.hasJournalsTarget) {
       const journals = !this.journalsTarget.hidden
       this.element.classList.toggle("table-rail--journals", journals)
@@ -144,12 +155,6 @@ export default class extends Controller {
       this.toggleTarget.setAttribute("aria-label", label)
       this.toggleTarget.dataset.tip = label
       this.toggleTarget.setAttribute("aria-expanded", open)
-    }
-    if (this.hasPinTarget) {
-      this.pinTarget.setAttribute("aria-pressed", pinned)
-      const label = pinned ? "Unpin: let the chat float over the page" : "Pin the chat open"
-      this.pinTarget.setAttribute("aria-label", label)
-      this.pinTarget.dataset.tip = label
     }
   }
 
@@ -185,9 +190,9 @@ export default class extends Controller {
   load() {
     try {
       const saved = JSON.parse(localStorage.getItem(this.storageKey))
-      if (saved) return { open: !!saved.open, pinned: !!saved.pinned }
+      if (saved) return { open: !!saved.open }
     } catch {}
-    return { open: false, pinned: false }
+    return { open: false }
   }
 
   save() {

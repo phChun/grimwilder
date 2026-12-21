@@ -5,6 +5,11 @@ class Characters::TalentSkinsController < ApplicationController
 
   before_action :set_character
 
+  # The form, in the modal from the talent card's ⋯.
+  def edit
+    @talent = @character.talent_entry(params[:talent_id])
+  end
+
   def update
     @character.reskin_talent!(params[:talent_id], params.expect(skin: %i[ name summary text ]))
     back_to_talent

@@ -53,13 +53,13 @@ class Campaigns::Journals::PagesController < ApplicationController
       if @character
         character_path(@character, anchor: "journal")
       else
-        campaign_journal_path(Current.campaign, @journal.membership, anchor: anchor)
+        campaign_journal_path(Current.campaign, @journal.character, anchor: anchor)
       end
     end
 
     def set_journal
-      @journal = Current.campaign.memberships.find(params[:journal_id]).journal
-      raise ActiveRecord::RecordNotFound unless @journal.readable_by?(Current.membership)
+      @journal = Current.campaign.characters.find(params[:journal_id]).journal
+      raise ActiveRecord::RecordNotFound unless @journal&.readable_by?(Current.membership)
     end
 
     def set_character

@@ -41,7 +41,7 @@ class ProfileLayoutTest < ActionDispatch::IntegrationTest
 end
 
 class CompactChatBarTest < ActionDispatch::IntegrationTest
-  test "the table's rail carries the compact bar and its pin on every page it's on" do
+  test "the table's rail carries the compact bar on every page it's on, with no pin" do
     gwen = identities(:gwen)
     gwen.update!(layout: "compact")
     sign_in_as gwen
@@ -54,27 +54,32 @@ class CompactChatBarTest < ActionDispatch::IntegrationTest
       assert_select ".table-rail[data-controller~=chat-bar][data-chat-bar-key-value=?]", campaign.id.to_s do
         assert_select "button.table-rail__bar[data-action='chat-bar#toggle']"
         assert_select ".table-rail__dock button.table-rail__toggle[data-action='chat-bar#toggle']"
-        assert_select ".table-rail__dock button[data-action='chat-bar#togglePin'][aria-pressed=false]"
+        assert_select ".table-rail__dock button[data-action='chat-bar#togglePin']", 0
       end
     end
   end
 
-  test "Show in the bar is three buttons, set to the view the rail opens on; the select stays as the truth" do
+  test "Show in the bar is buttons, set to the view the rail opens on; the select stays as the truth" do
     sign_in_as identities(:pip)
     get character_path(characters(:tibbs))
-    assert_equal %w[ story talk dice ], css_select(".show-views input[type=radio]").map { it["value"] }
+    assert_equal %w[ story talk dice private ], css_select(".show-views input[type=radio]").map { it["value"] }
     assert_select ".show-views input[value=talk][checked][data-action='click->chat-bar#show']"
     assert_select ".feed__filter-select option[value=talk][selected]"
   end
 
-  test "each private conversation has a face beside Show, which the docked bar shows" do
+  test "the bar has one Private for every private conversation, listed beside the history to switch" do
     sign_in_as identities(:pip)
     get campaign_path(campaigns(:bramblewood))
 
-    assert_select ".feed__filter .thread-faces--show .thread-face[data-thread='private-gm'][aria-label=?]", "Private with the GM"
-    faces = css_select(".feed__filter .thread-face").map { it["data-thread"] }
+    assert_select ".show-views input[value=private]"
+    assert_select ".show-views .show-views__count[data-view=private]"
+    assert_select ".feed__filter .thread-face", 0, "no faces in the bar"
+    assert_select ".thread-list .thread-face[data-thread='private-gm'][aria-label=?]", "Private with the GM" do
+      assert_select ".thread-face__name", "The GM"
+    end
+    listed = css_select(".thread-list .thread-face").map { it["data-thread"] }
     options = css_select(".feed__filter-select option").map { it["value"] }.grep(/\Aprivate-/)
-    assert_equal options, faces, "a face for every conversation in Show, in its order"
+    assert_equal options, listed, "every conversation in Show, in its order"
   end
 end
 
@@ -88,5 +93,16 @@ class CompactSheetTest < ActionDispatch::IntegrationTest
     assert_select ".sheet__columns > .sheet__column--table > #arcana"
     assert_select ".sheet__columns > .sheet__column--story > #story + #who"
     assert_equal %w[ talents arcana story who ], css_select("#talents, #arcana, #story, #who").map { it["id"] }
+    assert_select "#journal"
+  end
+
+  test "in Compact, what looms heads the talents' column, and the journal is the chat bar's, not a card" do
+    identities(:pip).update!(layout: "compact")
+    sign_in_as identities(:pip)
+    get character_path(characters(:tibbs))
+    assert_select ".sheet__column--talents > #table-rolls + #talents"
+    assert_select ".sheet__column--table #table-rolls", 0
+    assert_select "#journal", 0
+    assert_select ".table-rail__dock button[data-action='chat-bar#toggleJournals']"
   end
 end
