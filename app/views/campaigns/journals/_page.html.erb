@@ -3,7 +3,7 @@
 <% favoritable = journal.favoritable_by?(viewer) %>
 <% star = capture do %>
   <% if favoritable %>
-    <%= button_to campaign_journal_page_favorite_path(journal.campaign, journal.membership, page), method: page.favorite? ? :delete : :post, params: { character_id: character&.id }.compact,
+    <%= button_to campaign_journal_page_favorite_path(journal.campaign, journal.character, page), method: page.favorite? ? :delete : :post, params: { character_id: character&.id }.compact,
       class: class_names("journal-page__star", "journal-page__star--on": page.favorite?), "aria-label": page.favorite? ? "Unstar #{page.heading}" : "Star #{page.heading}", title: page.favorite? ? "Starred" : "Star it to keep it on top" do %><%= icon(:star, size: 18) %><% end %>
   <% elsif page.favorite? %>
     <span class="journal-page__star journal-page__star--on" title="Starred"><%= icon(:star, size: 18, label: "Starred") %></span>
@@ -33,7 +33,7 @@
       <div class="stack journal-page__fold-body">
         <%= words %>
         <% if journal.editable_by?(page, viewer) %>
-          <p class="journal-page__actions"><a href="<%= campaign_journal_page_path(journal.campaign, journal.membership, page, character_id: character&.id) %>" class="button button--small" data-turbo-frame="modal" aria-label="Edit <%= page.heading %>">Edit</a></p>
+          <p class="journal-page__actions"><a href="<%= campaign_journal_page_path(journal.campaign, journal.character, page, character_id: character&.id) %>" class="button button--small" data-turbo-frame="modal" aria-label="Edit <%= page.heading %>">Edit</a></p>
         <% end %>
       </div>
     </details>
@@ -42,7 +42,7 @@
   <article id="page-<%= page.id %>" class="<%= class_names("journal-page card stack", "journal-page--favorite": page.favorite?) %>">
     <header class="journal-page__head">
       <%= star %>
-      <h2 class="journal-page__title"><%= link_to page.heading, campaign_journal_page_path(journal.campaign, journal.membership, page), class: "journal-page__open", data: { turbo_frame: "modal" } %></h2>
+      <h2 class="journal-page__title"><%= link_to page.heading, campaign_journal_page_path(journal.campaign, journal.character, page), class: "journal-page__open", data: { turbo_frame: "modal" } %></h2>
       <%= tags %>
     </header>
     <%= words %>

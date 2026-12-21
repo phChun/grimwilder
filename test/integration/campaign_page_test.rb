@@ -155,7 +155,7 @@ class CampaignPageTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_campaign_path(@campaign), 0, "settings are the GM's"
     assert_select "#campaign-options" do
       assert_select "form[action=?] button", campaign_membership_path(@campaign, memberships(:pip_player)), "Leave campaign"
-      assert_select "a[href=?]", campaign_journal_path(@campaign, memberships(:pip_player)), "My journal"
+      assert_select "a[href=?]", campaign_journals_path(@campaign), "My journal"
       assert_select "form[action=?]", campaign_archive_path(@campaign), 0
       assert_select "form[action=?]", campaign_path(@campaign), 0
     end

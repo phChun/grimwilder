@@ -88,5 +88,16 @@ class CompactSheetTest < ActionDispatch::IntegrationTest
     assert_select ".sheet__columns > .sheet__column--table > #arcana"
     assert_select ".sheet__columns > .sheet__column--story > #story + #who"
     assert_equal %w[ talents arcana story who ], css_select("#talents, #arcana, #story, #who").map { it["id"] }
+    assert_select "#journal"
+  end
+
+  test "in Compact, what looms heads the talents' column, and the journal is the chat bar's, not a card" do
+    identities(:pip).update!(layout: "compact")
+    sign_in_as identities(:pip)
+    get character_path(characters(:tibbs))
+    assert_select ".sheet__column--talents > #table-rolls + #talents"
+    assert_select ".sheet__column--table #table-rolls", 0
+    assert_select "#journal", 0
+    assert_select ".table-rail__dock button[data-action='chat-bar#toggleJournals']"
   end
 end

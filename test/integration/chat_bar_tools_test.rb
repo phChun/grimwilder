@@ -55,7 +55,8 @@ class ChatBarToolsTest < ActionDispatch::IntegrationTest
     assert_select ".table-rail__dock button[data-action='chat-bar#toggleJournals']", /Journal/
     assert_select ".table-rail__dock a[href=?][data-turbo-frame=modal]", new_campaign_custom_roll_path(@campaign)
     assert_select ".table-rail__tool--gm", 0
-    assert_select ".table-rail__drawer turbo-frame#journal_drawer[data-src=?]", campaign_journal_drawer_path(@campaign)
+    assert_select ".table-rail__dock button[data-journal-src=?]", campaign_journal_drawer_path(@campaign)
+    assert_select ".table-rail__drawer turbo-frame#journal_drawer"
 
     sign_out
     sign_in_as @gwen
@@ -81,22 +82,32 @@ class ChatBarToolsTest < ActionDispatch::IntegrationTest
     assert_select "#share .share__none", /No polls yet/
   end
 
-  test "the journal drawer: a player's own journal, a fold for each player's for the GM" do
-    @campaign.memberships.find_by!(identity: @pip).journal.write!(@campaign.memberships.find_by!(identity: @pip), title: "The bell", body: "It rang twice.")
+  test "the journal drawer: a player's own journals, every character's for the GM, and on a sheet only that character's" do
+    tibbs = characters(:tibbs)
+    tibbs.journal.write!(@campaign.memberships.find_by!(identity: @pip), title: "The bell", body: "It rang twice.")
 
     sign_in_as @pip
     get campaign_journal_drawer_path(@campaign)
     assert_select "turbo-frame#journal_drawer[target=_top]" do
       assert_select ".journal-drawer__journal", 1
-      assert_select ".journal-drawer__name", /Your journal/
+      assert_select ".journal-drawer__name", /#{tibbs.name}/
       assert_select ".journal-page__title", "The bell"
     end
 
     sign_out
     sign_in_as @gwen
     get campaign_journal_drawer_path(@campaign)
-    assert_select ".journal-drawer__journal", @campaign.memberships.player.count
+    assert_select ".journal-drawer__journal", @campaign.characters.played.count, "the GM's own Bram's too"
     assert_select ".journal-drawer__journal[open]", 1, "one open at a time"
+
+    get campaign_journal_drawer_path(@campaign, character_id: characters(:bram).id)
+    assert_select ".journal-drawer__journal", 1
+    assert_select ".journal-drawer__name", /Bram/
+
+    sign_out
+    sign_in_as @pip
+    get campaign_journal_drawer_path(@campaign, character_id: characters(:bram).id)
+    assert_select ".journal-drawer__journal", 0, "nobody else's"
   end
 
   test "Share a file and Poll open in the modal for the GM, and go back to the page they came from" do
@@ -162,7 +173,7 @@ class ChatBarPlayingTest < ActionDispatch::IntegrationTest
     assert_select ".composer input[type=hidden][name=voice][value=?]", "character-#{@bram.id}"
     assert_select ".composer input[name=voice][value=narration]", 0
     assert_select ".table-rail__tool--gm", 0
-    assert_select ".table-rail__dock button[data-action='chat-bar#toggleJournals']", /Journals/, "the GM's journals, to write in"
+    assert_select ".table-rail__dock button[data-action='chat-bar#toggleJournals'][data-journal-src=?]", campaign_journal_drawer_path(@campaign, character_id: @bram.id), /Journal/, "Bram's journal only"
     assert_select ".table-rail__dock a[href=?]", new_campaign_custom_roll_path(@campaign)
     assert_select ".feed__filter-select option[value=story][data-placeholder=?]", "What does Bram say?"
 

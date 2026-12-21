@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_21_100000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_21_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -287,6 +287,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_21_100000) do
     t.boolean "by_gm", default: false, null: false
     t.boolean "locked", default: false, null: false
     t.boolean "favorite", default: false, null: false
+    t.integer "character_id"
+    t.index ["character_id"], name: "index_journal_pages_on_character_id"
     t.index ["membership_id"], name: "index_journal_pages_on_membership_id"
   end
 
@@ -607,6 +609,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_21_100000) do
   add_foreign_key "characters", "identities", column: "harm_changed_by_id", on_delete: :nullify
   add_foreign_key "game_dates", "campaigns", on_delete: :cascade
   add_foreign_key "items", "characters"
+  add_foreign_key "journal_pages", "characters", on_delete: :cascade
   add_foreign_key "journal_pages", "memberships", on_delete: :cascade
   add_foreign_key "library_reports", "identities", on_delete: :nullify
   add_foreign_key "library_reports", "published_adventures", on_delete: :cascade

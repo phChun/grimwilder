@@ -1,8 +1,8 @@
 <%# locals: (character:, viewer:) %>
-<%# The player's journal at this character's table (Journal), folded on the sheet: a New page button that opens its form in place, then, under their own headings, the starred pages this viewer may read and the one last written in (if it isn't starred), each folding open with Edit, then See all. The player sees their own; a GM sees the player's pages while they're shared, and the GM's always (Character Secrets among them). Nobody else sees the card. %>
-<% campaign = character.campaign %>
-<% owner = campaign&.memberships&.find_by(identity_id: character.identity_id) %>
-<% journal = owner&.journal %>
+<%# This character's journal at its table (Journal), folded on the sheet: a New page button that opens its form in place, then, under their own headings, the starred pages this viewer may read and the one last written in (if it isn't starred), each folding open with Edit, then See all. The player sees their own; a GM sees the player's pages while they're shared, and the GM's always (Character Secrets among them). Nobody else sees the card. %>
+<% journal = character.journal %>
+<% campaign = journal&.campaign %>
+<% owner = journal&.membership %>
 <% if journal&.readable_by?(viewer) %>
   <details id="journal" class="card sheet-fold" data-details-memory-target="section" data-section="character-<%= character.id %>-journal">
     <summary class="gm-fold__summary"><h2 class="card__title sheet-fold__title">Journal</h2><%= icon(:chevron, size: 18) %></summary>
@@ -24,11 +24,11 @@
     <% else %>
       <p class="empty">No pages yet.</p>
     <% end %>
-    <% if viewer.gm? && !owner.journal_shared? %>
+    <% if viewer.gm? && !journal.own?(viewer) && !owner.journal_shared? %>
       <p class="field__hint"><%= owner.identity.display_name %> keeps their journal private: you see only the GM's pages.</p>
     <% end %>
     <p class="sheet-fold__actions">
-      <%= link_to (all.size > pages.size ? "See all #{pluralize(all.size, "page")}" : "Open the journal"), campaign_journal_path(campaign, owner), class: "button button--small" %>
+      <%= link_to (all.size > pages.size ? "See all #{pluralize(all.size, "page")}" : "Open the journal"), campaign_journal_path(campaign, character), class: "button button--small" %>
     </p>
   </details>
 <% end %>

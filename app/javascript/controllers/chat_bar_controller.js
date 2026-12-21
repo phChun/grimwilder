@@ -14,7 +14,7 @@ import { Controller } from "@hotwired/stimulus"
 // own count; clicking one opens the chat on that conversation (the feed picks
 // it in Show, and says so back with feed:filtered).
 export default class extends Controller {
-  static targets = ["bar", "toggle", "count", "latest", "face", "views", "journals", "journalFrame", "journalButton"]
+  static targets = ["bar", "toggle", "count", "latest", "face", "views", "journals", "journalFrame", "journalButton", "journalTitle"]
   static values = { key: String }
 
   connect() {
@@ -53,16 +53,21 @@ export default class extends Controller {
     focus.focus({ preventScroll: true })
   }
 
-  // The journal drawer: over the page, above the bar or the open chat. Its
-  // frame loads the first time (then reloads each time, so it's fresh).
+  // The journal drawer: over the page, above the bar or the open chat. It
+  // loads what the Journal button says (this sheet's journal, or all of
+  // them), fresh each time it opens. The drawer is permanent, so it keeps
+  // the page it opened on; the button is this page's.
   toggleJournals() {
     const open = this.journalsTarget.hidden
     this.journalsTarget.hidden = !open
     this.apply()
     if (open) {
+      const button = this.journalButtonTargets[0]
       const frame = this.journalFrameTarget
-      if (frame.src) frame.reload()
-      else frame.src = frame.dataset.src
+      const src = new URL(button.dataset.journalSrc, location.href).href
+      if (this.hasJournalTitleTarget) this.journalTitleTarget.textContent = button.dataset.journalTitle
+      if (frame.src === src) frame.reload()
+      else frame.src = src
       this.journalsTarget.querySelector(".close-button")?.focus({ preventScroll: true })
     }
   }

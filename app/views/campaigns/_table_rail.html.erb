@@ -1,4 +1,4 @@
-<%# locals: (campaign:, membership:, feed:, speakers:, speaker: nil, suspense: nil, classes: nil, view: nil) %>
+<%# locals: (campaign:, membership:, feed:, speakers:, speaker: nil, sheet: nil, suspense: nil, classes: nil, view: nil) %>
 <%# The table's rail: chat and log in one time-ordered stream (TableFeed), filtered in the browser, with the composer. speakers: the active characters this member can speak as; speaker: the one picked first; view: the Show choice it opens on (Everything unless given). %>
 <% feed.streams.each do |stream| %>
   <%= turbo_stream_from(*stream) %>
@@ -17,6 +17,9 @@
   <%# A GM on their own character's sheet is that character's player here: they speak as them, with a player's tools. %>
   <% playing_as = (speaker if gm && mine.include?(speaker)) %>
   <% gm_view = gm && !playing_as %>
+  <%# The journal drawer: on a character's sheet (sheet), that character's journal only; elsewhere the GM's every journal and a player's own. %>
+  <% journal_of = (sheet if sheet&.campaign_id == campaign.id && sheet.journal&.readable_by?(membership)) %>
+  <% journal_title = journal_of ? "#{journal_of.short_name}'s journal" : (gm ? "Journals" : "Your journal") %>
   <% filters = feed_filters(campaign, membership, speakers, playing_as: playing_as) %>
   <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
   <button type="button" class="table-rail__bar" aria-label="Table chat" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#toggle">
@@ -56,7 +59,7 @@
         <%= link_to new_campaign_handout_path(campaign), class: "table-rail__tool table-rail__tool--gm", data: { turbo_frame: "modal", tip: "Share a file: show the table an image" } do %><%= icon(:image, size: 18) %><span class="table-rail__tool-text">Share a file</span><% end %>
         <%= link_to new_campaign_question_path(campaign), class: "table-rail__tool table-rail__tool--gm", data: { turbo_frame: "modal", tip: "Poll: ask the players; only you see the answers" } do %><%= icon(:poll, size: 18) %><span class="table-rail__tool-text">Poll</span><% end %>
       <% end %>
-      <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" data-tip="<%= gm ? "Journals: read the players' journals" : "Journal: your notes for this campaign" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
+      <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" data-tip="<%= journal_of ? "Journal: #{journal_title}" : (gm ? "Journals: read the characters' journals" : "Journal: your notes for this campaign") %>" data-journal-src="<%= campaign_journal_drawer_path(campaign, character_id: journal_of&.id) %>" data-journal-title="<%= journal_title %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= journal_of || !gm ? "Journal" : "Journals" %></span></button>
       <% if campaign.playable? %>
         <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", data: { turbo_frame: "modal", tip: "Dice: roll any dice, read like a story roll" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
       <% end %>
@@ -168,13 +171,13 @@
       </div>
     <% end %>
   <% end %>
-  <%# The journal drawer (Compact layout only): floats above the bar or the open chat, loaded each time it opens. Permanent, so a morph leaves it open and as it was. %>
+  <%# The journal drawer (Compact layout only): floats above the bar or the open chat, loaded each time it opens. Permanent, so a morph leaves it open and as it was; so what it loads, and its title, come from the Journal button, which each page renders afresh. %>
   <section id="<%= prefix %>_journals" class="table-rail__drawer" aria-labelledby="<%= prefix %>_journals_title" hidden data-turbo-permanent data-chat-bar-target="journals">
     <header class="table-rail__drawer-head">
-      <h2 id="<%= prefix %>_journals_title" class="table-rail__drawer-title"><%= gm ? "Journals" : "Your journal" %></h2>
+      <h2 id="<%= prefix %>_journals_title" class="table-rail__drawer-title" data-chat-bar-target="journalTitle"><%= journal_title %></h2>
       <%= render "shared/close_button", label: "Close the journal", action: "chat-bar#toggleJournals" %>
     </header>
-    <turbo-frame id="journal_drawer" target="_top" data-chat-bar-target="journalFrame" data-src="<%= campaign_journal_drawer_path(campaign) %>">
+    <turbo-frame id="journal_drawer" target="_top" data-chat-bar-target="journalFrame">
       <p class="field__hint">Opening the journal…</p>
     </turbo-frame>
   </section>

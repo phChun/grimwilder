@@ -22,7 +22,7 @@
       <%= button_to "Delete campaign", campaign_path(campaign), method: :delete, class: "button button--small button--delete", form: { data: { turbo_confirm: "Delete #{campaign.name} for everyone? This can't be undone." } } %>
     <% else %>
       <%= link_to "History", campaign_play_sessions_path(campaign), class: "button button--small" %>
-      <%= link_to "My journal", campaign_journal_path(campaign, Current.membership), class: "button button--small" %>
+      <%= link_to "My journal", campaign_journals_path(campaign), class: "button button--small" %>
       <%= button_to "Leave campaign", campaign_membership_path(campaign, Current.membership), method: :delete, class: "button button--ghost button--small button--danger-text", form: { data: { turbo_confirm: "Leave #{campaign.name}? Your characters stay yours, unseated." } } %>
     <% end %>
   </div>

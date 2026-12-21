@@ -4,10 +4,10 @@
 <turbo-frame id="journal_new" class="journal-new">
   <section class="stack journal-new__form" aria-labelledby="journal_new_title">
     <h3 id="journal_new_title" class="journal-new__title">New page</h3>
-    <% unless @journal.membership == Current.membership %>
+    <% unless @journal.own?(Current.membership) %>
       <p class="field__hint">For a secret or a backstory. <%= @journal.membership.identity.display_name %> reads it in their journal and on their sheet.</p>
     <% end %>
     <%= render "campaigns/journals/form", journal: @journal, page: JournalPage.new, viewer: Current.membership, character: @character,
-      cancel_url: (@character ? character_path(@character) : campaign_journal_path(Current.campaign, @journal.membership)) %>
+      cancel_url: (@character ? character_path(@character) : campaign_journal_path(Current.campaign, @journal.character)) %>
   </section>
 </turbo-frame>
