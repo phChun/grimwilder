@@ -15,10 +15,9 @@
     <% end %>
   </li>
 <% elsif roll.move? %>
-  <%# A GM move (Campaign::GmMoves): its chip, the GM's note, and what it changed. %>
+  <%# A GM move (Campaign::GmMoves): one line, what was used and what it changed, then the GM's note. %>
   <li id="<%= dom_id(roll) %>" data-identity="<%= roll.identity_id %>" class="<%= class_names("feed-item", "feed-item--event", "feed-item--move", "feed-item--gm-only": roll.gm_only?) %>">
-    <p class="feed-event"><%= gm_move_chip(roll) %><% if roll.question %> <%= roll.question %><% end %><% if roll.gm_only? %> <span class="tag tag--gm-only">GM only</span><% end %></p>
-    <% if (effects = gm_move_effects(roll)) %><p class="feed-item__meta"><%= effects %></p><% end %>
+    <p class="feed-event feed-move"><%= gm_move_line(roll) %><% if roll.gm_only? %> <span class="tag tag--gm-only">GM only</span><% end %></p>
   </li>
 <% elsif roll.pool? && roll.outcome.nil? %>
   <li id="<%= dom_id(roll) %>" data-identity="<%= roll.identity_id %>" class="<%= class_names("feed-item", "feed-item--dice", "feed-pool", "feed-item--gm-only": roll.gm_only?) %>">
@@ -41,7 +40,7 @@
       <% when "montage" %>
         <strong>Montage</strong> <%= roll.name %>
       <% when "story" %>
-        <strong><%= roll.name %></strong> story roll
+        <strong><%= roll.name %></strong> <%= roll.custom? ? "custom roll" : "story roll" %>
       <% else %>
         <strong><%= roll.name %></strong> <%= roll.stat.capitalize %><%= " defense" if roll.defense? %>
       <% end %>

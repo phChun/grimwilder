@@ -9,32 +9,10 @@
 <% scene = @session&.current_scene %>
 <% seats = table_seats(@memberships, @characters) %>
 <% first_crucible = @crucible_groups.first.last.first %>
-
-<%# The GM table: the scene, suspense and the GM's session controls on top, the party, pools as cards and the crucible, with the table's log and chat in the rail. %>
-<div class="fluid gm-view" data-controller="details-memory" data-details-memory-campaign-value="<%= campaign.id %>" data-action="toggle->details-memory#toggled:capture turbo:morph@document->details-memory#restore">
-  <div class="fluid__main gm-view__main">
-    <section class="scene-bar" aria-labelledby="scene-title">
-      <div class="scene-bar__scene">
-        <p class="scene-bar__status">
-          <% if @session %>
-            <span class="live-banner__dot" aria-hidden="true"></span>
-            <%= @session.title %> · live<% if scene %> · Scene <%= scene.number %> of <%= @session.scenes.size %><% end %>
-          <% else %>
-            Between sessions<% if (next_game = campaign.schedule&.next_game) %> · next game <%= game_time_tag(next_game.starts_at, style: :short) %><% end %>
-          <% end %>
-          <%# Each dot stays with its link, so a wrap on a phone doesn't leave one hanging. %>
-          <span class="scene-bar__link">· <%= link_to "History", campaign_play_sessions_path(campaign) %></span> <span class="scene-bar__link">· <%= link_to "Campaign page", campaign_path(campaign) %></span>
-        </p>
-        <div class="scene-bar__heading">
-          <h1 id="scene-title" class="scene-bar__title"><%= scene&.title || (@session ? "Between scenes" : campaign.name) %></h1>
-          <%# How long the session and the scene have run, ticking (clock_controller.js). %>
-          <% if @session %>
-            <p class="scene-clock">
-              <%= clock_tag(@session.started_at, label: "Session") %>
-              <% if scene %><%= clock_tag(scene.started_at, label: "Scene") %><% end %>
-            </p>
-          <% end %>
-        </div>
+<%# The Compact layout (identities.layout) lays the page out in three columns on a big screen, with the scene's notes in the third: the same sections, placed by CSS, except what moves (the notes, Kept crucibles, Coming up) and the scene bar's roll buttons. %>
+<% compact = Current.identity.layout_compact? %>
+<%# The scene's story question and the GM's notes: in the scene bar, or in Compact the third column. %>
+<% scene_notes = capture do %>
         <%# The scene's story question, until a story roll asks it (Scene#opened_with!): Roll it opens the story roll modal with it, as starting the scene did. %>
         <% if scene&.story_question && scene.opening_roll_id.nil? %>
           <p class="scene-bar__question">
@@ -70,22 +48,66 @@
             <% end %>
           </details>
         <% end %>
+<% end %>
 
-        <%# Suspense, then the scene, the session and a break, spaced evenly across the bar, in the order the GM reaches for them. %>
-        <div class="scene-bar__actions">
-          <%= render "campaigns/tables/suspense_panel", campaign: campaign %>
-          <%= link_to "GM move", new_campaign_gm_move_path(campaign), class: "button button--ghost", data: { turbo_frame: "modal" } %>
-          <% if scene %>
-            <%= link_to "Cut to new scene", new_campaign_scene_ending_path(campaign, scene, then: "new_scene"), class: "button button--ghost", data: { turbo_frame: "modal" } %>
-          <% elsif @session %>
-            <%= link_to "Start scene", new_campaign_scene_path(campaign), class: "button button--ghost", data: { turbo_frame: "modal" } %>
-          <% end %>
-          <%= link_to "Edit Adventure", campaign_plan_path(campaign), class: "button button--ghost" %>
+<%# The GM table: the scene, suspense and the GM's session controls on top, the party, pools as cards and the crucible, with the table's log and chat in the rail. %>
+<div class="fluid gm-view" data-controller="details-memory" data-details-memory-campaign-value="<%= campaign.id %>" data-action="toggle->details-memory#toggled:capture turbo:morph@document->details-memory#restore">
+  <div class="fluid__main gm-view__main">
+    <section class="scene-bar" aria-labelledby="scene-title">
+      <div class="scene-bar__scene">
+        <p class="scene-bar__status">
           <% if @session %>
-            <%= link_to "End session", new_campaign_play_session_ending_path(campaign, @session), class: "button button--ghost" %>
+            <span class="live-banner__dot" aria-hidden="true"></span>
+            <%= @session.title %> · live<% if scene %> · Scene <%= scene.number %> of <%= @session.scenes.size %><% end %>
           <% else %>
-            <%= link_to "Start session", new_campaign_play_session_path(campaign), class: "button button--primary" %>
+            Between sessions<% if (next_game = campaign.schedule&.next_game) %> · next game <%= game_time_tag(next_game.starts_at, style: :short) %><% end %>
           <% end %>
+          <%# Each dot stays with its link, so a wrap on a phone doesn't leave one hanging. %>
+          <span class="scene-bar__link">· <%= link_to "History", campaign_play_sessions_path(campaign) %></span> <span class="scene-bar__link">· <%= link_to "Campaign page", campaign_path(campaign) %></span>
+        </p>
+        <div class="scene-bar__heading">
+          <h1 id="scene-title" class="scene-bar__title"><%= scene&.title || (@session ? "Between scenes" : campaign.name) %></h1>
+          <%# How long the session and the scene have run, ticking (clock_controller.js). %>
+          <% if @session %>
+            <p class="scene-clock">
+              <%= clock_tag(@session.started_at, label: "Session") %>
+              <% if scene %><%= clock_tag(scene.started_at, label: "Scene") %><% end %>
+            </p>
+          <% end %>
+        </div>
+        <%= scene_notes unless compact %>
+
+        <%# Suspense, then the scene, the session and a break, spaced evenly across the bar, in the order the GM reaches for them. In Compact: the rolls and GM move, suspense, then the scene and session, divided; the groups are display: contents otherwise. %>
+        <div class="scene-bar__actions">
+          <div class="scene-bar__group scene-bar__group--moves" role="group" aria-label="Rolls and moves">
+            <% if compact %>
+              <%= link_to "Story roll", new_campaign_story_roll_path(campaign), class: "button button--roll", data: { turbo_frame: "modal" } %>
+              <% if @characters.any? %>
+                <%= link_to "Montage", new_campaign_montage_path(campaign), class: "button button--roll", data: { turbo_frame: "modal" } %>
+              <% end %>
+              <% if @characters.size > 1 %>
+                <%= link_to "Quarrel", new_campaign_quarrel_path(campaign), class: "button button--roll", data: { turbo_frame: "modal" } %>
+              <% end %>
+            <% end %>
+            <%= link_to "GM move", new_campaign_gm_move_path(campaign), class: compact ? "button button--move" : "button button--ghost", data: { turbo_frame: "modal" } %>
+          </div>
+          <span class="scene-bar__divider" aria-hidden="true"></span>
+          <div class="scene-bar__group scene-bar__group--suspense">
+            <%= render "campaigns/tables/suspense_panel", campaign: campaign %>
+          </div>
+          <span class="scene-bar__divider" aria-hidden="true"></span>
+          <div class="scene-bar__group scene-bar__group--scene" role="group" aria-label="Scene and session">
+            <% if scene %>
+              <%= link_to "Cut to new scene", new_campaign_scene_ending_path(campaign, scene, then: "new_scene"), class: "button button--ghost", data: { turbo_frame: "modal" } %>
+            <% elsif @session %>
+              <%= link_to "Start scene", new_campaign_scene_path(campaign), class: "button button--ghost", data: { turbo_frame: "modal" } %>
+            <% end %>
+            <%= link_to "Edit Adventure", campaign_plan_path(campaign), class: "button button--ghost" %>
+            <% if @session %>
+              <%= link_to "End session", new_campaign_play_session_ending_path(campaign, @session), class: compact ? "button button--end" : "button button--ghost" %>
+            <% else %>
+              <%= link_to "Start session", new_campaign_play_session_path(campaign), class: "button button--primary" %>
+            <% end %>
           <details class="between-scenes" data-controller="menu" data-action="toggle->menu#place">
             <summary class="button button--ghost between-scenes__toggle">Respite</summary>
             <div class="between-scenes__actions" data-menu-target="panel">
@@ -100,10 +122,14 @@
               <% end %>
             </div>
           </details>
+          </div>
         </div>
       </div>
     </section>
 
+    <%# Compact: three columns (party, the table's tools, the scene's notes); display: contents otherwise. %>
+    <div class="gm-columns">
+    <div class="gm-columns__party">
     <section id="table" class="gm-section" aria-labelledby="party-title">
       <div class="gm-section__head">
         <h2 id="party-title" class="gm-section__title">Party</h2>
@@ -158,6 +184,8 @@
       </div>
     </section>
 
+    </div>
+    <div class="gm-columns__middle">
     <section id="pools" class="gm-section" aria-labelledby="pools-title">
       <div class="gm-section__head">
         <h2 id="pools-title" class="gm-section__title">Pools</h2>
@@ -193,14 +221,24 @@
       <% end %>
     </section>
 
-    <details id="rolls" class="card gm-fold" data-details-memory-target="section" data-section="rolls">
+    <%# In Compact the scene bar opens these as modals instead. %>
+    <details id="rolls" class="<%= class_names("card gm-fold", "gm-fold--compact-hidden": compact) %>" data-details-memory-target="section" data-section="rolls">
       <summary class="gm-fold__summary"><span class="gm-section__title">Rolls</span><%= icon(:chevron, size: 18) %></summary>
       <%= render "campaigns/rolls", characters: @characters, my_characters: @my_characters %>
     </details>
 
+    <%# Compact shares from the chat bar (Share a file, Poll), so the fold only keeps the polls and their answers. %>
     <details id="share" class="card gm-fold" data-details-memory-target="section" data-section="share">
-      <summary class="gm-fold__summary"><span class="gm-section__title">Share with the table<% if (waiting = @questions.count { _1.open? }).positive? %> <small class="gm-fold__count"><%= waiting %> open</small><% end %></span><%= icon(:chevron, size: 18) %></summary>
-      <%= render "table_questions/ask", campaign: campaign, questions: @questions, players: @players %>
+      <summary class="gm-fold__summary"><span class="gm-section__title"><%= compact ? "Polls" : "Share with the table" %><% if (waiting = @questions.count { _1.open? }).positive? %> <small class="gm-fold__count"><%= waiting %> open</small><% end %></span><%= icon(:chevron, size: 18) %></summary>
+      <% if compact %>
+        <%= turbo_stream_from campaign, :questions %>
+        <div id="table_questions" class="share__polls">
+          <%= render partial: "table_questions/question", collection: @questions, as: :table_question %>
+        </div>
+        <p class="empty share__none">No polls yet. Ask one with Poll in the chat bar.</p>
+      <% else %>
+        <%= render "table_questions/ask", campaign: campaign, questions: @questions, players: @players %>
+      <% end %>
     </details>
 
     <%# Permanent, so a morph doesn't wipe a roll; details-memory remembers whether it's open. The frame is lazy, so a closed fold doesn't load its table. %>
@@ -226,13 +264,31 @@
         <% end %>
       </div>
     </details>
+    </div>
+    <% if compact %>
+      <div class="gm-columns__notes">
+        <section class="gm-section" aria-labelledby="notes-title">
+          <div class="gm-section__head"><h2 id="notes-title" class="gm-section__title">Scene notes</h2></div>
+          <% if scene_notes.present? %>
+            <%= scene_notes %>
+          <% else %>
+            <p class="empty"><%= scene ? "Nothing planned for this scene." : "Notes for the scene show here while one's on." %></p>
+          <% end %>
+        </section>
+        <%= render "campaigns/kept_crucibles" %>
+        <%= render "campaigns/coming_up", campaign: campaign, gm: true %>
+      </div>
+    <% end %>
+    </div>
 
   </div>
 
   <%# The chat, with Kept crucibles under it as on the campaign page; together they stick beside the page on wide screens. %>
   <aside class="fluid__rail gm-view__side" aria-label="The table">
     <%= render "campaigns/table_rail", view: "talk", campaign: campaign, membership: Current.membership, feed: @feed, speakers: [] %>
-    <%= render "campaigns/kept_crucibles" %>
-    <%= render "campaigns/coming_up", campaign: campaign, gm: true %>
+    <% unless compact %>
+      <%= render "campaigns/kept_crucibles" %>
+      <%= render "campaigns/coming_up", campaign: campaign, gm: true %>
+    <% end %>
   </aside>
 </div>

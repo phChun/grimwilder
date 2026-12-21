@@ -10,6 +10,13 @@ class Identity < ApplicationRecord
   has_many :campaigns, through: :memberships
   has_many :characters, dependent: :destroy
 
+  # How pages are laid out on laptop-sized and wider screens (the profile's
+  # Layout setting): the chat in its own column, or folded into a bar along the
+  # bottom. Phones always stack. Prefixed, since Identity.compact would shadow
+  # Array#compact on relations.
+  LAYOUTS = %w[ classic compact ].freeze
+  enum :layout, LAYOUTS.index_by(&:itself), default: "classic", validate: true, prefix: true
+
   normalizes :email_address, with: ->(value) { value.strip.downcase }
   normalizes :name, with: ->(value) { value.squish.presence }
 

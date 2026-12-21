@@ -94,7 +94,11 @@ Rails.application.routes.draw do
     end
   end
 
-  resource :profile, only: %i[ show update ]
+  resource :profile, only: %i[ show update ] do
+    scope module: :profiles do
+      resource :layout, only: :update # classic or compact on big screens (identities.layout)
+    end
+  end
 
   # Admins only (identities.admin): site stats, accounts and their plans, campaigns
   namespace :admin do
@@ -136,6 +140,7 @@ Rails.application.routes.draw do
       resources :memberships, only: :destroy
       resources :blocks, only: %i[ create destroy ] # the GM keeps someone out (Campaign::Blocking)
       resources :story_rolls, only: %i[ new create ] # new: the modal, with a question to start on (a scene's)
+      resources :custom_rolls, only: %i[ new create ] # the chat bar's dice, for anyone at the table
       resources :gm_moves, only: %i[ new create ] # new: the modal, with a scene's suggested move picked (move=, note=)
       resource :feed, only: :show # older lines for the table rail, as you scroll back
       resources :quarrels, only: %i[ new create ]
@@ -146,7 +151,7 @@ Rails.application.routes.draw do
       end
       # Polls (TableQuestion): the GM asks, each player answers, only the GM sees the answers
       resource :asked_question, only: :show # the question waiting on this player, as a frame
-      resources :questions, only: %i[ create destroy ], controller: "table_questions" do
+      resources :questions, only: %i[ new create destroy ], controller: "table_questions" do
         scope module: :table_questions do
           resource :answer, only: :update
           resource :closing, only: :create
@@ -168,6 +173,7 @@ Rails.application.routes.draw do
       resources :challenges, only: [] do
         resource :placement, only: :create, module: :challenges # a planned challenge becomes a pool on the table
       end
+      resource :journal_drawer, only: :show # the Compact layout's journal drawer, from the chat bar
       resources :journals, only: %i[ index show update ] do # by membership: a player's journal
         resources :pages, only: %i[ new show create update destroy ], module: :journals do
           resource :favorite, only: %i[ create destroy ], module: :pages # the player stars it
@@ -179,7 +185,7 @@ Rails.application.routes.draw do
       resources :messages, only: %i[ create destroy ] do
         resource :image, only: :show, module: :messages # a handout's image, only for the table
       end
-      resources :handouts, only: :create # the GM shares an image in the chat (Message, kind handout)
+      resources :handouts, only: %i[ new create ] # the GM shares an image in the chat (Message, kind handout)
       resource :rest, only: :create
       resource :rest_reset, only: %i[ new create ]
       resource :milestone, only: :create

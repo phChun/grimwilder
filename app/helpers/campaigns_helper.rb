@@ -142,19 +142,23 @@ module CampaignsHelper
   # just them. Each carries the composer's data-to and data-placeholder;
   # data-label keeps the plain name of each view that counts unread (Story,
   # Table talk, each conversation), since feed_controller.js adds "· 2 new".
-  def feed_filters(campaign, membership, speakers)
-    story = { to: "To the table, in character", placeholder: story_placeholder(membership, speakers) }
+  # playing_as: the GM's own character, on its sheet (the player view).
+  def feed_filters(campaign, membership, speakers, playing_as: nil)
+    story = { to: "To the table, in character", placeholder: playing_as ? "What does #{playing_as.short_name} say?" : story_placeholder(membership, speakers) }
     talk = { to: "To the table, out of character", placeholder: "Talk to the table, out of character…" }
 
     names = whisper_characters(campaign, membership).group_by(&:identity_id)
     players = campaign.memberships.player.includes(:identity).where.not(identity_id: membership.identity_id)
     threads = players.map do |player|
       name = names[player.identity_id]&.map(&:short_name)&.to_sentence || player.identity.display_name
-      [ "Private: #{name}", "private-#{player.identity_id}", { to: "Privately to #{name}", placeholder: "Only #{name}#{"’s player" if names[player.identity_id]} and you see this…" } ]
+      [ "Private: #{name}", "private-#{player.identity_id}", { to: "Privately to #{name}", placeholder: "Only #{name}#{"’s player" if names[player.identity_id]} and you see this…", empty: "No whispers yet." } ]
     end
-    threads.unshift([ "Private with the GM", "private-gm", { to: "Privately to the GM", placeholder: "Only the GM and you see this…" } ]) unless membership.gm?
+    threads.unshift([ "Private with the GM", "private-gm", { to: "Privately to the GM", placeholder: "Only the GM and you see this…", empty: "No whispers yet." } ]) unless membership.gm?
 
-    [ [ "Everything", "all", story ], [ "Story", "story", story ], [ "Table talk", "talk", talk ], [ "Dice", "dice", story ], *threads ].map do |label, value, data|
+    # empty: what the feed says when the view has nothing in it (feed_controller.js).
+    [ [ "Everything", "all", story.merge(empty: "Nothing yet. Rolls, scenes and talk land here as they happen.") ],
+      [ "Story", "story", story.merge(empty: "No story yet.") ], [ "Table talk", "talk", talk.merge(empty: "No table talk yet.") ],
+      [ "Dice", "dice", story.merge(empty: "No rolls yet.") ], *threads ].map do |label, value, data|
       [ label, value, { data: { label: (label unless %w[ all dice ].include?(value)), **data }.compact } ]
     end
   end

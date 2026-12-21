@@ -24,8 +24,8 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <%# selects_controller.js draws every <select> as our own searchable dropdown. %>
-  <body data-controller="selects">
+  <%# selects_controller.js draws every <select> as our own searchable dropdown. data-layout is the profile's Layout setting (identities.layout): compact folds the table chat into a bar on big screens. %>
+  <body data-controller="selects" data-layout="<%= Current.identity&.layout || "classic" %>">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <% membership = context_membership %>

@@ -36,6 +36,11 @@ class GmMoveLogTest < ActionDispatch::IntegrationTest
     get campaign_play_session_path(@campaign, @campaign.current_session)
     assert_select ".log-entry--move .chip--gm-move", "Build Up"
     assert_select ".log-entry--move", /Spark for #{@tibbs.name}\. The GM takes suspense\./
+
+    # The table's feed says it in one line.
+    get campaign_path(@campaign)
+    assert_select ".feed-item--move .feed-move strong.feed-move__name", "Build Up"
+    assert_select ".feed-item--move .feed-move", /Build Up used: #{@tibbs.name} takes spark, and the GM takes suspense\. “The bell's shadow”/
   end
 
   test "a move kept to the GM, and one that changes nothing" do

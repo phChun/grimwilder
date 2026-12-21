@@ -10,8 +10,35 @@
 
 <%# On a phone the rail drops below the page: a button to jump down to it, shown only while it's stacked below and out of view (chat_jump_controller.js). %>
 <a href="#<%= prefix %>_rail" class="chat-jump" hidden data-controller="chat-jump" data-chat-jump-rail-value="<%= prefix %>_rail"><%= icon(:message, size: 18) %> Chat</a>
-<section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence" data-presence-campaign-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
+<section id="<%= prefix %>_rail" class="<%= class_names("table-rail", classes, "table-rail--gm": gm && !campaign.archived?, "table-rail--open": !campaign.archived?) %>" aria-labelledby="<%= prefix %>_title" data-controller="feed presence chat-bar tip" data-presence-campaign-value="<%= campaign.id %>" data-chat-bar-key-value="<%= campaign.id %>" data-action="turbo:morph@document->feed#render turbo:morph@document->chat-bar#apply feed:unread->chat-bar#unread chat-bar:toggled->feed#opened chat-bar:ready->feed#renderUnread chat-bar:thread->feed#choose feed:filtered->chat-bar#filtered" data-feed-viewer-value="<%= membership.identity_id %>" data-feed-side-value="<%= gm ? "gm" : membership.identity_id %>" data-feed-before-value="<%= feed.oldest_at&.iso8601(6) %>" data-feed-more-value="<%= feed.more? %>" data-feed-older-url-value="<%= campaign_feed_path(campaign) %>">
+  <%# The Compact layout (identities.layout) on a big screen: the rail sits along the bottom of the window as one bar (chat_bar_controller.js): this button, then Show and its faces, suspense and the dock, which CSS lifts out of the head and the feed into the bar's row. Opened, only the lines and the composer join it, above. CSS hides this button everywhere else. %>
+  <%# Your own active characters here: a GM may play one too. %>
+  <% mine = gm ? campaign.characters.played.active.where(identity_id: membership.identity_id).ordered.to_a : speakers.to_a %>
+  <%# A GM on their own character's sheet is that character's player here: they speak as them, with a player's tools. %>
+  <% playing_as = (speaker if gm && mine.include?(speaker)) %>
+  <% gm_view = gm && !playing_as %>
+  <% filters = feed_filters(campaign, membership, speakers, playing_as: playing_as) %>
+  <% threads = filters.select { |_label, value, _options| value.start_with?("private-") } %>
+  <button type="button" class="table-rail__bar" aria-label="Table chat" aria-expanded="false" aria-controls="<%= prefix %>_rail" data-chat-bar-target="bar" data-action="chat-bar#toggle">
+    <%= icon(:message, size: 20) %>
+    <span class="table-rail__bar-count" hidden data-chat-bar-target="count"></span>
+    <span class="table-rail__bar-latest" data-chat-bar-target="latest"></span>
+  </button>
   <div class="table-rail__head">
+    <%# Compact layout only, at the left of the bar: who you're playing. Each face opens its sheet (the GM's opens the GM table), so the page and the voice in the chat change together. For a player with more than one character here, or a GM with one of their own. %>
+    <% if !campaign.archived? && (gm ? mine.any? : mine.many?) %>
+      <nav class="table-rail__playing" aria-label="Who you're playing">
+        <span class="table-rail__playing-label">Playing</span>
+        <% if gm %>
+          <% here = current_page?(campaign_table_path(campaign)) %>
+          <%= link_to "GM", campaign_table_path(campaign), class: "playing-face playing-face--gm", data: { tip: "The GM table" }, "aria-label": "The GM table", "aria-current": ("page" if here) %>
+        <% end %>
+        <%# Written by hand: link_to splits an interpolated aria-label with a space (AGENTS.md). %>
+        <% mine.each do |character| %>
+          <a href="<%= character_path(character) %>" class="playing-face" data-tip="Play <%= character.name %>" aria-label="<%= character.name %>'s sheet"<% if speaker == character %> aria-current="page"<% end %>><%= initial(character.short_name) %></a>
+        <% end %>
+      </nav>
+    <% end %>
     <div class="table-rail__titles">
       <h2 id="<%= prefix %>_title" class="table-rail__title">The table</h2>
       <p class="table-rail__where"><%= session ? [ session.title, scene&.title ].compact.join(" · ") : "Between sessions" %></p>
@@ -23,18 +50,43 @@
         <span class="<%= class_names("avatar", "avatar--gm": member.gm?) %>" role="img" aria-label="<%= member.identity.display_name %>" data-label="<%= member.identity.display_name %>" data-presence-identity="<%= member.identity_id %>" data-presence-name="<%= member.identity.display_name %>"><%= initial(member.identity.display_name) %></span>
       <% end %>
     </span>
+    <%# Compact layout only, in the bar: the GM's Share a file and Poll, the journal drawer, the dice, then pin (keeps the chat open and moves the page up out of its way) and open or fold. %>
+    <span class="table-rail__dock">
+      <% if gm_view && !campaign.archived? %>
+        <%= link_to new_campaign_handout_path(campaign), class: "table-rail__tool table-rail__tool--gm", data: { turbo_frame: "modal", tip: "Share a file: show the table an image" } do %><%= icon(:image, size: 18) %><span class="table-rail__tool-text">Share a file</span><% end %>
+        <%= link_to new_campaign_question_path(campaign), class: "table-rail__tool table-rail__tool--gm", data: { turbo_frame: "modal", tip: "Poll: ask the players; only you see the answers" } do %><%= icon(:poll, size: 18) %><span class="table-rail__tool-text">Poll</span><% end %>
+      <% end %>
+      <% unless playing_as %>
+      <button type="button" class="table-rail__tool" aria-expanded="false" aria-controls="<%= prefix %>_journals" data-tip="<%= gm ? "Journals: read the players' journals" : "Journal: your notes for this campaign" %>" data-chat-bar-target="journalButton" data-action="chat-bar#toggleJournals"><%= icon(:book, size: 18) %><span class="table-rail__tool-text"><%= gm ? "Journals" : "Journal" %></span></button>
+      <% end %>
+      <% if campaign.playable? %>
+        <%= link_to new_campaign_custom_roll_path(campaign), class: "table-rail__tool", data: { turbo_frame: "modal", tip: "Dice: roll any dice, read like a story roll" } do %><%= icon(:die, size: 18) %><span class="table-rail__tool-text">Dice</span><% end %>
+      <% end %>
+      <button type="button" class="table-rail__dock-button" aria-pressed="false" aria-label="Pin the chat open" data-tip="Pin the chat open" data-chat-bar-target="pin" data-action="chat-bar#togglePin"><%= icon(:pin, size: 18) %></button>
+      <button type="button" class="table-rail__dock-button table-rail__toggle" aria-label="Open the table chat" data-tip="Open the table chat" data-chat-bar-target="toggle" data-action="chat-bar#toggle"><%= icon(:chevron, size: 18) %></button>
+    </span>
   </div>
 
   <div class="feed">
     <%# What the feed shows, and where the composer sends (it's the form's context): CSS hides the rest (components.css, "Filters"), lines that arrive live included. A private conversation is picked by the other side: feed_controller.js marks its lines and sets the composer's line and placeholder. %>
-    <% filters = feed_filters(campaign, membership, speakers) %>
     <% view ||= "all" %>
     <% opening = filters.find { _1.second == view } || filters.first %>
     <div class="feed__filter">
       <label class="feed__filter-label" for="<%= prefix %>_filter">Show</label>
       <%= select_tag :context, options_for_select(filters, opening.second), id: "#{prefix}_filter", form: "#{prefix}_composer", class: "field__input feed__filter-select", data: { feed_target: "filter", action: "feed#filter" } %>
+      <%# Compact layout only, in the bar: Show as three buttons (no Everything), each with its unread count; picking one sets the select above, which stays the truth (chat_bar_controller.js). The conversations' faces follow. %>
+      <fieldset class="choice-buttons show-views" data-chat-bar-target="views">
+        <legend class="visually-hidden">Show</legend>
+        <% [ %w[ story Story ], [ "talk", "Table talk" ], %w[ dice Dice ] ].each do |value, text| %>
+          <label class="choice-button">
+            <input type="radio" name="<%= prefix %>_show" value="<%= value %>" id="<%= prefix %>_show_<%= value %>" data-action="click->chat-bar#show"<% if opening.second == value %> checked<% end %>>
+            <span class="choice-button__text"><%= text %><span class="show-views__count" hidden data-view="<%= value %>"></span></span>
+          </label>
+        <% end %>
+      </fieldset>
       <%# Unread private messages (feed_controller.js); it opens the first conversation with any. %>
       <button type="button" class="feed__unread" hidden data-feed-target="unread" data-action="feed#openUnread"></button>
+      <%= render "campaigns/thread_faces", threads: threads, classes: "thread-faces--show" %>
     </div>
 
     <div class="feed__scroller" data-feed-target="scroller" data-action="scroll->feed#scrolled">
@@ -44,7 +96,8 @@
         <ol id="table_feed" class="feed__items" aria-live="polite" aria-label="Table chat and log" data-feed-target="list">
           <%= render "campaigns/feed_entries", feed: feed %>
         </ol>
-        <p class="empty feed__empty">Nothing yet. Rolls, scenes and talk land here as they happen.</p>
+        <%# What the view says when it has nothing in it, from its Show option (feed_controller.js). %>
+        <p class="empty feed__empty" data-feed-target="empty"<% if feed.entries.any? %> hidden<% end %>><%= opening.last[:data][:empty] %></p>
       </div>
     </div>
     <%# Shown by feed_controller.js when lines arrive while you're scrolled up reading. %>
@@ -61,17 +114,48 @@
     <%# No picker for where it goes: Show decides (the GM may still voice an NPC in the story views, and a player with more than one character here picks which speaks). %>
     <%= form_with url: campaign_messages_path(campaign), id: "#{prefix}_composer", class: class_names("composer", "composer--no-character": !gm && speakers.none?), data: { controller: "chat-form", action: "turbo:submit-end->chat-form#sent keydown->chat-form#keydown" } do %>
       <p class="composer__to" data-feed-target="to"><%= opening.last[:data][:to] %></p>
-      <% if gm %>
+      <% if playing_as %>
+        <%# The player view: in the story, always as this character. %>
+        <input type="hidden" name="voice" value="character-<%= playing_as.id %>">
+      <% elsif gm %>
         <div class="composer__voices">
-          <%= render "shared/segmented", name: "voice", legend: "Who's speaking", options: [ %w[ narration Narrate ], [ "npc", "As NPC" ] ], checked: "narration", id_prefix: "#{prefix}_voice", classes: "composer__voice-pick" %>
+          <%# Narrate or voice an NPC; the GM's own characters speak in character (character-<id>) from the player view, their sheet: elsewhere each is a link there. %>
+          <fieldset class="choice-buttons composer__voice-pick">
+            <legend class="visually-hidden">Who's speaking</legend>
+            <% [ %w[ narration Narrate ], [ "npc", "As NPC" ] ].each do |value, text| %>
+              <label class="choice-button">
+                <input type="radio" name="voice" value="<%= value %>" id="<%= prefix %>_voice_<%= value %>"<% if value == "narration" && !mine.include?(speaker) %> checked<% end %>>
+                <span class="choice-button__text"><%= text %></span>
+              </label>
+            <% end %>
+            <% mine.each do |character| %>
+              <% if character == speaker %>
+                <label class="choice-button">
+                  <input type="radio" name="voice" value="character-<%= character.id %>" id="<%= prefix %>_voice_character_<%= character.id %>" checked>
+                  <span class="choice-button__text">As <%= character.short_name %></span>
+                </label>
+              <% else %>
+                <a href="<%= character_path(character) %>" class="choice-button composer__voice-link" title="Play <%= character.name %>: open their sheet"><span class="choice-button__text">As <%= character.short_name %></span></a>
+              <% end %>
+            <% end %>
+          </fieldset>
           <div class="composer__npc">
             <label class="visually-hidden" for="<%= prefix %>_npc">NPC name</label>
             <input type="text" id="<%= prefix %>_npc" name="speaker_name" maxlength="60" autocomplete="off" placeholder="Who's speaking? Miller Hode…" class="field__input">
           </div>
         </div>
       <% elsif speakers.many? %>
-        <div class="composer__voices">
-          <%= render "shared/segmented", name: "character_id", legend: "Who's speaking", options: speakers.map { [ _1.id, "As #{_1.short_name}" ] }, checked: (speaker || speakers.first).id, id_prefix: "#{prefix}_speaker", classes: "composer__voice-pick" %>
+        <%# On a sheet the docked bar's Playing picks who speaks, so this steps aside there (CSS). %>
+        <div class="<%= class_names("composer__voices", "composer__voices--sheet": speaker) %>">
+          <fieldset class="choice-buttons composer__voice-pick">
+            <legend class="visually-hidden">Who's speaking</legend>
+            <% speakers.each do |character| %>
+              <label class="choice-button">
+                <input type="radio" name="character_id" value="<%= character.id %>" id="<%= prefix %>_speaker_<%= character.id %>"<% if character == (speaker || speakers.first) %> checked<% end %>>
+                <span class="choice-button__text">As <%= character.short_name %></span>
+              </label>
+            <% end %>
+          </fieldset>
         </div>
       <% elsif speakers.one? %>
         <input type="hidden" name="character_id" value="<%= speakers.first.id %>">
@@ -86,5 +170,17 @@
         <button type="submit" class="button button--primary composer__send">Send</button>
       </div>
     <% end %>
+  <% end %>
+  <% unless playing_as %>
+  <%# The journal drawer (Compact layout only): floats above the bar or the open chat, loaded each time it opens. Permanent, so a morph leaves it open and as it was. %>
+  <section id="<%= prefix %>_journals" class="table-rail__drawer" aria-labelledby="<%= prefix %>_journals_title" hidden data-turbo-permanent data-chat-bar-target="journals">
+    <header class="table-rail__drawer-head">
+      <h2 id="<%= prefix %>_journals_title" class="table-rail__drawer-title"><%= gm ? "Journals" : "Your journal" %></h2>
+      <%= render "shared/close_button", label: "Close the journal", action: "chat-bar#toggleJournals" %>
+    </header>
+    <turbo-frame id="journal_drawer" target="_top" data-chat-bar-target="journalFrame" data-src="<%= campaign_journal_drawer_path(campaign) %>">
+      <p class="field__hint">Opening the journal…</p>
+    </turbo-frame>
+  </section>
   <% end %>
 </section>

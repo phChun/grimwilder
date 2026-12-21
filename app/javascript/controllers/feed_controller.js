@@ -20,7 +20,7 @@ import { Controller } from "@hotwired/stimulus"
 const NEAR_LATEST = 48 // px from the newest line that still counts as reading it
 
 export default class extends Controller {
-  static targets = ["scroller", "newPill", "newCount", "list", "older", "filter", "unread", "to"]
+  static targets = ["scroller", "newPill", "newCount", "list", "older", "filter", "unread", "to", "empty"]
   static values = { viewer: String, side: String, before: String, more: Boolean, olderUrl: String }
 
   connect() {
@@ -47,6 +47,7 @@ export default class extends Controller {
       if (arrived.length) {
         this.arrived(arrived)
         this.renderUnread()
+        this.renderOlder()
       }
     })
     this.observer.observe(this.element, { childList: true, subtree: true })
@@ -109,8 +110,21 @@ export default class extends Controller {
 
   // Also after a morph, which renders the first page again.
   renderOlder() {
+    this.renderEmpty()
     if (!this.hasOlderTarget) return
-    this.olderTarget.textContent = this.loading ? "Loading earlier lines…" : this.moreValue ? "" : (this.hasListTarget && this.listTarget.children.length ? "That's the start of the table." : "")
+    this.olderTarget.textContent = this.loading ? "Loading earlier lines…" : this.moreValue || this.empty ? "" : (this.hasListTarget && this.listTarget.children.length ? "That's the start of the table." : "")
+  }
+
+  // The view in Show has nothing showing, and nothing earlier to load: say so
+  // in its own words ("No whispers yet."). Lines hidden by the view don't count.
+  renderEmpty() {
+    if (!this.hasEmptyTarget || !this.hasListTarget) return
+    if (this.element.querySelector(".feed__scroller")?.getClientRects().length === 0) return // folded away: no telling
+    const showing = [...this.listTarget.children].some((line) => line.getClientRects().length > 0)
+    this.empty = !showing && !this.moreValue && !this.loading
+    this.emptyTarget.hidden = !this.empty
+    const option = this.hasFilterTarget ? this.filterTarget.selectedOptions[0] : null
+    if (option?.dataset.empty) this.emptyTarget.textContent = option.dataset.empty
   }
 
   mark(line) {
@@ -124,6 +138,7 @@ export default class extends Controller {
     this.thread = this.chosen?.startsWith("private-") ? this.chosen.slice("private-".length) : null
     this.element.querySelectorAll(".chat-line").forEach((line) => this.mark(line))
     this.renderUnread()
+    this.renderOlder()
     if (this.hasFilterTarget) this.renderComposer()
   }
 
@@ -152,17 +167,21 @@ export default class extends Controller {
     if (changed) this.saveReadState(read)
 
     let total = 0
+    const byView = {}
     let firstPrivate = null
     let firstOther = null
     this.filterTarget.querySelectorAll("option[data-label]").forEach((option) => {
       const isPrivate = option.value.startsWith("private-")
       const n = counts[isPrivate ? option.value.slice("private-".length) : option.value] || 0
       total += n
+      byView[option.value] = n
       if (n && isPrivate) firstPrivate ||= option.value
       if (n && !isPrivate) firstOther ||= option.value
       option.textContent = n ? `${option.dataset.label} · ${n} new` : option.dataset.label
     })
     this.firstUnread = firstPrivate || firstOther
+    // The Compact layout's bar shows the count (chat_bar_controller.js).
+    this.dispatch("unread", { detail: { total, byView } })
 
     if (this.hasUnreadTarget) {
       this.unreadTarget.hidden = total === 0
@@ -170,6 +189,13 @@ export default class extends Controller {
       this.unreadTarget.textContent = `${total} unread`
       this.unreadTarget.setAttribute("aria-label", `${total} unread ${total === 1 ? "message" : "messages"}: open them`)
     }
+  }
+
+  // The Compact layout's bar opened or folded: lines now on screen are read.
+  opened() {
+    this.renderUnread()
+    this.renderOlder()
+    if (this.hasScrollerTarget) this.toLatest()
   }
 
   openUnread() {
@@ -201,6 +227,14 @@ export default class extends Controller {
     this.chosen = this.filterTarget.value
     this.markAll()
     this.toLatest()
+    this.dispatch("filtered", { detail: { view: this.chosen } })
+  }
+
+  // A conversation's face in the Compact layout's bar or Show row.
+  choose({ detail: { view } }) {
+    if (!this.hasFilterTarget || ![...this.filterTarget.options].some((option) => option.value === view)) return
+    this.filterTarget.value = view
+    this.filterTarget.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
   renderComposer() {

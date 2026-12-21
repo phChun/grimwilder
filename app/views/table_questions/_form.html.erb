@@ -1,0 +1,30 @@
+<%# locals: (campaign:, players:, modal: nil) %>
+<%# A poll for the players ticked (TableQuestion.ask!): in the GM table's Share fold, or in the modal from the chat bar's Poll (modal: it submits within the modal). %>
+<% if players.any? %>
+  <p class="field__hint">Ask the players something. Each answers on their own screen, and only you see the answers.</p>
+  <%= form_with url: campaign_questions_path(campaign), class: "share__form", data: (modal ? { modal_submit: true } : {}) do %>
+    <label class="field">
+      <span class="field__label">Question</span>
+      <textarea name="body" class="field__input" rows="2" required maxlength="<%= TableQuestion::MAX_LENGTH %>" placeholder="Where do you sleep tonight?"></textarea>
+    </label>
+    <label class="field">
+      <span class="field__label">Choices (optional)</span>
+      <textarea name="choices" class="field__input" rows="3" placeholder="One per line, up to <%= TableQuestion::MAX_CHOICES %>"></textarea>
+      <span class="field__hint">Leave empty for written answers. With choices, players can still add a line of their own.</span>
+    </label>
+    <fieldset class="field share__who">
+      <legend class="field__label">Ask</legend>
+      <% players.each do |membership| %>
+        <label class="check">
+          <%= tag.input type: "checkbox", name: "members[]", value: membership.id, checked: true, id: "poll_member_#{membership.id}" %>
+          <span><%= membership.identity.display_name %><% if (names = membership.seated_characters.map(&:short_name)).any? %> <small>(<%= names.to_sentence %>)</small><% end %></span>
+        </label>
+      <% end %>
+    </fieldset>
+    <div class="share__submit">
+      <button type="submit" class="button button--primary">Send poll</button>
+    </div>
+  <% end %>
+<% else %>
+  <p class="empty">No players here yet. Share the invite link, then poll away.</p>
+<% end %>

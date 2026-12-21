@@ -141,3 +141,14 @@ class IdentityPlansTest < ActiveSupport::TestCase
     assert_empty tess.held_memberships
   end
 end
+
+class IdentityLayoutTest < ActiveSupport::TestCase
+  test "new accounts get the classic layout, and only known layouts are allowed" do
+    identity = Identity.create!(email_address: "new@example.com")
+    assert identity.layout_classic?
+
+    assert identity.update(layout: "compact")
+    assert identity.reload.layout_compact?
+    assert_not identity.update(layout: "sideways")
+  end
+end

@@ -209,7 +209,7 @@ class AppShellTest < ActionDispatch::IntegrationTest
     get character_path(characters(:tibbs))
 
     assert_select ".table-rail__head ##{@campaign.suspense_meter_id}[aria-label=?] .suspense-meter__value", "Suspense: 3", "3"
-    assert_select ".table-rail__head button", 0, "nothing to change it with"
+    assert_empty css_select(".table-rail__head button").reject { it.ancestors(".table-rail__dock").any? }, "nothing to change it with"
 
     perform_enqueued_jobs do
       assert_turbo_stream_broadcasts [ @campaign, :live ], count: 1 do

@@ -638,15 +638,31 @@ turbo-cable-stream-source { display: none; }
    header and footer stay put, the page scrolls on its own, and the chat fills the height with its
    messages scrolling inside it (on the GM table, the column scrolls to Kept crucibles under it). */
 @media (min-width: 64rem) {
-  body:has(.fluid > .table-rail, .fluid > .gm-view__side) { height: 100dvh; min-height: 0; overflow: hidden; }
-  .site-main:has(> .fluid > .table-rail, > .fluid > .gm-view__side) { display: flex; flex-direction: column; min-height: 0; padding-block: var(--space-4); }
-  .site-main > .fluid:has(> .table-rail, > .gm-view__side) { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
+  body:not([data-layout=compact]):has(.fluid > .table-rail, .fluid > .gm-view__side) { height: 100dvh; min-height: 0; overflow: hidden; }
+  body:not([data-layout=compact]) .site-main:has(> .fluid > .table-rail, > .fluid > .gm-view__side) { display: flex; flex-direction: column; min-height: 0; padding-block: var(--space-4); }
+  body:not([data-layout=compact]) .site-main > .fluid:has(> .table-rail, > .gm-view__side) { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
   /* The padding keeps focus rings inside the scroll box (the margin takes it back out), with room on the right before the scrollbar. */
-  .site-main > .fluid:has(> .table-rail, > .gm-view__side) > .fluid__main { overflow-y: auto; margin: -4px; padding: 4px var(--space-4) 4px 4px; }
-  .fluid > .gm-view__side { overflow-y: auto; }
+  body:not([data-layout=compact]) .site-main > .fluid:has(> .table-rail, > .gm-view__side) > .fluid__main { overflow-y: auto; margin: -4px; padding: 4px var(--space-4) 4px 4px; }
+  body:not([data-layout=compact]) .fluid > .gm-view__side { overflow-y: auto; }
   .fluid > .gm-view__side > .table-rail { flex: 0 0 100%; }
   .fluid > .table-rail,
   .fluid > .gm-view__side > .table-rail { max-height: none; }
+}
+
+/* The Compact layout (the profile's Layout setting, <body data-layout>): on a big screen the page
+   takes the whole width and scrolls as usual, and the table chat sits along the bottom of the
+   window, folded to a bar (chat_bar_controller.js). Open, it floats over the page; pinned, the
+   body makes room for it. On the GM table, what sat under the chat (Kept crucibles, Coming up)
+   joins the page. Narrower windows keep the stacked layout, whichever is picked. */
+@media (min-width: 64rem) {
+  body[data-layout=compact] { --chat-bar: 60px; --chat-sheet: min(440px, 70dvh); }
+  body[data-layout=compact]:has(.fluid .table-rail) { padding-bottom: var(--chat-bar); }
+  body[data-layout=compact]:has(.fluid .table-rail--bar-pinned) { padding-bottom: var(--chat-sheet); }
+  body[data-layout=compact] .fluid:has(.table-rail) > .fluid__main { flex-basis: 100%; }
+  body[data-layout=compact] .gm-view__side { display: contents; }
+  body[data-layout=compact] .gm-view__side > :not(.table-rail) { flex: 1 1 340px; min-width: 0; }
+  body[data-layout=compact] .fluid .table-rail { position: fixed; inset: auto 0 0 0; z-index: 40; height: var(--chat-bar); max-height: none; border-width: 1px 0 0; border-radius: 0; box-shadow: 0 -24px 48px -24px rgb(0 0 0 / 0.9); }
+  body[data-layout=compact] .fluid .table-rail--bar-open { height: var(--chat-sheet); }
 }
 
 /* Full width, like the header: the toolkit's links on the left, the legal notice on the right. */

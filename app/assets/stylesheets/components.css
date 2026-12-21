@@ -80,6 +80,11 @@
 
 .button--suspense { background: var(--suspense); border-color: var(--suspense); color: var(--ember-ink); }
 
+/* The Compact GM table's scene bar: rolls in ember outline, the GM's move in purple, ending the session in red outline (not solid: that's deleting for good). */
+.button--roll { border-color: var(--ember); background: var(--ember-soft); color: var(--link); }
+.button--move { border-color: var(--suspense-line); background: var(--suspense-bg); color: var(--suspense-text); }
+.button--end { border-color: var(--grim-ring); background: var(--grim-bg); color: var(--grim); }
+
 .button--wide { flex: 1; }
 
 /* ---------- Home ---------- */
@@ -708,6 +713,24 @@ form.button_to, .button_to { margin: 0; }
 
 
 .panel__title { font-size: 1.4rem; margin: 0; }
+
+/* The profile's Layout setting: two cards, each a radio with a small sketch of the page. */
+.layout-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.layout-choice { position: relative; display: grid; gap: var(--space-2); align-content: start; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface-2); cursor: pointer; }
+.layout-choice:has(input:checked) { border-color: color-mix(in srgb, var(--ember) 60%, var(--line)); background: linear-gradient(135deg, var(--ember-soft), var(--surface-2) 60%); }
+.layout-choice:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.layout-choice__radio { position: absolute; opacity: 0; pointer-events: none; }
+.layout-choice__name { font-weight: 600; }
+.layout-choice__name::before { content: ""; display: inline-block; width: 0.9rem; height: 0.9rem; margin-right: var(--space-2); vertical-align: -0.1em; border: 2px solid var(--line-strong); border-radius: 50%; }
+.layout-choice:has(input:checked) .layout-choice__name::before { border-color: var(--ember); background: radial-gradient(var(--ember) 45%, transparent 50%); }
+.layout-choice__text { font-size: 0.9rem; color: var(--text-soft); }
+.layout-choice__sketch { display: grid; gap: 6px; height: 6.5rem; padding: 10px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: var(--bg); }
+.layout-choice__sketch > span { border-radius: 4px; background: var(--surface-2); }
+.layout-choice__sketch--classic { grid-template-columns: 1fr 1fr 0.8fr; grid-template-rows: 1fr 1fr; }
+.layout-choice__sketch--classic .layout-choice__chat { grid-column: 3; grid-row: 1 / 3; }
+.layout-choice__sketch--compact { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 0.9rem; }
+.layout-choice__sketch--compact .layout-choice__chat { grid-column: 1 / -1; }
+.layout-choice__sketch .layout-choice__chat { background: var(--rail); box-shadow: inset 0 0 0 1px var(--line-strong); }
 
 .list { list-style: none; margin: 0; padding: 0; }
 
@@ -1833,6 +1856,24 @@ button.use-word:focus-visible { outline: 2px solid var(--focus); outline-offset:
   .sheet__top .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* The Compact layout's sheet (characters/show's wrappers, display: contents otherwise): on a big screen, the stats
+   2×2 beside harm, vex and conditions, then three columns: the table's pools, journal and arcana; talents; Who,
+   then Story. Each column's folds keep their own heights. */
+.sheet__play,
+.sheet__columns,
+.sheet__column { display: contents; }
+@media (min-width: 64rem) {
+  body[data-layout=compact] .sheet__play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+  body[data-layout=compact] .sheet__play .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-layout=compact] .sheet__play .damage-card { margin-top: 0; }
+  body[data-layout=compact] .sheet__columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  body[data-layout=compact] .sheet__column { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  body[data-layout=compact] .sheet__column--talents { grid-area: 1 / 2; }
+  body[data-layout=compact] .sheet__column--table { grid-area: 1 / 1; }
+  body[data-layout=compact] .sheet__column--story { grid-area: 1 / 3; }
+  body[data-layout=compact] .sheet__column--story > #story { order: 1; }
+}
+
 /* What a harm or vex toggle means, on hover or focus (title is slow, and
    absent on touch). */
 [data-tip] { position: relative; }
@@ -2320,6 +2361,129 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .table-rail .feed__scroller { flex: 1 1 auto; min-height: 10rem; max-height: none; }
 .gm-view__side { display: flex; flex-direction: column; gap: var(--space-3); }
 
+/* The Compact layout's bar (application.css fixes the rail along the bottom; chat_bar_controller.js
+   opens and pins it). Docked, the rail is a grid whose bottom row is the bar: its button, then Show
+   (out of the feed), suspense and the dock (out of the head), which display: contents lets the grid
+   place. Opened, the lines and the composer fill the rows above, the whole width; the head's title
+   and faces aren't shown (the conversations' faces beside Show carry presence). Hidden unless docked. */
+.table-rail__bar,
+.table-rail__dock,
+.table-rail__playing,
+.table-rail__drawer { display: none; }
+@media (min-width: 64rem) {
+  body[data-layout=compact] .fluid .table-rail { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto minmax(16rem, auto); grid-template-rows: minmax(0, 1fr) auto auto var(--chat-bar); column-gap: var(--space-4); padding-right: var(--space-4); background: linear-gradient(to top, var(--rail) var(--chat-bar), var(--line-soft) var(--chat-bar), var(--line-soft) calc(var(--chat-bar) + 1px), var(--rail) calc(var(--chat-bar) + 1px)); }
+  body[data-layout=compact] .fluid .table-rail > :is(.table-rail__head, .feed) { display: contents; }
+  body[data-layout=compact] .fluid .table-rail :is(.table-rail__titles, .avatars) { display: none; }
+  body[data-layout=compact] .fluid .table-rail .table-rail__playing { display: flex; grid-area: 4 / 1; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail > .table-rail__bar { display: flex; grid-area: 4 / 2; }
+  body[data-layout=compact] .fluid .table-rail .feed__filter { grid-area: 4 / 3; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail :is(.feed__filter-label, .feed__filter-select) { display: none; }
+  body[data-layout=compact] .fluid .table-rail .show-views { display: flex; flex-wrap: nowrap; }
+  body[data-layout=compact] .fluid .table-rail .suspense-meter { grid-area: 4 / 4; align-self: center; }
+  body[data-layout=compact] .fluid .table-rail__dock { display: flex; grid-area: 4 / 5; align-self: center; justify-self: end; gap: var(--space-2); }
+  /* Opened, above the bar: the history, the composer's line and box under it, Send beside the box. The composer's
+     own box goes (display: contents) so its pieces sit in the grid; the form still sends them. */
+  body[data-layout=compact] .fluid .table-rail .feed__scroller { grid-area: 1 / 1 / 2 / -1; min-height: 0; padding: 12px var(--space-5) 0; margin-right: calc(-1 * var(--space-4)); }
+  body[data-layout=compact] .fluid .table-rail .feed__new { grid-area: 1 / 1 / 2 / -1; }
+  body[data-layout=compact] .fluid .table-rail > .composer { display: contents; }
+  body[data-layout=compact] .fluid .table-rail .composer__to { grid-area: 2 / 1 / 3 / 4; padding: 10px 0 0 var(--space-5); }
+  body[data-layout=compact] .fluid .table-rail .composer__input { grid-area: 3 / 1 / 4 / 5; width: auto; margin: 6px 0 12px var(--space-5); min-height: var(--tap); max-height: 9rem; resize: none; }
+  body[data-layout=compact] .fluid .table-rail .composer__row { grid-area: 3 / 5 / 4 / 6; align-self: end; justify-content: flex-end; margin-bottom: 12px; }
+  body[data-layout=compact] .fluid .table-rail .composer__send { min-width: 8rem; }
+  /* A view with nothing in it: a darkened panel saying so, in the history's place. */
+  body[data-layout=compact] .fluid .table-rail .feed__empty:not([hidden]) { display: grid; place-items: center; min-height: 12rem; margin: 0 0 12px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 15px; }
+  body[data-layout=compact] .fluid .table-rail .composer__hint { display: none; }
+  body[data-layout=compact] .fluid .table-rail > .table-rail__archived { grid-area: 2 / 1 / 4 / -1; padding-inline: var(--space-5); }
+  body[data-layout=compact] .fluid .table-rail:not(.table-rail--bar-open) :is(.feed__scroller, .feed__new, .composer__to, .composer__input, .composer__row, .composer__voices, .table-rail__archived) { display: none; }
+  /* The selection, who's speaking, as a column at the right when there's a choice (Story, with more than one
+     voice, off a sheet that decides it); the history takes the width otherwise. */
+  body[data-layout=compact] .fluid .table-rail .composer__voices { grid-area: 1 / 5 / 3 / 6; align-self: start; align-content: start; margin-top: 12px; padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface); }
+  body[data-layout=compact] .fluid .table-rail .composer__voices--sheet { display: none; }
+  body[data-layout=compact] .fluid .table-rail:has(.composer__voices:not(.composer__voices--sheet)):not(:has(.feed__filter option:is([value=talk], [value=dice], [value^="private-"]):checked)) .feed__scroller { grid-column: 1 / 5; margin-right: 0; padding-right: 0; }
+  body[data-layout=compact] .fluid .table-rail .composer__voice-pick { flex-direction: column; }
+  body[data-layout=compact] .fluid .table-rail .composer__voice-pick .choice-button__text { display: flex; justify-content: flex-start; }
+  body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__bar-latest { visibility: hidden; }
+  body[data-layout=compact] .fluid .table-rail__drawer:not([hidden]) { display: flex; }
+  body[data-layout=compact] .fluid .table-rail__toggle .icon { transform: rotate(180deg); }
+  body[data-layout=compact] .fluid .table-rail--bar-open .table-rail__toggle .icon { transform: none; }
+  /* The docked chat runs the window's width: chat lines take at most 60% of it, yours on the right, so they stay easy to read. Rolls, scene dividers and game events fill the width. */
+  body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line { max-width: 60%; }
+  body[data-layout=compact] .fluid .table-rail .feed__items > .chat-line--mine { align-self: flex-end; width: 100%; }
+}
+/* Short of a wide screen, the tools are icons alone (their titles name them; the words stay for screen readers). */
+@media (min-width: 64rem) and (max-width: 90rem) {
+  body[data-layout=compact] .table-rail__tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body[data-layout=compact] .table-rail__tool { padding: 0; width: var(--tap); justify-content: center; }
+}
+.table-rail__bar { flex: 1; align-items: center; gap: var(--space-3); min-width: 0; height: 100%; padding: 0 var(--space-3) 0 var(--space-5); border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.table-rail__bar > .icon { flex: none; color: var(--ember); }
+.table-rail__bar:hover { background: var(--surface); }
+.table-rail__bar:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+.table-rail__bar-count { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--ember); color: var(--ember-ink); font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; }
+.table-rail__bar-latest { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--text-soft); }
+
+/* Who you're playing, at the left of the bar: a face per character of yours here (the GM's own first, in purple), the page you're on lit. */
+.table-rail__playing { align-items: center; gap: var(--space-2); padding: 0 var(--space-4) 0 var(--space-5); border-right: 1px solid var(--line); }
+.table-rail__playing-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.playing-face { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 2px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--text); font-size: 14px; font-weight: 700; text-decoration: none; }
+.playing-face:hover { border-color: var(--line-strong); }
+.playing-face[aria-current=page] { border-color: var(--ember); background: var(--ember-soft); color: var(--ember); }
+.playing-face--gm { font-size: 12px; color: var(--suspense-text); border-color: var(--suspense-line); background: var(--suspense-bg); }
+.playing-face--gm[aria-current=page] { border-color: var(--suspense); background: var(--suspense-bg); color: var(--suspense-text); box-shadow: 0 0 0 2px var(--suspense); }
+
+/* Choices as separate buttons, not a button group: Show in the bar, who's speaking in the composer. Each is a
+   radio (the form sends the voice; Show sets the select) styled as its own button, lit when picked. The GM's
+   own character, off its sheet, is a link there instead (the player view). */
+.choice-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.choice-button { position: relative; display: block; text-decoration: none; cursor: pointer; }
+.choice-button input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.choice-button__text { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--text-soft); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background 120ms, color 120ms, border-color 120ms; }
+.choice-button:hover .choice-button__text { background: var(--surface-2); color: var(--text); }
+.choice-button:has(input:checked) .choice-button__text { border-color: var(--ember); background: var(--ember-soft); color: var(--text); }
+.choice-button:has(input:focus-visible) .choice-button__text,
+.choice-button:focus-visible .choice-button__text { outline: 2px solid var(--focus); outline-offset: 2px; }
+.composer__voice-link .choice-button__text { border-style: dashed; }
+
+/* Show as buttons in the docked bar (the select stays, hidden, as the truth), each with its unread count. */
+.show-views { display: none; }
+.show-views__count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ember); color: var(--ember-ink); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.show-views__count[hidden] { display: none; }
+
+/* The bar's tools (the GM's Share a file and Poll, Journal, Dice): an icon and a word. */
+.table-rail__tool { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.table-rail__tool:hover { background: var(--surface-2); color: var(--text); }
+.table-rail__tool[aria-expanded=true] { border-color: var(--ember); background: var(--ember-soft); color: var(--ember); }
+.table-rail__tool--gm { border-color: var(--suspense-line); color: var(--suspense-text); }
+
+/* The journal drawer: floats over the page's right side, above the bar or the open chat. */
+.table-rail__drawer { position: fixed; right: var(--space-4); bottom: calc(var(--chat-bar) + var(--space-3)); z-index: 41; flex-direction: column; width: min(520px, calc(100vw - 2 * var(--space-4))); max-height: min(640px, calc(100dvh - var(--chat-bar) - 6rem)); border: 1px solid var(--line); border-radius: 16px; background: var(--rail); box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.8); }
+.table-rail--bar-open > .table-rail__drawer { bottom: calc(var(--chat-sheet) + var(--space-3)); max-height: calc(100dvh - var(--chat-sheet) - 6rem); }
+.table-rail__drawer-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line-soft); }
+.table-rail__drawer-title { margin: 0; font-size: 19px; }
+.table-rail__drawer > turbo-frame { display: block; overflow-y: auto; padding: 12px 16px 16px; }
+.journal-drawer__journal + .journal-drawer__journal { margin-top: var(--space-2); }
+.journal-drawer__summary { cursor: pointer; }
+.journal-drawer__name { font-weight: 600; }
+.journal-drawer__pages { padding: var(--space-2) 0 var(--space-3); }
+.journal-drawer__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+
+/* Private conversations as faces (campaigns/_thread_faces), beside Show while the chat is docked in the bar. */
+.thread-faces { display: flex; flex: none; align-items: center; gap: var(--space-2); }
+.thread-faces--show { display: none; }
+@media (min-width: 64rem) {
+  body[data-layout=compact] .fluid .table-rail .thread-faces--show { display: flex; }
+}
+.thread-face { position: relative; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 2px solid var(--line); border-radius: 50%; background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.thread-face:hover { border-color: var(--line-strong); }
+.thread-face[aria-current=true] { border-color: var(--ember); background: var(--ember-soft); }
+.thread-face__count { position: absolute; top: -6px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--rail); border-radius: 10px; background: var(--ember); color: var(--ember-ink); font-size: 11px; line-height: 16px; text-align: center; }
+.thread-face__dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--rail); border-radius: 50%; background: var(--line-strong); }
+.thread-face__dot[data-presence="active"] { background: var(--presence-active); }
+.thread-face__dot[data-presence="idle"] { background: var(--presence-idle); }
+.table-rail__dock-button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: none; color: var(--text-soft); cursor: pointer; }
+.table-rail__dock-button:hover { background: var(--surface-2); color: var(--text); }
+.table-rail__dock-button[aria-pressed=true] { border-color: var(--ember); background: var(--ember-soft); color: var(--ember); }
+
 .table-rail__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
 .table-rail__title { flex: 1; margin: 0; font-size: 19px; }
 
@@ -2356,6 +2520,34 @@ span.mark-toggle { display: inline-flex; align-items: center; cursor: default; }
 .scene-clock__time { font-family: var(--font-dice); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .scene-bar__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .scene-bar__actions .button_to { margin: 0; }
+
+/* The scene bar's groups and dividers show only in Compact (below); otherwise the groups are display: contents,
+   so the actions spread across the bar as before, suspense first. */
+.scene-bar__group { display: contents; }
+.scene-bar__group--suspense > * { order: -1; }
+.scene-bar__divider { display: none; }
+body[data-layout=compact] .scene-bar__actions { justify-content: flex-start; gap: var(--space-3); }
+body[data-layout=compact] .scene-bar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+body[data-layout=compact] .scene-bar__group--suspense > * { order: 0; }
+body[data-layout=compact] .scene-bar__divider { display: block; flex: none; width: 1px; height: 32px; background: var(--line-strong); }
+body[data-layout=compact] .scene-bar__group--scene .button--ghost { border-color: var(--line-strong); color: var(--text); }
+body[data-layout=compact] .tally--suspense .tally__value::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; background: var(--suspense); transform: rotate(45deg) translateY(-2px); }
+.gm-fold--compact-hidden { display: none; }
+
+/* The GM table's columns: only in Compact. Stacked (the notes first) on a narrow screen; on a big one, the party,
+   the table's tools, and the scene's notes with Kept crucibles and Coming up. */
+.gm-columns,
+.gm-columns > div { display: contents; }
+body[data-layout=compact] .gm-columns { display: flex; flex-direction: column; gap: var(--space-5); }
+body[data-layout=compact] .gm-columns > div { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+body[data-layout=compact] .gm-columns__notes { order: -1; }
+body[data-layout=compact] .gm-columns__notes .scene-bar__notes { margin: 0; }
+body[data-layout=compact] .gm-columns__notes .coming-up { padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); }
+@media (min-width: 64rem) {
+  body[data-layout=compact] .gm-columns { display: grid; grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) minmax(300px, 380px); align-items: start; }
+  body[data-layout=compact] .gm-columns__notes { order: 0; }
+  body[data-layout=compact] .gm-columns__party .party-grid { grid-template-columns: 1fr; }
+}
 .scene-bar .between-scenes { position: relative; }
 .scene-bar .between-scenes__toggle { list-style: none; }
 .scene-bar .between-scenes__toggle::-webkit-details-marker { display: none; }
@@ -2861,8 +3053,8 @@ a.grabs__name:hover { color: var(--link); text-decoration: underline; }
 .feed__older { min-height: 1px; margin: 0 0 var(--space-3); text-align: center; font-size: 0.85rem; color: var(--dim); }
 .feed__older:empty { margin: 0; }
 .feed__items { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0 0 var(--space-3); list-style: none; }
-.feed__items:has(li) + .feed__empty { display: none; }
 .feed__empty { margin: 0 0 var(--space-3); }
+.feed__empty[hidden] { display: none; }
 
 /* "3 new": lines arrived while you were scrolled up (feed_controller.js). */
 .feed__new {
@@ -3001,6 +3193,8 @@ a.grabs__name:hover { color: var(--link); text-decoration: underline; }
 .table-rail:has(.feed__filter option[value=talk]:checked, .feed__filter option[value^="private-"]:checked) .composer__input { font-family: var(--font-ui); font-style: normal; font-size: inherit; }
 .table-rail:has(.feed__filter option[value^="private-"]:checked) .composer__input { border-style: dashed; border-color: var(--suspense-line); background: var(--suspense-bg); }
 .table-rail:has(.feed__filter option[value^="private-"]:checked) .composer__to { color: var(--suspense-text); }
+/* Dice is the log, a record: nothing to write there. */
+.table-rail:has(.feed__filter option[value=dice]:checked) .composer { display: none !important; }
 
 /* An archived campaign: no composer, just this. */
 .table-rail__archived { margin: 0; padding: 14px; border-top: 1px solid var(--line-soft); font-size: 0.87rem; color: var(--muted); }
@@ -3625,5 +3819,15 @@ details[open] > .table-rail__summary .icon { transform: rotate(180deg); }
 .gm-move-option__summary { color: var(--text-soft); font-size: 0.93rem; line-height: 1.4; }
 .gm-move-option__effect { color: var(--suspense-text); font-size: 0.87rem; font-weight: 600; }
 .gm-move-form > .button { justify-self: start; }
-.feed-item--move .chip--gm-move { margin-right: var(--space-1); }
+.share__polls:has(> *) + .share__none { display: none; }
+.feed-move { font-size: 13px; color: var(--muted); }
+.feed-move .feed-move__name { color: var(--suspense-text); font-weight: 700; }
+.feed-move__note { color: var(--muted); }
 a.chip--gm-move { cursor: pointer; text-decoration: none; }
+
+/* A custom roll (campaigns/custom_rolls/new): dice and thorns side by side. */
+.custom-roll-form__dice { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); }
+/* Each label sits above its stepper, so Dice and Thorns line up side by side. */
+.custom-roll-form__dice .stepper { flex-direction: column; align-items: flex-start; }
+.custom-roll-form__dice .stepper__label { flex: none; }
+

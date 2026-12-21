@@ -133,6 +133,8 @@
       </div>
     <% end %>
 
+    <%# Compact (identities.layout) on a big screen: the stats and the harm card side by side, then three columns (talents in the middle, the table's pools, journal and arcana on the left, Who then Story on the right). These wrappers are display: contents otherwise, so the sheet reads as one column, as it always has. %>
+    <div class="sheet__play">
     <div class="sheet__top">
       <section id="stats" class="stat-grid" aria-label="Stats">
         <% Grimwild.stats.each do |stat, description| %>
@@ -252,7 +254,10 @@
           <% if @character.conditions.empty? && !tends %><p class="field__hint">None.</p><% end %>
       </div>
     </section>
+    </div>
 
+    <div class="sheet__columns">
+    <div class="sheet__column sheet__column--talents">
     <details id="talents" class="card sheet-fold" data-controller="talent-fold" data-details-memory-target="section" data-section="character-<%= @character.id %>-talents" data-phone-open="true" open>
       <%# Talents still to take (its level allows more, or Eldritch Talents to choose): a pill on the title, seen even folded, that goes to choosing them. %>
       <% to_take = editable ? @character.talents_to_choose + @character.eldritch_talents_to_choose : 0 %>
@@ -333,7 +338,9 @@
         <p class="sheet-fold__actions"><%= link_to "Edit talents", new_character_talent_path(@character), class: "button button--small" %></p>
       <% end %>
     </details>
+    </div>
 
+    <div class="sheet__column sheet__column--table">
     <%# Then, folded until opened: what looms, the journal, arcana and table rules, the story. Who they are last, open. Story and Who are each a card the owner edits in place on its own path (Characters::StoriesController, Characters::ProfilesController). %>
     <% if @table_pools %>
       <%= render "characters/table_rolls", campaign: campaign, pools: @table_pools, my_characters: @speakers.to_a %>
@@ -341,6 +348,9 @@
     <%= render "characters/journal", character: @character, viewer: @membership %>
     <%= render "characters/arcana", character: @character, tends: tends, pools: talent_pools %>
     <%= render "characters/rule_pools", character: @character, pools: talent_pools, tends: tends %>
+    </div>
+
+    <div class="sheet__column sheet__column--story">
 
     <details id="story" class="card sheet-fold" data-details-memory-target="section" data-section="character-<%= @character.id %>-story">
       <summary class="gm-fold__summary"><h2 class="card__title sheet-fold__title">Story</h2><%= icon(:chevron, size: 18) %></summary>
@@ -351,6 +361,8 @@
       <summary class="gm-fold__summary"><h2 class="card__title sheet-fold__title">Who <%= short %> is</h2><%= icon(:chevron, size: 18) %></summary>
       <%= render "characters/profile", character: @character, editable: editable %>
     </details>
+    </div>
+    </div>
   </div>
 
   <% if campaign %>
