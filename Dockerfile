@@ -13,7 +13,7 @@
 # (`ruby bin/rails console`), and debugging is `docker debug <container>`.
 
 # Make sure RUBY_VERSION matches the Ruby version in mise.toml (and deploy.yml)
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_VERSION=4.1.0
 
 # Throw-away build stage: gems, bootsnap and assets
 FROM dhi.io/ruby:$RUBY_VERSION-debian13-dev AS build
