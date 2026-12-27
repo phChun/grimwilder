@@ -37,7 +37,7 @@ In development, sign-in codes appear on the page, so you don't need to set up em
 bin/rails test                            # Ruby tests
 node --test test/javascript/dice.test.mjs # dice rules (Node 22+)
 bin/rubocop                               # Ruby style
-npx @herb-tools/linter@0.11.0 app/views   # templates
+npx @herb-tools/linter@0.12.0 app/views   # templates
 bin/ci                                    # setup, style, security audits and the Ruby tests
 ```
 

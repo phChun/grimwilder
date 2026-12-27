@@ -30,7 +30,7 @@ bin/dev                                   # run the app (also starts the Herb de
 bin/rails test                            # Ruby tests
 node --test test/javascript/*.test.mjs    # pure JS: dice, backgrounds, selects (Node 22+, no npm install)
 bin/rubocop                               # Ruby style
-npx @herb-tools/linter@0.11.0 app/views   # template lint, including reactive-state validation
+npx @herb-tools/linter@0.12.0 app/views   # template lint, including reactive-state validation
 bin/ci                                    # everything, then `gh signoff`
 ```
 
@@ -310,4 +310,4 @@ The repo is open source under O'Saasy (`LICENSE.md`).
 
 - The user develops on macOS and runs the app there.
 - Sandboxes may not be able to `bundle install` (rubygems.org blocked, old Ruby). If Rails won't boot, still run the Herb linter and the Node tests, and say plainly that the Rails tests weren't run.
-- Useful npm packages: `@herb-tools/linter@0.11.0`, and `reactionview@0.6.0` (its source shows the client API).
+- Useful npm packages: `@herb-tools/linter@0.12.0`, and `reactionview@0.6.0` (its source shows the client API).
