@@ -14,7 +14,7 @@ bin/setup                                 # gems, database, then the app
 bin/rails test                            # Ruby tests
 node --test test/javascript/dice.test.mjs # dice rules (Node 22+)
 bin/rubocop                               # Ruby style
-npx @herb-tools/linter@0.11.0 app/views   # templates, after any template change
+npx @herb-tools/linter@0.12.0 app/views   # templates, after any template change
 ```
 
 A rule change goes in both `app/javascript/grimwild/dice.js` and `app/models/grimwild/dice.rb`, with a case in `test/dice_examples.json`.
