@@ -1,0 +1,211 @@
+<% content_for :title, "#{@character.name} on paper" %>
+<% character = @character %>
+<% campaign = character.campaign %>
+<% level = character.level %>
+<%# Blank lines to write on are real elements (.pp-fill, as many as fit), not drawn backgrounds, which print unreliably. %>
+<%# The character on paper (Characters::PrintsController), laid out like the book's path sheets, in our own drawing (never the book's graphics): on the left who they are, stats and harm, conditions, backgrounds, spark, thread and bonds; on the right the path, its talents with their trackers, traits and desires, arcs and XP. Filled in as the character stands now; a second page holds arcana, items, gear and notes when there are any. Filled boxes are spent, marked or taken. %>
+<div data-controller="print">
+<div class="paper-bar">
+  <a href="<%= character_path(character) %>" class="paper-bar__back">← Back to <%= character.short_name %></a>
+  <p class="paper-bar__hint">Print it landscape, on letter paper. It's filled in as <%= character.short_name %> stands now.</p>
+  <button type="button" class="paper-bar__print" data-action="print#print">Print</button>
+</div>
+
+<main class="sheet-print">
+  <section class="print-page" aria-label="<%= character.name %>" data-print-target="page">
+    <div class="pp-left">
+      <div class="pp-brand">
+        <span class="pp-brand__name">Grimwilder</span>
+        <span class="pp-brand__sub">for Grimwild: Community Edition</span>
+      </div>
+      <div class="pp-box pp-names">
+        <div class="pp-field">
+          <span class="pp-label">Name</span>
+          <span class="pp-value pp-value--name"><%= character.name %></span>
+        </div>
+        <div class="pp-field">
+          <span class="pp-label">Distinctive features</span>
+          <span class="pp-value"><%= character.features.join(", ") %></span>
+        </div>
+      </div>
+
+      <section class="pp-panel pp-stats" aria-label="Stats and harm">
+        <div class="pp-stats__grid">
+          <% Grimwild::STATS.each do |stat| %>
+            <div class="pp-stat">
+              <span class="pp-stat__name"><%= stat.capitalize %></span>
+              <span class="pp-stat__dice"><%= character.stat(stat) %><small>d</small></span>
+              <span class="<%= class_names("pp-diamond", "pp-filled": character.marked?(stat)) %>" title="Mark"><span class="visually-hidden"><%= character.marked?(stat) ? "Marked" : "Not marked" %></span></span>
+            </div>
+          <% end %>
+          <% { "bloodied" => "pp-harm--bloodied", "rattled" => "pp-harm--rattled", "desperate" => "pp-harm--desperate" }.each do |harm, place| %>
+            <% on = character.public_send(:"#{harm}?") %>
+            <span class="pp-harm <%= place %>"><span class="<%= class_names("pp-diamond", "pp-filled": on) %>"><span class="visually-hidden"><%= on ? "yes" : "no" %></span></span><%= harm %></span>
+          <% end %>
+        </div>
+        <p class="pp-rule pp-rule--center"><b>Mark:</b> +1t to stat, then clear<br><b>Harm:</b> +1t connected stats</p>
+        <p class="pp-rule pp-rule--center"><b>Critical:</b> <i>greater effect—secondary effect—setup—spark</i></p>
+      </section>
+
+      <section class="pp-panel pp-conditions" aria-labelledby="pp-conditions">
+        <h2 id="pp-conditions" class="pp-title">Conditions <small>+1t related</small></h2>
+        <ul class="pp-lines">
+          <% character.conditions.each do |condition| %>
+            <% size, pool_name = character.condition_pool(condition) %>
+            <li><%= size ? "#{pool_name} (#{size}d)" : condition["name"] %><% if condition["lasts"] == "scene" %> <small>· clears after scene</small><% end %></li>
+          <% end %>
+        </ul>
+        <div class="pp-fill" aria-hidden="true"><% 40.times do %><span></span><% end %></div>
+        <p class="pp-rule"><b>Vex:</b> <% Character::Damage::VEX_RESPONSES.keys.each_with_index do |response, index| %><%= "—" if index.positive? %><span class="<%= class_names("pp-vex", "pp-vex--on": character.vex == response) %>"><%= response %></span><% end %></p>
+      </section>
+
+      <section class="pp-panel pp-backgrounds" aria-labelledby="pp-backgrounds">
+        <h2 id="pp-backgrounds" class="pp-title">Backgrounds &amp; wises</h2>
+        <ul class="pp-lines">
+          <% character.backgrounds.each do |background| %>
+            <li><b><%= title_case(background["name"]) %></b><% if (wises = background["wises"].to_a.compact_blank).any? %>: <%= wises.map { title_case(_1) }.join(", ") %><% end %></li>
+          <% end %>
+        </ul>
+        <div class="pp-fill" aria-hidden="true"><% 40.times do %><span></span><% end %></div>
+      </section>
+
+      <div class="pp-currencies">
+        <section class="pp-panel" aria-labelledby="pp-spark">
+          <h2 id="pp-spark" class="pp-title">Spark <small>+1d</small>
+            <span class="pp-title__marks"><% Grimwild::MAX_SPARK.times do |index| %><span class="<%= class_names("pp-circle", "pp-filled": index < character.spark) %>"></span><% end %></span>
+          </h2>
+          <p class="visually-hidden"><%= character.spark %> of <%= Grimwild::MAX_SPARK %> spark</p>
+          <p class="pp-small"><b>Take spark:</b></p>
+          <ul class="pp-bullets">
+            <li>roll a disaster (grim cut by thorn)</li>
+            <li>introduce a tangle</li>
+            <li>resolve or move on from a story arc</li>
+            <li>quarrel with an ally</li>
+            <li>an ally changes bond with you</li>
+          </ul>
+        </section>
+        <section class="pp-panel" aria-labelledby="pp-thread">
+          <h2 id="pp-thread" class="pp-title">Thread
+            <span class="pp-title__marks"><% character.session_thread.times do |index| %><span class="<%= class_names("pp-diamond", "pp-filled": index < character.thread) %>"></span><% end %></span>
+          </h2>
+          <p class="visually-hidden"><%= character.thread %> of <%= character.session_thread %> thread</p>
+          <p class="pp-small"><b>Spend thread:</b> establish character, setting or scene details within your vantage. Doubtful details may take a story roll.</p>
+        </section>
+      </div>
+
+      <section class="pp-panel pp-bonds" aria-labelledby="pp-bonds">
+        <h2 id="pp-bonds" class="pp-title">Bonds</h2>
+        <% party = character.bond_party.to_a %>
+        <% bond_lines = party.map { |other| [ other.name, character.bond_for(other)&.dig("bond") ] } + character.bonds_beyond(party).map { [ _1["to"], _1["bond"] ] } %>
+        <table class="pp-table">
+          <thead><tr><th scope="col">PC</th><th scope="col">Bond</th></tr></thead>
+          <tbody>
+            <% bond_lines.each do |to, bond| %><tr><td><%= to %></td><td><%= title_case(bond) if bond.present? %></td></tr><% end %>
+          </tbody>
+        </table>
+        <div class="pp-fill pp-fill--split" aria-hidden="true"><% 30.times do %><span><i></i></span><% end %></div>
+      </section>
+    </div>
+
+    <div class="pp-right">
+      <section class="pp-panel pp-path" aria-labelledby="pp-path">
+        <h2 id="pp-path" class="pp-title pp-title--path"><span><%= character.path_title.presence || character.path %></span> <small>Level <%= level %></small><span class="pp-title__trackers">Trackers</span></h2>
+        <% core, chosen = character.talent_entries.partition(&:core?) %>
+        <% pools = character.talent_pools.to_a %>
+        <% sections = [ [ "Core talent", core ], [ "Talents", chosen ] ] %>
+        <% sections << [ "Eldritch talents", character.eldritch_talent_entries ] if character.eldritch_talents? && character.eldritch_talent_keys.any? %>
+        <% sections.each do |heading, talents| %>
+          <% next if talents.empty? %>
+          <h3 class="pp-subtitle"><%= heading %></h3>
+          <% talents.each do |talent| %>
+            <%= render "characters/prints/talent", character: character, talent: talent, pools: pools %>
+          <% end %>
+        <% end %>
+        <% if character.talents.present? %>
+          <p class="pp-talent__text"><b>Notes:</b> <%= character.talents %></p>
+        <% end %>
+      </section>
+
+      <section class="pp-panel pp-choices" aria-label="Traits and desires">
+        <% [ [ "Traits", "2 you are & 1 you're not", Grimwild.traits, character.traits, character.not_trait ], [ "Desires", "2 you want & 1 you don't", Grimwild.desires, character.desires, character.not_desire ] ].each do |title, hint, words, picked, refused| %>
+          <div class="pp-choices__half">
+            <h2 class="pp-title"><%= title %> <small><%= hint %></small></h2>
+            <ul class="pp-choices__list">
+              <%# The book's words, then any of their own; matched without minding case. %>
+              <% same = ->(a, b) { a.to_s.casecmp?(b.to_s) } %>
+              <% extra = (picked + [ refused ]).compact_blank.reject { |word| words.any? { same.(_1, word) } } %>
+              <% (words + extra).each do |word| %>
+                <% state = picked.any? { same.(_1, word) } ? "yes" : (same.(word, refused) ? "not" : nil) %>
+                <li class="<%= class_names("pp-choice", "pp-choice--#{state}": state) %>"><span class="<%= class_names("pp-circle", "pp-filled": state == "yes", "pp-crossed": state == "not") %>"></span><%= title_case(word) %><% if state %><span class="visually-hidden"> (<%= state == "yes" ? "yes" : "not" %>)</span><% end %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      </section>
+
+      <div class="pp-bottom">
+        <section class="pp-panel pp-arcs" aria-labelledby="pp-arcs">
+          <h2 id="pp-arcs" class="pp-title">Story arcs</h2>
+          <p class="pp-label">Character</p>
+          <ul class="pp-lines pp-lines--tight">
+            <% character.arcs.each do |arc| %><li><%= title_case(arc) %></li><% end %>
+            <% if character.arcs.empty? %><li></li><% end %>
+          </ul>
+          <p class="pp-label">Group</p>
+          <ul class="pp-lines pp-lines--tight"><li><%= campaign&.group_arc %></li></ul>
+        </section>
+        <section class="pp-panel pp-xp" aria-labelledby="pp-xp">
+          <h2 id="pp-xp" class="pp-title">Experience</h2>
+          <% if character.max_level? %>
+            <p class="pp-small">Level <%= Grimwild::MAX_LEVEL %>, the top.</p>
+          <% else %>
+            <p class="pp-small"><%= character.xp %> of <%= character.xp_to_next_level %> to level <%= level + 1 %></p>
+            <span class="pp-boxes"><% character.xp_to_next_level.times do |index| %><span class="<%= class_names("pp-box-mark", "pp-filled": index < character.xp) %>"></span><% end %></span>
+          <% end %>
+        </section>
+      </div>
+    </div>
+    <p class="pp-credit">Grimwild by J. D. Maxwell (Oddity Press), CC BY 4.0. Printed from Grimwilder, an unofficial tool not endorsed by Oddity Press, on <%= l(Date.current, format: :long) %>.</p>
+  </section>
+
+  <%# The rest, when there's any: arcana and items, what they carry, and notes. %>
+  <% arcana = character.arcana.to_a %>
+  <% items = character.items.to_a %>
+  <% carrying = [ character.weapons.presence, *character.weapon_styles.map { title_case(_1) }, character.armor.presence ].compact %>
+  <% if arcana.any? || items.any? || carrying.any? || character.notes.present? %>
+    <section class="print-page print-page--more" aria-label="<%= character.name %>, continued">
+      <div class="pp-more">
+        <% if arcana.any? %>
+          <section class="pp-panel" aria-labelledby="pp-arcana">
+            <h2 id="pp-arcana" class="pp-title">Arcana</h2>
+            <% arcana.each do |arcanum| %>
+              <div class="pp-talent">
+                <div class="pp-talent__main">
+                  <p class="pp-talent__text"><b><%= arcanum.name %></b> <small>(<%= arcanum.tier %><%= ", #{arcanum.function}" if arcanum.function.present? %>)</small><% if arcanum.touchstones.any? %> · <%= arcanum.touchstones.map { title_case(_1) }.join(", ") %><% end %></p>
+                  <% if arcanum.description.present? %><p class="pp-talent__text"><%= arcanum.description %></p><% end %>
+                  <% if arcanum.limitations.present? %><p class="pp-talent__text"><i>Limitations:</i> <%= arcanum.limitations %></p><% end %>
+                </div>
+              </div>
+            <% end %>
+          </section>
+        <% end %>
+        <% if items.any? || carrying.any? %>
+          <section class="pp-panel" aria-labelledby="pp-items">
+            <h2 id="pp-items" class="pp-title">Items &amp; gear</h2>
+            <% if carrying.any? %><p class="pp-talent__text"><b>Carrying:</b> <%= carrying.join(" · ") %></p><% end %>
+            <% items.each do |item| %>
+              <p class="pp-talent__text"><b><%= item.name %></b><%= " ×#{item.quantity}" if item.counted? %><% if item.description.present? %>: <%= item.description %><% end %></p>
+            <% end %>
+          </section>
+        <% end %>
+        <% if character.notes.present? %>
+          <section class="pp-panel" aria-labelledby="pp-notes">
+            <h2 id="pp-notes" class="pp-title">Notes</h2>
+            <div class="pp-notes"><%= simple_format(character.notes) %></div>
+          </section>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</main>
+</div>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for?(:title) ? "#{yield(:title)} · Grimwilder" : "Grimwilder" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="<%= site_icon_path("favicon.ico") %>" sizes="32x32">
+    <link rel="icon" href="<%= site_icon_path("icon.svg") %>" type="image/svg+xml">
+    <%# Paper, not the night table: its own stylesheet only (listed by name, see application.html.erb). %>
+    <%= stylesheet_link_tag "print_sheet", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="paper">
+    <%= yield %>
+  </body>
+</html>

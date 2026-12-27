@@ -1,0 +1,43 @@
+<%# locals: (character:, talent:, pools:) %>
+<%# One talent on paper: a circle, its name and the book's text (the player's own first, if re-skinned), a core talent's growth, the picks made, then its trackers in the margin: use boxes (filled are spent), a pool's dice (filled have dropped), a tally's count, named words (struck through are burned). %>
+<% level = character.level %>
+<div class="pp-talent">
+  <span class="pp-circle pp-talent__dot" aria-hidden="true"></span>
+  <div class="pp-talent__main">
+    <% paragraphs = talent.custom_paragraphs + talent.paragraphs %>
+    <p class="pp-talent__text"><b class="pp-talent__name"><%= talent.name %>:</b> <%= paragraphs.first %></p>
+    <% paragraphs.drop(1).each do |paragraph| %><p class="pp-talent__text"><%= paragraph %></p><% end %>
+    <% if talent.core? && talent.growth %><p class="pp-talent__text pp-talent__growth">[Growth: <%= talent.growth %>]</p><% end %>
+    <% picks = character.choices_for(talent).reject { |choice, _| talent.uses.any? { _1.named_by == choice.key } }.select { |_, chosen| chosen.any? } %>
+    <% picks.each do |choice, chosen| %>
+      <p class="pp-talent__text pp-talent__picks"><b><%= choice.heading %>:</b> <%= chosen.map { talent_pick_label(choice, _1) }.join(", ") %></p>
+    <% end %>
+  </div>
+  <% trackers = talent.uses.select { _1.counter? || _1.pool? } %>
+  <% if trackers.any? %>
+    <div class="pp-trackers">
+      <% trackers.each do |use| %>
+        <div class="pp-tracker">
+          <% if use.pool? %>
+            <% pool = pools.find { _1.use_key == use.id } %>
+            <% full = pool ? pool.starting_size : use.pool_at(level).to_i %>
+            <% left = pool ? pool.size : full %>
+            <span class="pp-tracker__name"><%= use.label %> <small><%= full %>d</small></span>
+            <span class="pp-boxes"><% [ full, left ].max.times do |index| %><span class="<%= class_names("pp-box-mark", "pp-filled": index >= left) %>"></span><% end %></span>
+          <% elsif use.named? && (names = character.use_box_names(use).compact).any? %>
+            <% burned = character.burned_names(use) %>
+            <span class="pp-tracker__name"><%= use.label %></span>
+            <span class="pp-words"><% names.each do |name| %><span class="<%= class_names("pp-word", "pp-word--burned": burned.include?(name)) %>"><%= title_case(name) %></span> <% end %></span>
+          <% elsif use.tally? %>
+            <span class="pp-tracker__name"><%= use.label %></span>
+            <span class="pp-box-mark pp-box-mark--count"><%= character.uses_spent(use).nonzero? %></span>
+          <% else %>
+            <% total, spent = character.use_count(use), character.uses_spent(use) %>
+            <span class="pp-tracker__name"><%= use.label %></span>
+            <span class="pp-boxes"><% total.times do |index| %><span class="<%= class_names("pp-box-mark", "pp-filled": index < spent) %>"></span><% end %></span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
