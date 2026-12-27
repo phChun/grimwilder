@@ -231,14 +231,24 @@ class TablesTest < ActionDispatch::IntegrationTest
 
     PlaySession.start!(@campaign, characters: [ characters(:tibbs) ], by: identities(:gwen))
     get new_campaign_scene_path(@campaign)
-    assert_select ".scene-grid form[action=?][data-turbo-frame=_top] button.scene-grid__start[aria-label=?]", campaign_scenes_path(@campaign), "Start The bridge at Mirefall" do
-      assert_select ".scene-grid__name", "The bridge at Mirefall"
-      assert_select ".scene-grid__question", "Story roll: Is the bridge guarded?"
+    # Picking a card only picks it: the scene shows in full beside the grid, with Start there.
+    assert_select ".scene-grid label.scene-pick" do
+      assert_select "input.scene-pick__radio[type=radio][name=scene_pick][value=?][checked]", plan.id.to_s
+      assert_select ".scene-pick__name", "The bridge at Mirefall"
+      assert_select ".scene-pick__question", "Story roll: Is the bridge guarded?"
       assert_select ".chip--spotlight", "Spotlight: Montage"
     end
-    assert_select ".scene-grid input[type=hidden][name=as_written][value='1']"
-    assert_select ".scene-grid a[href=?][aria-label=?]", new_campaign_scene_path(@campaign, plan: plan.id, anchor: "scene_title"), "Adjust The bridge at Mirefall first", "Adjust first"
-    assert_select ".scene-grid form.scene-grid__quick[action=?][data-turbo-frame=_top]", campaign_scenes_path(@campaign) do
+    assert_select ".scene-grid form", 0, "nothing in the grid starts a scene"
+    assert_select ".scene-detail.scene-detail--shown[data-plan=?]", plan.id.to_s do
+      assert_select ".scene-detail__title", "The bridge at Mirefall"
+      assert_select ".scene-plans__opening", /The planks give way/
+      assert_select ".scene-plans__notes", "Toll-keepers want a bribe."
+      assert_select ".gm-moves__item", 2
+      assert_select "form[action=?][data-turbo-frame=_top] button.button--primary[aria-label=?]", campaign_scenes_path(@campaign), "Start The bridge at Mirefall", "Start this scene"
+      assert_select "input[type=hidden][name=as_written][value='1']"
+      assert_select "a[href=?][aria-label=?]", new_campaign_scene_path(@campaign, plan: plan.id, anchor: "scene_title"), "Adjust The bridge at Mirefall first", "Adjust first"
+    end
+    assert_select ".scene-picker form.scene-grid__quick[action=?][data-turbo-frame=_top]", campaign_scenes_path(@campaign) do
       assert_select "input[name=title][required]"
       assert_select "button[type=submit]", "Start"
     end
@@ -254,7 +264,7 @@ class TablesTest < ActionDispatch::IntegrationTest
     scene = @campaign.reload.current_scene
     assert_equal [ "The bridge at Mirefall", "Toll-keepers want a bribe.", "Is the bridge watched?", scene ], [ scene.title, scene.notes, scene.story_question, plan.reload.scene ]
     assert_nil scene.opening_roll, "nothing's rolled until the GM rolls it"
-    assert_empty @campaign.scene_plans.unplayed, "a plan once played leaves the list"
+    assert_empty @campaign.scene_plans.unplayed, "a plan once played is marked played"
 
     follow_redirect!
     story = new_campaign_story_roll_path(@campaign, question: "Is the bridge watched?")
@@ -357,7 +367,7 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=modal-opener][data-modal-opener-url-value=?]", new_campaign_story_roll_path(@campaign, question: "Are they expected?")
     assert_select ".scene-bar__notes", /The baron is away/
 
-    assert_equal [ [ nil, [ storm ] ] ], session.scene_choices, "a session with none left to play isn't offered"
+    assert_equal [ [ nil, [ storm ] ], [ castle, [ gatehouse ] ] ], session.scene_choices, "a chapter played through comes last, to play again"
 
     # The last scene came from the castle: it comes first, open, in the picker. The plan keeps the played scene in its place, marked.
     tower = adventure.scene_collections.create!(title: "The tower")
@@ -369,11 +379,60 @@ class TablesTest < ActionDispatch::IntegrationTest
     scene.end!(by: identities(:gwen))
     get new_campaign_scene_path(@campaign)
     assert_equal [ "The castle In progress", "The tower", "Other scenes" ], css_select(".scene-grid__title").map { _1.text.squish }
-    assert_equal [ "A storm rolls in", "The keep", "The stair" ], css_select(".scene-grid__name").map(&:text).sort
+    assert_equal [ "A storm rolls in", "The gatehouse", "The keep", "The stair" ], css_select(".scene-pick__name").map(&:text).sort
+    assert_select ".scene-pick--played", /The gatehouse.*Played · Session 1/m
+    assert_select ".scene-pick__radio[checked][value=?]", adventure.scene_plans.find_by!(title: "The keep").id.to_s, { count: 1 }, "the next one to play is picked"
+    assert_select ".scene-detail[data-plan=?] button[aria-label=?]", gatehouse.id.to_s, "Play The gatehouse again", "Play it again"
 
     delete adventure_group_path(adventure, castle)
     assert_nil storm.reload.scene_collection_id
     assert_equal 4, @campaign.scene_plans.count, "removing a part keeps its scenes"
+  end
+
+  test "a scene started by mistake can be undone until something happens in it, and a played scene played again" do
+    sign_in_as identities(:gwen)
+    adventure = @campaign.adventure!
+    bridge = adventure.scene_plans.create!(title: "The bridge at Mirefall", story_question: "Is the bridge guarded?")
+    session = PlaySession.start!(@campaign, characters: [ characters(:tibbs) ], by: identities(:gwen))
+
+    post campaign_scenes_path(@campaign), params: { scene_plan_id: bridge.id, as_written: "1" }
+    scene = @campaign.reload.current_scene
+    marker = scene.rolls.sole
+    get campaign_table_path(@campaign)
+    assert_select ".scene-bar form[action=?] button[aria-label=?]", campaign_scene_path(@campaign, scene), "Undo starting The bridge at Mirefall", "Undo start"
+
+    assert_turbo_stream_broadcasts([ @campaign, :rolls ]) do
+      delete campaign_scene_path(@campaign, scene)
+    end
+    assert_redirected_to campaign_table_path(@campaign)
+    assert_nil @campaign.reload.current_scene
+    assert_not Scene.exists?(scene.id)
+    assert_not Roll.exists?(marker.id), "the line that started it leaves the log"
+    assert_not bridge.reload.played?, "and its scene can be picked again"
+    follow_redirect!
+    assert_select "[data-controller=modal-opener][data-modal-opener-url-value=?]", new_campaign_scene_path(@campaign)
+
+    # Once anything happens in it, it's for ending, not undoing.
+    post campaign_scenes_path(@campaign), params: { scene_plan_id: bridge.id, as_written: "1" }
+    scene = @campaign.reload.current_scene
+    assert_equal 1, scene.number, "the undone scene's number is free again"
+    Roll.note!(campaign: @campaign, by: identities(:gwen), text: "Tibbs eyes the toll-keeper")
+    assert_not scene.reload.undoable?
+    get campaign_table_path(@campaign)
+    assert_select ".scene-bar button", { text: "Undo start", count: 0 }
+    delete campaign_scene_path(@campaign, scene)
+    assert_redirected_to campaign_table_path(@campaign)
+    assert scene.reload.open?
+    follow_redirect!
+
+    # Played, it stays in the picker, to play again: the plan moves to the new scene.
+    scene.end!(by: identities(:gwen))
+    get new_campaign_scene_path(@campaign)
+    assert_select ".scene-pick--played .scene-pick__radio[checked][value=?]", bridge.id.to_s
+    post campaign_scenes_path(@campaign), params: { scene_plan_id: bridge.id, as_written: "1" }
+    again = @campaign.reload.current_scene
+    assert_equal [ 2, "The bridge at Mirefall", again ], [ again.number, again.title, bridge.reload.scene ]
+    assert_equal session, again.play_session
   end
 
   test "only the GM plans" do

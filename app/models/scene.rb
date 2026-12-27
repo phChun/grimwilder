@@ -39,6 +39,24 @@ class Scene < ApplicationRecord
     end
   end
 
+  # Started by mistake: while nothing has happened in it yet (no roll, note or
+  # move but the line that started it, no roll call waiting), it can be taken
+  # back, as if it had never started, and its plan picked again.
+  def undoable?
+    open? && rolls.count <= 1 && !campaign.roll_calls.open.exists?
+  end
+
+  def undo!
+    raise ArgumentError, "Something's happened in Scene #{number}: end it instead." unless undoable?
+
+    transaction do
+      rolls.destroy_all # the line that started it, out of everyone's log
+      scene_plan&.update!(scene: nil)
+      destroy!
+    end
+    campaign.broadcast_table_refresh
+  end
+
   def heading
     "#{play_session.title} · Scene #{number}: #{title}"
   end

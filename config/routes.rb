@@ -181,7 +181,7 @@ Rails.application.routes.draw do
           resource :favorite, only: %i[ create destroy ], module: :pages # the player stars it
         end
       end
-      resources :scenes, only: %i[ new create update ] do
+      resources :scenes, only: %i[ new create update destroy ] do
         resource :ending, only: %i[ new create ], module: :scenes
       end
       resources :messages, only: %i[ create destroy ] do

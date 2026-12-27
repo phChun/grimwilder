@@ -3,15 +3,16 @@
 # to pick the odds and who rolls. GM only.
 class Campaigns::ScenesController < ApplicationController
   include CampaignScoped
-  before_action :refuse_when_on_hold, only: %i[ new create ] # editing a title or notes is fine
+  before_action :refuse_when_on_hold, only: %i[ new create destroy ] # editing a title or notes is fine
 
   before_action :require_gm
   before_action :set_session, only: %i[ new create ]
 
-  # Lists the prepared scenes to start (each collection's, then the individual ones), or a new
-  # one. plan=: a prepared scene (ScenePlan) fills in the form, to adjust first.
+  # Lists the prepared scenes to pick from (each collection's, then the individual ones, played
+  # ones too, to play again), or a new one. plan=: a prepared scene (ScenePlan) fills in the
+  # form, to adjust first.
   def new
-    @plan = Current.campaign.scene_plans.unplayed.find_by(id: params[:plan])
+    @plan = Current.campaign.scene_plans.find_by(id: params[:plan])
   end
 
   # as_written=1 starts a prepared scene as it was written (its title, notes
@@ -19,7 +20,7 @@ class Campaigns::ScenesController < ApplicationController
   def create
     raise ArgumentError, "Start a session first." unless @session
 
-    plan = Current.campaign.scene_plans.unplayed.find_by(id: params[:scene_plan_id])
+    plan = Current.campaign.scene_plans.find_by(id: params[:scene_plan_id]) # a played one moves to its new scene
     scene =
       if plan && params[:as_written] == "1"
         Scene.start!(@session, title: plan.title, notes: plan.notes, story_question: plan.story_question, plan: plan, by: Current.identity)
@@ -42,10 +43,22 @@ class Campaigns::ScenesController < ApplicationController
     redirect_to campaign_play_session_path(Current.campaign, scene.play_session, anchor: helpers.dom_id(scene)), alert: error.message
   end
 
+  # Undo start: a scene started by mistake, before anything happened in it (Scene#undoable?),
+  # is taken back, and the picker opens again.
+  def destroy
+    scene = Current.campaign.scenes.find(params[:id])
+    scene.undo!
+    flash[:open_modal] = new_campaign_scene_path(Current.campaign)
+    redirect_to campaign_table_path(Current.campaign), notice: "#{scene.title} undone."
+  rescue ArgumentError => error
+    redirect_to campaign_table_path(Current.campaign), alert: error.message
+  end
+
   private
     def set_session
       @session = Current.campaign.current_session
       @choices = @session&.scene_choices || []
+      @picked = @choices.flat_map(&:last).then { |plans| plans.find { !_1.played? } || plans.first }
       @last_collection = Current.campaign.last_scene_collection
     end
 end

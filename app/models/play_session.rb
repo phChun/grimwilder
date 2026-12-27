@@ -83,11 +83,14 @@ class PlaySession < ApplicationRecord
   end
 
   # Prepared scenes to start from, in the order the picker shows them: each
-  # scene collection's (the last scene's first), then the standalone ones.
-  # [[collection or nil, scene plans]], leaving out any with none left to play.
+  # scene collection's (the last scene's first), then the standalone ones, and
+  # last the collections played through. Played scenes stay in their place, to
+  # play again. [[collection or nil, scene plans]], leaving out empty ones.
   def scene_choices
-    [ *campaign.scene_collections_last_played_first, nil ].map { |collection| [ collection, (collection ? collection.scenes_to_play : campaign.scene_plans.unplayed.loose.ordered).to_a ] }
+    [ *campaign.scene_collections_last_played_first, nil ]
+      .map { |collection| [ collection, (collection ? collection.scene_plans : campaign.scene_plans.loose).ordered.includes(scene: :play_session).to_a ] }
       .reject { |_, plans| plans.empty? }
+      .each_with_index.sort_by { |(_, plans), index| [ plans.all?(&:played?) ? 1 : 0, index ] }.map(&:first)
   end
 
   private
