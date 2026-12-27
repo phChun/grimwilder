@@ -41,6 +41,7 @@ class Roll < ApplicationRecord
   before_validation :stamp_session, on: :create
   after_create_commit :broadcast_to_table, if: :campaign
   after_update_commit :broadcast_change_to_table, if: :campaign
+  after_destroy_commit :broadcast_removal_from_table, if: :campaign
 
   # A short line in the log, by someone at the table or about a character.
   # An archived campaign's log stays as it was: a sheet can still change (moving the
@@ -111,6 +112,10 @@ class Roll < ApplicationRecord
 
     def broadcast_change_to_table
       table_streams.each { broadcast_replace_later_to _1, partial: "rolls/feed_item", locals: { roll: self } }
+    end
+
+    def broadcast_removal_from_table
+      table_streams.each { broadcast_remove_to _1 }
     end
 
     # A secret roll goes to the GM, and to a player who made it.

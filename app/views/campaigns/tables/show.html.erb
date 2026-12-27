@@ -99,6 +99,8 @@
           <div class="scene-bar__group scene-bar__group--scene" role="group" aria-label="Scene and session">
             <% if scene %>
               <%= link_to "Cut to new scene", new_campaign_scene_ending_path(campaign, scene, then: "new_scene"), class: "button button--ghost", data: { turbo_frame: "modal" } %>
+              <%# Started by mistake: until anything happens in it (Scene#undoable?), take it back and pick again. %>
+              <% if scene.undoable? %><%= button_to "Undo start", campaign_scene_path(campaign, scene), method: :delete, class: "button button--ghost", form: { class: "scene-bar__undo" }, "aria-label": "Undo starting #{scene.title}" %><% end %>
             <% elsif @session %>
               <%= link_to "Start scene", new_campaign_scene_path(campaign), class: "button button--ghost", data: { turbo_frame: "modal" } %>
             <% end %>

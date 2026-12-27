@@ -3,6 +3,12 @@
 What changed in Grimwilder, one entry per merged pull request, grouped by the day it merged (UTC), newest first.
 
 
+## 2026-12-27
+
+- **Pick a scene before you start it**: in Start scene, clicking a card shows that scene in full beside the grid, with Start this scene there, so a stray click no longer starts a scene. ([#166](https://github.com/phChun/grimwilder/pull/166))
+- **Undo start**: a scene started by mistake can be taken back from the scene bar until anything happens in it, and picked again. ([#166](https://github.com/phChun/grimwilder/pull/166))
+- **Play a scene again**: played scenes stay in Start scene, marked, to play again. ([#166](https://github.com/phChun/grimwilder/pull/166))
+
 ## 2026-12-21
 
 - **GIFs from KLIPY**: the chat's GIFs now come from KLIPY instead of GIPHY, free without a search limit; searches go through Grimwilder, so KLIPY never sees who's searching, and the box reads Search KLIPY. ([#161](https://github.com/phChun/grimwilder/pull/161))
