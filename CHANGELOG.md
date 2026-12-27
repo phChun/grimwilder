@@ -5,6 +5,7 @@ What changed in Grimwilder, one entry per merged pull request, grouped by the da
 
 ## 2026-12-27
 
+- **Print a character**: Print in the sheet's ⋯ menu opens a landscape page laid out like the book's character sheets, filled in with stats, harm, spark, talents and their boxes, traits, bonds and XP, with arcana, items and notes on a second page. ([#167](https://github.com/phChun/grimwilder/pull/167))
 - **Pick a scene before you start it**: in Start scene, clicking a card shows that scene in full beside the grid, with Start this scene there, so a stray click no longer starts a scene. ([#166](https://github.com/phChun/grimwilder/pull/166))
 - **Undo start**: a scene started by mistake can be taken back from the scene bar until anything happens in it, and picked again. ([#166](https://github.com/phChun/grimwilder/pull/166))
 - **Play a scene again**: played scenes stay in Start scene, marked, to play again. ([#166](https://github.com/phChun/grimwilder/pull/166))

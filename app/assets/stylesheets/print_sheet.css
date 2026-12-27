@@ -1,0 +1,158 @@
+/* The character on paper (characters/prints/show, layouts/print): landscape letter, black on white,
+   laid out like the book's path sheets in our own drawing. Not the night table: this is for paper,
+   so it has its own small set of tokens and never loads application.css. */
+
+@font-face { font-family: "Spectral"; font-style: normal; font-weight: 700; font-display: swap; src: url("spectral-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Spectral"; font-style: italic; font-weight: 500; font-display: swap; src: url("spectral-latin-500-italic.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  --ink: #111;
+  --ink-soft: #444;
+  --rule: #9a9a9a;
+  --paper: #fff;
+  --desk: #5a5650;
+  --pp-display: "Spectral", Georgia, serif;
+  --pp-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --pp-line: 1.4px solid var(--ink);
+  --pp-radius: 7px;
+}
+
+@page { size: letter landscape; margin: 0.3in; }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body.paper { margin: 0; background: var(--desk); color: var(--ink); font: 8pt/1.3 var(--pp-ui); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* On screen: a bar to go back or print, over the page shown as paper. */
+.paper-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 10px 20px; background: #14130f; color: #e8e2d2; font: 14px/1.4 var(--pp-ui); }
+.paper-bar__back { color: #e8e2d2; }
+.paper-bar__hint { flex: 1; margin: 0; color: #b4ac98; }
+.paper-bar__print { min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: #e0673a; color: #14130f; font: 600 15px var(--pp-ui); cursor: pointer; }
+.paper-bar__print:focus-visible, .paper-bar__back:focus-visible { outline: 2px solid #e0673a; outline-offset: 2px; }
+
+.sheet-print { display: grid; justify-content: center; gap: 24px; padding: 24px 16px 48px; overflow-x: auto; }
+/* On screen the page is the paper (11in × 8.5in, 0.3in margins); printed, the margins are @page's. Either way 10.4in × 7.65in is left for the sheet, so print_controller.js can fit it here. */
+.print-page { --pp-fit: 1; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.12in 0.16in; align-items: stretch; width: 11in; min-height: 8.5in; padding: 0.3in 0.3in 0.55in; background: var(--paper); box-shadow: 0 6px 24px rgb(0 0 0 / 0.45); }
+
+@media print {
+  body.paper { background: none; }
+  .paper-bar { display: none; }
+  .sheet-print { display: block; padding: 0; overflow: visible; }
+  .print-page { width: auto; min-height: 7.9in; padding: 0 0 0.25in; box-shadow: none; }
+  .print-page + .print-page { break-before: page; }
+}
+
+/* Panels: a black heading bar over a ruled box, as the book's sheets have. */
+.pp-left, .pp-right { display: grid; gap: 0.1in; min-width: 0; }
+/* The columns fill the page: spare room goes to writing lines (.pp-fill) and to the talents. */
+.pp-left { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr 1fr; }
+.pp-right { grid-template-rows: 1fr auto auto; }
+.pp-panel { display: flex; flex-direction: column; min-width: 0; border: var(--pp-line); border-radius: var(--pp-radius); overflow: hidden; break-inside: avoid; }
+.pp-fill { flex: 1 1 0; display: flex; flex-direction: column; min-height: 32px; margin-bottom: 6px; overflow: hidden; }
+.pp-fill > span { flex: none; display: grid; grid-template-columns: 34% 1fr; height: 16px; border-bottom: 1px solid var(--rule); }
+.pp-fill--split { margin: 0 0 6px !important; }
+.pp-fill--split > span { height: 18px; }
+.pp-fill--split i { border-right: 1px solid var(--rule); }
+.pp-panel > :not(.pp-title):not(table) { margin-left: 7px; margin-right: 7px; }
+.pp-panel > :last-child:not(table) { margin-bottom: 6px; }
+.pp-title { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; padding: 3px 8px; background: var(--ink); color: var(--paper); font: 700 10pt/1.2 var(--pp-display); letter-spacing: 0.06em; text-transform: uppercase; }
+.pp-title small { font: 600 6pt var(--pp-ui); letter-spacing: 0.04em; white-space: nowrap; }
+.pp-title__marks { display: inline-flex; gap: 4px; margin-left: auto; }
+.pp-title__marks .pp-circle, .pp-title__marks .pp-diamond { border-color: var(--paper); }
+.pp-title__marks .pp-filled { background: var(--paper); }
+.pp-subtitle { margin: 4px 0 2px; padding: 1px 8px; border-top: var(--pp-line); border-bottom: 1px solid var(--rule); font: 700 7pt/1.3 var(--pp-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.pp-label { margin: 2px 0 0; color: var(--ink-soft); font: 600 6pt/1.2 var(--pp-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.pp-small { margin: 2px 0; font-size: 7pt; }
+.pp-rule { margin: 3px 0; font-size: 6.5pt; text-transform: uppercase; letter-spacing: 0.03em; }
+.pp-rule--center { text-align: center; }
+.pp-rule i { text-transform: none; letter-spacing: 0; font-size: 7pt; }
+
+/* Marks: circles (spark, talents, traits), diamonds (marks, harm, thread), boxes (uses, XP). Filled is taken. */
+.pp-circle, .pp-diamond, .pp-box-mark { display: inline-block; flex: none; width: 9px; height: 9px; border: 1.3px solid var(--ink); background: var(--paper); vertical-align: middle; }
+.pp-circle { border-radius: 50%; }
+.pp-diamond { transform: rotate(45deg) scale(0.85); }
+.pp-box-mark { border-radius: 2px; }
+.pp-filled { background: var(--ink); }
+.pp-crossed { background: linear-gradient(45deg, transparent 43%, var(--ink) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--ink) 43% 57%, transparent 57%); }
+.pp-boxes { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+
+/* Top left: a small wordmark (ours, never the book's logo), then name and features. */
+.pp-brand { display: grid; align-content: center; justify-items: center; padding: 4px; text-align: center; }
+.pp-brand__name { font: 700 17pt/1 var(--pp-display); letter-spacing: 0.04em; text-transform: uppercase; }
+.pp-brand__sub { margin-top: 3px; padding: 1px 6px; background: var(--ink); color: var(--paper); font: 600 6pt/1.4 var(--pp-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.pp-names { display: grid; gap: 4px; padding: 4px 8px 6px; border: var(--pp-line); border-radius: var(--pp-radius); }
+.pp-field { display: grid; }
+.pp-value { min-height: 13px; border-bottom: 1px solid var(--rule); font-size: 8pt; }
+.pp-value--name { font: 700 12pt/1.2 var(--pp-display); }
+
+/* Stats and harm: four stats with their mark, Bloodied under the physical, Rattled under the mental, Desperate between. */
+.pp-stats { border-width: 2.4px; justify-content: space-evenly; padding: 6px 0 2px; }
+.pp-stats__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px 2px; justify-items: center; }
+.pp-stat { display: grid; justify-items: center; gap: 2px; }
+.pp-stat__name { font: 700 7.5pt/1 var(--pp-display); text-transform: uppercase; letter-spacing: 0.02em; }
+.pp-stat__dice { display: flex; align-items: baseline; justify-content: center; padding-top: 5px; width: 38px; height: 34px; white-space: nowrap; border: 2px solid var(--ink); border-radius: 6px; font: 700 15pt/1 var(--pp-display); }
+.pp-stat__dice small { font-size: 8pt; }
+.pp-stat .pp-diamond { width: 11px; height: 11px; }
+.pp-harm { display: inline-flex; align-items: center; gap: 5px; font: 600 7pt var(--pp-ui); letter-spacing: 0.06em; text-transform: uppercase; }
+.pp-harm .pp-diamond { width: 11px; height: 11px; }
+.pp-harm--bloodied { grid-column: 1 / 3; }
+.pp-harm--rattled { grid-column: 3 / 5; }
+.pp-harm--desperate { grid-column: 1 / -1; }
+
+/* Ruled lines to write on, filled with what's there now. */
+.pp-lines { margin: 0; padding: 0; list-style: none; }
+.pp-lines li { min-height: 15px; padding: 1px 0; border-bottom: 1px solid var(--rule); font-size: 7.5pt; }
+.pp-lines--tight li { min-height: 12px; }
+.pp-vex--on { padding: 0 3px; border: 1.2px solid var(--ink); border-radius: 8px; font-weight: 600; }
+.pp-backgrounds { grid-column: 1; }
+.pp-currencies { display: grid; gap: 0.1in; grid-column: 2; }
+.pp-bullets { margin: 0 7px 6px; padding-left: 12px; font-size: 7pt; font-style: italic; }
+.pp-bonds { grid-column: 1 / -1; }
+.pp-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
+.pp-table th { padding: 0 7px; font: 600 6pt var(--pp-ui); letter-spacing: 0.08em; text-align: left; text-transform: uppercase; color: var(--ink-soft); }
+.pp-table td { height: 17px; padding: 1px 7px; border-bottom: 1px solid var(--rule); }
+.pp-table th:first-child, .pp-table td:first-child { width: 34%; border-right: 1px solid var(--rule); }
+.pp-names, .pp-stats, .pp-conditions { min-width: 0; }
+
+/* The path: its name in the bar, the core talent, then the talents, each with its trackers in the margin. */
+.pp-title--path { font-size: 13pt; }
+.pp-title--path small { font-size: 7pt; }
+.pp-title__trackers { margin-left: auto; font: 600 6.5pt var(--pp-ui); letter-spacing: 0.08em; }
+.pp-talent { display: grid; grid-template-columns: auto 1fr auto; gap: 0 5px; align-items: start; padding: calc(2px * var(--pp-fit)) 0; break-inside: avoid; }
+.pp-talent__dot { margin-top: 2px; }
+.pp-talent__main { min-width: 0; }
+.pp-talent__text { margin: 0 0 calc(2px * var(--pp-fit)); font-size: calc(7.2pt * var(--pp-fit)); line-height: 1.3; }
+.pp-talent__name { text-transform: uppercase; letter-spacing: 0.02em; }
+.pp-talent__growth, .pp-talent__picks { color: var(--ink-soft); }
+.pp-trackers { display: grid; gap: 3px; justify-items: end; max-width: 1.3in; }
+.pp-tracker { display: grid; justify-items: end; gap: 1px; padding: 2px 4px; border: 1.2px solid var(--ink); border-radius: 5px; }
+.pp-tracker__name { font: 600 6pt/1.2 var(--pp-ui); letter-spacing: 0.06em; text-align: right; text-transform: uppercase; }
+.pp-tracker .pp-box-mark { width: 10px; height: 10px; }
+.pp-box-mark--count { width: 18px !important; height: 14px !important; font: 600 7pt/11px var(--pp-ui); text-align: center; }
+.pp-words { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px 4px; font-size: 6.5pt; }
+.pp-word--burned { text-decoration: line-through; color: var(--ink-soft); }
+
+/* Traits and desires: every word, yours filled, the one you're not crossed. */
+.pp-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.12in; }
+.pp-choices__half { min-width: 0; }
+.pp-choices__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px 4px; margin: 0 7px 6px; padding: 0; list-style: none; font-size: 7pt; font-style: italic; }
+.pp-choice { display: flex; align-items: center; gap: 4px; }
+.pp-choice--yes, .pp-choice--not { font-weight: 600; font-style: normal; }
+.pp-choice--not { text-decoration: line-through; }
+
+.pp-bottom { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0.1in; }
+.pp-xp .pp-boxes { margin-bottom: 6px; }
+.pp-xp .pp-box-mark { width: 12px; height: 12px; }
+
+.pp-credit { position: absolute; left: 0.3in; right: 0.3in; bottom: 0.15in; margin: 0; color: var(--ink-soft); font-size: 6pt; text-align: center; }
+@media print { .pp-credit { left: 0; right: 0; bottom: 0; } }
+
+/* The second page: arcana, items and gear, notes. */
+.print-page--more { grid-template-columns: 1fr; }
+.pp-more { display: grid; grid-template-columns: 1fr 1fr; gap: 0.12in 0.16in; align-items: start; }
+.pp-more .pp-talent { grid-template-columns: 1fr; }
+.pp-notes { font-size: 7.5pt; }
+.pp-notes p { margin: 0 0 4px; }

@@ -6,6 +6,8 @@
   <summary class="button options-menu__toggle" aria-label="Options for <%= character.name %>"><%= icon(:more, size: 18) %></summary>
   <div class="options-menu__panel" data-menu-target="panel">
     <%= render "shared/popover_head", title: character.name %>
+    <%# On paper, laid out like the book's sheets (Characters::PrintsController), in a new tab. %>
+    <%= link_to "Print #{short}", character_print_path(character), class: "button button--small", target: "_blank", rel: "noopener", data: { turbo: false } %>
     <% if character.seatable_by?(Current.identity) %>
       <%= link_to (campaign ? "Move to another table" : "Seat at a table"), edit_character_path(character, anchor: "at-the-table"), class: "button button--small" %>
       <% if campaign %>

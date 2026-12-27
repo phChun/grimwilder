@@ -20,6 +20,7 @@ Rails.application.routes.draw do
         resource :critical_spark, only: :create, module: :rolls
       end
       resource :experience, only: :create
+      resource :print, only: :show
       resource :damage, only: :update
       resource :vex, only: %i[ create destroy ]
       resources :conditions, only: %i[ create destroy ] do

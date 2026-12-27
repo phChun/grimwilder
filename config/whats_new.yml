@@ -7,6 +7,13 @@
 # Each entry's key is for good: it's what accounts remember they've seen.
 # Add the entry in the pull request that ships what it describes.
 
+- key: "2026-12-27-print-sheet"
+  date: 2026-12-27
+  title: "Print your character"
+  highlights:
+    - title: "A sheet for the table"
+      text: "Print from the ⋯ menu beside Edit sheet: a landscape page laid out like the book's character sheets, filled in with your stats, harm, spark, talents and their boxes, traits, bonds and XP, ready to pencil over."
+
 - key: "2026-12-27-scene-picker"
   date: 2026-12-27
   title: "Pick a scene before you start it"
