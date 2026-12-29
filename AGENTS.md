@@ -14,12 +14,12 @@ Page numbers are the CE PDF's: talents, crucibles and the code's `pg.` reference
 
 | Piece | Choice |
 |---|---|
-| Ruby / Rails | Ruby **4.0.10**, Rails **8.2.0.alpha** (`main` from GitHub) |
+| Ruby / Rails | Ruby **4.1.0**, Rails **8.2.0.alpha** (`main` from GitHub) |
 | Views | `.html.erb` compiled by **Herb**, routed through **ReActionView 0.6** (reactionview.dev) |
 | JS | importmap-rails, Turbo, Stimulus, the `reactionview` client (pinned by the gem) |
 | CSS | Plain CSS via Propshaft. No Tailwind, no Sass |
 | DB / infra | SQLite, Solid Cache/Queue/Cable, Kamal to a droplet behind Cloudflare, images on ghcr.io (`ghcr.io/phchun/grimwilder`) |
-| Image | Docker Hardened Images (`dhi.io/ruby:4.0.10-debian13[-dev]`; `docker login dhi.io` first). See *Production* |
+| Image | Docker Hardened Images (`dhi.io/ruby:4.1.0-debian13[-dev]`; `docker login dhi.io` first). See *Production* |
 | Tests | Minitest (`bin/rails test`) plus Node's built-in test runner for pure JS |
 | Auth | Passwordless: emailed codes + passkeys (`webauthn`); no `has_secure_password` / bcrypt |
 
